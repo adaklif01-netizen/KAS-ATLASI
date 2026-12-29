@@ -1,4 +1,4 @@
-const CACHE_NAME = "kas-atlasi-v1";
+const CACHE_NAME = "kas-atlasi-v2";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {
