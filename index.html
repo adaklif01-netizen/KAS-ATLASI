@@ -10,38 +10,38 @@
   <meta name="apple-mobile-web-app-title" content="Kas Atlası" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icon-192.png" />
-  <title>Kas Atlası — İnteraktif Vücut Kasları Simülatörü</title>
+  <title>Kas Atlası Pro — Anatomi &amp; İdman Simülatörü</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
     :root {
-      --bg-deep: #070d19;
+      --bg-deep: #060b16;
       --bg-panel: #0f172a;
-      --bg-card: #162035;
       --border-subtle: rgba(148, 163, 184, 0.16);
       --accent-cyan: #38bdf8;
       --accent-rose: #f43f5e;
       --accent-amber: #fbbf24;
       --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
     }
 
     * { box-sizing: border-box; }
     html, body {
       margin: 0;
       padding: 0;
-      background: radial-gradient(circle at 20% 0%, #111d38 0%, var(--bg-deep) 58%);
+      background:
+        radial-gradient(circle at 18% 0%, rgba(30, 58, 138, 0.28) 0%, transparent 45%),
+        radial-gradient(circle at 86% 12%, rgba(190, 18, 60, 0.18) 0%, transparent 42%),
+        var(--bg-deep);
       color: var(--text-main);
       font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
     }
 
-    /* Custom Scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 999px; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.45); }
 
-    /* Anatomy SVG Muscle Styles */
+    /* Anatomical SVG Muscle Styles */
     .muscle-group {
       cursor: pointer;
       transition: filter 0.22s ease, opacity 0.25s ease, transform 0.25s ease;
@@ -51,42 +51,55 @@
 
     .muscle-path {
       fill: url(#muscleGradBase);
-      stroke: rgba(255, 228, 230, 0.35);
-      stroke-width: 1.1;
-      transition: fill 0.2s ease, stroke 0.2s ease, stroke-width 0.2s ease;
+      stroke: rgba(255, 228, 230, 0.34);
+      stroke-width: 1.05;
+      stroke-linejoin: round;
+      transition: fill 0.22s ease, stroke 0.22s ease, stroke-width 0.22s ease;
     }
 
     .muscle-fiber-overlay {
       fill: url(#fiberPattern);
       pointer-events: none;
-      opacity: 0.45;
+      opacity: 0.48;
       mix-blend-mode: overlay;
     }
 
     .muscle-group:hover .muscle-path {
       fill: url(#muscleGradHover);
-      stroke: #fda4af;
-      stroke-width: 1.8;
+      stroke: #fecdd3;
+      stroke-width: 1.75;
     }
 
-    .muscle-group.selected .muscle-path {
+    .muscle-group.selected .muscle-path,
+    .muscle-group.workout-primary .muscle-path {
       fill: url(#muscleGradActive);
       stroke: #ffffff;
-      stroke-width: 2.1;
+      stroke-width: 2.05;
     }
 
-    .muscle-group.selected {
-      filter: drop-shadow(0 0 10px rgba(244, 63, 94, 0.85)) drop-shadow(0 0 22px rgba(56, 189, 248, 0.45));
+    .muscle-group.selected,
+    .muscle-group.workout-primary {
+      filter: drop-shadow(0 0 9px rgba(244, 63, 94, 0.88)) drop-shadow(0 0 20px rgba(251, 113, 133, 0.45));
     }
 
     .muscle-group.related .muscle-path {
       fill: url(#muscleGradRelated);
-      stroke: #38bdf8;
-      stroke-width: 1.8;
+      stroke: #7dd3fc;
+      stroke-width: 1.65;
+    }
+
+    .muscle-group.workout-secondary .muscle-path {
+      fill: url(#muscleGradSecondary);
+      stroke: #fde68a;
+      stroke-width: 1.75;
+    }
+
+    .muscle-group.workout-secondary {
+      filter: drop-shadow(0 0 7px rgba(245, 158, 11, 0.65));
     }
 
     .muscle-group.dimmed {
-      opacity: 0.22;
+      opacity: 0.19;
     }
 
     .muscle-group.quiz-correct .muscle-path {
@@ -101,10 +114,9 @@
       stroke-width: 2.4;
     }
 
-    /* Breathing subtle animation */
     @keyframes bodyBreath {
       0%, 100% { transform: scaleY(1) scaleX(1); }
-      50% { transform: scaleY(1.006) scaleX(1.009); }
+      50% { transform: scaleY(1.005) scaleX(1.008); }
     }
 
     .breathing .torso-breath {
@@ -112,122 +124,124 @@
       animation: bodyBreath 4.2s ease-in-out infinite;
     }
 
-    /* Muscle Contraction Animation */
     @keyframes muscleContract {
       0%, 100% {
         transform: scaleY(1) scaleX(1);
-        filter: drop-shadow(0 0 8px rgba(244, 63, 94, 0.7));
+        filter: drop-shadow(0 0 7px rgba(244, 63, 94, 0.68));
       }
       45% {
-        transform: scaleY(0.93) scaleX(1.075);
-        filter: drop-shadow(0 0 16px rgba(251, 113, 133, 1)) drop-shadow(0 0 26px rgba(244, 63, 94, 0.8));
+        transform: scaleY(0.935) scaleX(1.068);
+        filter: drop-shadow(0 0 16px rgba(251, 113, 133, 1)) drop-shadow(0 0 28px rgba(244, 63, 94, 0.8));
       }
-      70% {
-        transform: scaleY(0.96) scaleX(1.04);
+      72% {
+        transform: scaleY(0.965) scaleX(1.035);
       }
+    }
+
+    @keyframes secondaryPulse {
+      0%, 100% { opacity: 0.92; filter: drop-shadow(0 0 4px rgba(245, 158, 11, 0.45)); }
+      50% { opacity: 1; filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.88)); }
     }
 
     .contracting {
-      animation: muscleContract var(--contract-speed, 1.35s) cubic-bezier(0.42, 0, 0.28, 1) infinite;
+      animation: muscleContract var(--contract-speed, 1.3s) cubic-bezier(0.42, 0, 0.28, 1) infinite;
     }
 
-    /* Force vector arrow animation */
+    .secondary-contract {
+      animation: secondaryPulse var(--contract-speed, 1.3s) ease-in-out infinite;
+    }
+
     @keyframes arrowDash {
       to { stroke-dashoffset: -28; }
     }
-
     .vector-line {
       stroke-dasharray: 6 4;
       animation: arrowDash 0.8s linear infinite;
     }
 
-    /* Mini contraction schematic animation */
     @keyframes fiberShorten {
       0%, 100% { transform: scaleX(1) scaleY(1); }
       50% { transform: scaleX(0.76) scaleY(1.38); }
     }
+    .fiber-anim { transform-origin: center; animation: fiberShorten var(--contract-speed, 1.3s) ease-in-out infinite; }
+    .fiber-anim.paused { animation-play-state: paused; }
 
-    .fiber-anim {
-      transform-origin: center;
-      animation: fiberShorten var(--contract-speed, 1.35s) ease-in-out infinite;
-    }
-
-    .fiber-anim.paused {
-      animation-play-state: paused;
-    }
-
-    @keyframes tendonPullLeft {
-      0%, 100% { transform: translateX(0px); }
-      50% { transform: translateX(18px); }
-    }
-    @keyframes tendonPullRight {
-      0%, 100% { transform: translateX(0px); }
-      50% { transform: translateX(-18px); }
-    }
-
-    .tendon-left { animation: tendonPullLeft var(--contract-speed, 1.35s) ease-in-out infinite; }
-    .tendon-right { animation: tendonPullRight var(--contract-speed, 1.35s) ease-in-out infinite; }
+    @keyframes tendonPullLeft { 0%, 100% { transform: translateX(0px); } 50% { transform: translateX(18px); } }
+    @keyframes tendonPullRight { 0%, 100% { transform: translateX(0px); } 50% { transform: translateX(-18px); } }
+    .tendon-left { animation: tendonPullLeft var(--contract-speed, 1.3s) ease-in-out infinite; }
+    .tendon-right { animation: tendonPullRight var(--contract-speed, 1.3s) ease-in-out infinite; }
     .tendon-left.paused, .tendon-right.paused { animation-play-state: paused; }
 
-    /* View fade transition */
-    .anatomy-view {
-      transition: opacity 0.28s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
     .glass-panel {
-      background: linear-gradient(160deg, rgba(15, 23, 42, 0.92), rgba(11, 17, 32, 0.95));
+      background: linear-gradient(160deg, rgba(15, 23, 42, 0.9), rgba(9, 15, 29, 0.95));
       border: 1px solid var(--border-subtle);
       backdrop-filter: blur(14px);
     }
 
+    /* Realistic Skin/Fascia Base */
     .body-outline {
-      fill: #172136;
-      stroke: rgba(148, 163, 184, 0.35);
-      stroke-width: 1.4;
+      fill: url(#bodySkinGrad);
+      stroke: rgba(203, 213, 225, 0.32);
+      stroke-width: 1.25;
+      stroke-linejoin: round;
     }
 
-    .joint-dot {
-      fill: rgba(56, 189, 248, 0.22);
-      stroke: rgba(56, 189, 248, 0.6);
-      stroke-width: 1;
+    .body-shadow {
+      fill: rgba(2, 6, 23, 0.38);
       pointer-events: none;
     }
 
-    .bone-hint {
-      stroke: rgba(226, 232, 240, 0.14);
-      stroke-width: 1.2;
+    .hair-shell {
+      fill: url(#hairGrad);
+      stroke: rgba(148, 163, 184, 0.25);
+      stroke-width: 0.9;
+    }
+
+    .tendon-line {
+      stroke: rgba(241, 245, 249, 0.5);
+      stroke-linecap: round;
       fill: none;
       pointer-events: none;
     }
 
-    .pulse-ring {
-      animation: pulseRing 2s ease-out infinite;
+    .joint-dot {
+      fill: url(#patellaGrad);
+      stroke: rgba(226, 232, 240, 0.35);
+      stroke-width: 0.9;
+      pointer-events: none;
     }
-    @keyframes pulseRing {
-      0% { transform: scale(0.95); opacity: 0.7; }
-      100% { transform: scale(1.6); opacity: 0; }
+
+    .bone-hint {
+      stroke: rgba(226, 232, 240, 0.16);
+      stroke-width: 1.15;
+      fill: none;
+      pointer-events: none;
     }
   </style>
 </head>
 <body class="antialiased selection:bg-rose-500/30 selection:text-rose-100">
-  <!-- Top Header -->
-  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#070d19]/85 backdrop-blur-md">
-    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-      <div class="flex items-center gap-3">
-        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-rose-500 to-rose-700 shadow-lg shadow-rose-900/40">
-          <svg class="h-6 w-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#060b16]/88 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2.5 px-3 py-2.5 sm:px-6 sm:py-3">
+      <div class="flex items-center gap-2.5">
+        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-rose-500 via-rose-600 to-indigo-700 shadow-lg shadow-rose-900/40 sm:h-10 sm:w-10">
+          <svg class="h-5 w-5 text-white sm:h-6 sm:w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/>
             <path d="M5 10c2.5-1 4.5-1 7-1s4.5 0 7 1l-1.5 4.5L15 14v8"/>
             <path d="M6.5 14.5 9 14v8"/>
           </svg>
         </div>
         <div>
-          <h1 class="text-base font-bold tracking-tight text-white sm:text-lg">Kas Atlası</h1>
-          <p class="text-[11px] text-slate-400 sm:text-xs">İnteraktif İnsan Kas Sistemi &amp; Kasılma Simülatörü</p>
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-sm font-bold tracking-tight text-white sm:text-lg">Kas Atlası</h1>
+            <span class="rounded-md bg-gradient-to-r from-amber-500/20 to-rose-500/20 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-amber-300 ring-1 ring-amber-400/40">PRO</span>
+          </div>
+          <p class="hidden text-[11px] text-slate-400 sm:block">Gerçekçi Anatomi, Kasılma &amp; İdman Simülatörü</p>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <!-- Gender Toggle -->
         <div class="flex items-center rounded-lg border border-slate-700/80 bg-slate-900/90 p-0.5" role="group" aria-label="Vücut Tipi">
           <button id="btnGenderMale" type="button" class="rounded-md bg-sky-600 px-2.5 py-1 text-xs font-semibold text-white shadow-sm transition hover:bg-sky-500">
             Erkek
@@ -236,31 +250,41 @@
             Kadın
           </button>
         </div>
-        <button id="btnViewFront" type="button" class="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-rose-500">
+
+        <!-- Front/Back -->
+        <button id="btnViewFront" type="button" class="rounded-lg bg-rose-600 px-2.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-rose-500">
           Ön Görünüm
         </button>
-        <button id="btnViewBack" type="button" class="rounded-lg border border-slate-700 bg-slate-800/70 px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:border-slate-500 hover:text-white">
+        <button id="btnViewBack" type="button" class="rounded-lg border border-slate-700 bg-slate-800/70 px-2.5 py-1.5 text-xs font-semibold text-slate-300 transition hover:border-slate-500 hover:text-white">
           Arka Görünüm
         </button>
-        <div class="h-5 w-px bg-slate-700/70 hidden sm:block"></div>
-        <button id="btnToggleSim" type="button" class="flex items-center gap-1.5 rounded-lg border border-rose-500/50 bg-rose-500/15 px-3 py-1.5 text-xs font-semibold text-rose-200 transition hover:bg-rose-500/25">
+
+        <!-- Contraction Toggle -->
+        <button id="btnToggleSim" type="button" class="flex items-center gap-1.5 rounded-lg border border-rose-500/50 bg-rose-500/15 px-2.5 py-1.5 text-xs font-semibold text-rose-200 transition hover:bg-rose-500/25">
           <span id="simDot" class="h-2 w-2 rounded-full bg-rose-400 animate-pulse"></span>
           <span id="simLabel">Kasılma: Açık</span>
         </button>
-        <button id="btnQuizMode" type="button" class="rounded-lg border border-sky-500/40 bg-sky-500/10 px-3 py-1.5 text-xs font-semibold text-sky-300 transition hover:bg-sky-500/25">
+
+        <!-- Quick Jump to Workouts -->
+        <button id="btnHeaderWorkouts" type="button" class="rounded-lg border border-amber-500/50 bg-amber-500/15 px-2.5 py-1.5 text-xs font-semibold text-amber-200 transition hover:bg-amber-500/25">
+          İdmanlar
+        </button>
+
+        <!-- Quiz Toggle -->
+        <button id="btnQuizMode" type="button" class="rounded-lg border border-sky-500/40 bg-sky-500/10 px-2.5 py-1.5 text-xs font-semibold text-sky-300 transition hover:bg-sky-500/25">
           Bilgi Testi
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Main Workspace -->
-  <main class="mx-auto grid max-w-7xl grid-cols-1 gap-5 px-4 py-5 sm:px-6 lg:grid-cols-12">
-    <!-- Left Column: Interactive Anatomical Body Viewer -->
+  <!-- Main Layout -->
+  <main class="mx-auto grid max-w-7xl grid-cols-1 gap-4 px-3 py-4 sm:gap-5 sm:px-6 sm:py-5 lg:grid-cols-12">
+    <!-- Left Column: Interactive Anatomical Stage -->
     <section class="glass-panel relative flex flex-col overflow-hidden rounded-2xl lg:col-span-7">
       <!-- Region Filter Bar -->
-      <div class="flex flex-wrap items-center gap-1.5 border-b border-slate-800/80 px-4 py-2.5">
-        <span class="mr-1 text-[11px] font-medium uppercase tracking-wider text-slate-400">Bölge:</span>
+      <div class="flex flex-wrap items-center gap-1.5 border-b border-slate-800/80 px-3 py-2 sm:px-4">
+        <span class="mr-0.5 text-[10px] font-medium uppercase tracking-wider text-slate-400 sm:text-[11px]">Bölge:</span>
         <button data-region="all" class="region-chip active rounded-full bg-sky-500/20 px-2.5 py-1 text-[11px] font-medium text-sky-300 ring-1 ring-sky-400/50 transition">Tümü</button>
         <button data-region="head" class="region-chip rounded-full bg-slate-800/80 px-2.5 py-1 text-[11px] font-medium text-slate-300 transition hover:bg-slate-700">Baş &amp; Boyun</button>
         <button data-region="chest" class="region-chip rounded-full bg-slate-800/80 px-2.5 py-1 text-[11px] font-medium text-slate-300 transition hover:bg-slate-700">Göğüs &amp; Karın</button>
@@ -269,7 +293,32 @@
         <button data-region="legs" class="region-chip rounded-full bg-slate-800/80 px-2.5 py-1 text-[11px] font-medium text-slate-300 transition hover:bg-slate-700">Bacak &amp; Kalça</button>
       </div>
 
-      <!-- Quiz Banner (hidden by default) -->
+      <!-- Active Workout Live HUD (visible when simulating an exercise) -->
+      <div id="workoutHud" class="hidden border-b border-amber-500/30 bg-gradient-to-r from-amber-950/60 via-slate-900/90 to-rose-950/50 px-3 py-2.5 sm:px-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span id="hudProgramBadge" class="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300">PPL</span>
+              <span id="hudStepCounter" class="text-[10px] font-mono text-slate-400">1 / 5</span>
+            </div>
+            <p id="hudExerciseName" class="mt-0.5 truncate text-sm font-bold text-white">Barbell Bench Press</p>
+            <p id="hudExerciseMeta" class="text-[11px] text-slate-300">4 × 8-10 • Dinlenme: 90 sn</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btnHudPrev" type="button" title="Önceki Hareket" class="rounded-lg border border-slate-700 bg-slate-800/90 px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:border-slate-500">◀</button>
+            <button id="btnHudPlay" type="button" class="rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-amber-400">⏸ Duraklat</button>
+            <button id="btnHudNext" type="button" title="Sonraki Hareket" class="rounded-lg border border-slate-700 bg-slate-800/90 px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:border-slate-500">▶</button>
+            <button id="btnHudStop" type="button" title="İdman Simülasyonunu Kapat" class="rounded-lg border border-slate-700 bg-slate-900/80 px-2 py-1.5 text-xs text-slate-400 hover:text-white">✕</button>
+          </div>
+        </div>
+        <!-- Color legend -->
+        <div class="mt-2 flex flex-wrap items-center gap-3 text-[10px] text-slate-300">
+          <span class="flex items-center gap-1"><span class="inline-block h-2.5 w-2.5 rounded-full bg-rose-500 shadow shadow-rose-500/80"></span> Birincil (Ana Hedef)</span>
+          <span class="flex items-center gap-1"><span class="inline-block h-2.5 w-2.5 rounded-full bg-amber-400 shadow shadow-amber-400/70"></span> İkincil (Yardımcı)</span>
+        </div>
+      </div>
+
+      <!-- Quiz Banner -->
       <div id="quizBanner" class="hidden border-b border-sky-500/30 bg-sky-950/60 px-4 py-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -288,79 +337,103 @@
         <p id="quizFeedback" class="mt-1.5 min-h-[18px] text-xs font-medium"></p>
       </div>
 
-      <!-- SVG Canvas Area -->
-      <div id="viewerStage" class="relative flex min-h-[540px] flex-1 items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_center,rgba(30,58,138,0.18)_0%,rgba(7,13,25,0.4)_70%)] p-2 sm:min-h-[640px]">
-        <!-- Background Grid -->
-        <div class="pointer-events-none absolute inset-0 opacity-[0.07]" style="background-image: linear-gradient(to right, #94a3b8 1px, transparent 1px), linear-gradient(to bottom, #94a3b8 1px, transparent 1px); background-size: 28px 28px;"></div>
+      <!-- SVG Canvas Stage -->
+      <div id="viewerStage" class="relative flex min-h-[540px] flex-1 items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_center,rgba(30,58,138,0.22)_0%,rgba(6,11,22,0.55)_72%)] p-2 sm:min-h-[650px]">
+        <!-- Subtle architectural grid + spotlight -->
+        <div class="pointer-events-none absolute inset-0 opacity-[0.06]" style="background-image: linear-gradient(to right, #94a3b8 1px, transparent 1px), linear-gradient(to bottom, #94a3b8 1px, transparent 1px); background-size: 28px 28px;"></div>
+        <div class="pointer-events-none absolute bottom-5 h-10 w-52 rounded-full bg-sky-500/10 blur-2xl"></div>
 
         <!-- Hover Tooltip -->
-        <div id="hoverTooltip" class="pointer-events-none absolute left-4 top-4 z-20 hidden rounded-xl border border-slate-700/90 bg-slate-900/95 px-3 py-2 shadow-xl backdrop-blur">
+        <div id="hoverTooltip" class="pointer-events-none absolute left-3 top-3 z-20 hidden rounded-xl border border-slate-700/90 bg-slate-900/95 px-3 py-2 shadow-xl backdrop-blur">
           <p id="tooltipTitle" class="text-xs font-bold text-white"></p>
           <p id="tooltipLatin" class="text-[10px] italic text-rose-300"></p>
         </div>
 
-        <!-- Side View Indicator -->
-        <div class="pointer-events-none absolute right-4 top-4 z-10 rounded-full border border-slate-700/80 bg-slate-900/80 px-3 py-1 text-[11px] font-medium text-slate-300">
+        <!-- View Badge -->
+        <div class="pointer-events-none absolute right-3 top-3 z-10 rounded-full border border-slate-700/80 bg-slate-900/85 px-3 py-1 text-[10px] font-semibold tracking-wide text-slate-200 sm:text-[11px]">
           <span id="viewBadgeText">ERKEK • Ön Yüz (Anterior)</span>
         </div>
 
-        <!-- Zoom & Controls -->
-        <div class="absolute bottom-4 right-4 z-20 flex flex-col gap-1.5">
+        <!-- Zoom Controls -->
+        <div class="absolute bottom-3 right-3 z-20 flex flex-col gap-1.5">
           <button id="btnZoomIn" title="Yakınlaştır" type="button" class="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-700 bg-slate-900/90 text-sm font-bold text-slate-200 transition hover:border-sky-400 hover:text-white">+</button>
           <button id="btnZoomOut" title="Uzaklaştır" type="button" class="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-700 bg-slate-900/90 text-sm font-bold text-slate-200 transition hover:border-sky-400 hover:text-white">−</button>
           <button id="btnZoomReset" title="Sıfırla" type="button" class="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-700 bg-slate-900/90 text-[10px] font-semibold text-slate-300 transition hover:border-sky-400 hover:text-white">1x</button>
         </div>
 
         <!-- Speed & Breath Controls -->
-        <div class="absolute bottom-4 left-4 z-20 flex flex-col gap-2 rounded-xl border border-slate-800/90 bg-slate-900/85 px-3 py-2 backdrop-blur">
-          <label class="flex items-center gap-2 text-[11px] text-slate-300">
+        <div class="absolute bottom-3 left-3 z-20 flex flex-col gap-1.5 rounded-xl border border-slate-800/90 bg-slate-900/85 px-2.5 py-2 backdrop-blur">
+          <label class="flex items-center gap-2 text-[10px] text-slate-300 sm:text-[11px]">
             <span>Hız:</span>
-            <input id="speedSlider" type="range" min="0.5" max="2.5" step="0.1" value="1.3" class="h-1.5 w-20 cursor-pointer accent-rose-500" />
-            <span id="speedValue" class="w-8 text-right font-mono text-[10px] text-rose-300">1.3s</span>
+            <input id="speedSlider" type="range" min="0.5" max="2.5" step="0.1" value="1.3" class="h-1.5 w-16 cursor-pointer accent-rose-500 sm:w-20" />
+            <span id="speedValue" class="w-7 text-right font-mono text-[10px] text-rose-300">1.3s</span>
           </label>
-          <label class="flex cursor-pointer items-center gap-2 text-[11px] text-slate-300">
+          <label class="flex cursor-pointer items-center gap-2 text-[10px] text-slate-300 sm:text-[11px]">
             <input id="chkBreath" type="checkbox" checked class="h-3.5 w-3.5 rounded accent-sky-500" />
             <span>Nefes &amp; canlılık</span>
           </label>
         </div>
 
-        <!-- Scaled Container -->
+        <!-- Anatomy SVG -->
         <div id="svgViewport" class="breathing transition-transform duration-300 ease-out" style="transform: scale(1);">
-          <svg id="anatomySvg" viewBox="0 0 420 760" class="h-[520px] w-auto select-none sm:h-[630px]" xmlns="http://www.w3.org/2000/svg">
+          <svg id="anatomySvg" viewBox="0 0 420 760" class="h-[520px] w-auto select-none sm:h-[635px]" xmlns="http://www.w3.org/2000/svg">
             <defs>
-              <!-- Muscle color gradients -->
-              <linearGradient id="muscleGradBase" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#c83e4d"/>
-                <stop offset="55%" stop-color="#9e2a3b"/>
-                <stop offset="100%" stop-color="#6b1b29"/>
+              <!-- Body skin / fascia depth shading -->
+              <linearGradient id="bodySkinGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#1e293b"/>
+                <stop offset="28%" stop-color="#334155"/>
+                <stop offset="50%" stop-color="#475569"/>
+                <stop offset="72%" stop-color="#334155"/>
+                <stop offset="100%" stop-color="#1e293b"/>
               </linearGradient>
-              <linearGradient id="muscleGradHover" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#f43f5e"/>
-                <stop offset="55%" stop-color="#e11d48"/>
-                <stop offset="100%" stop-color="#9f1239"/>
+
+              <linearGradient id="hairGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#1e293b"/>
+                <stop offset="100%" stop-color="#090d16"/>
+              </linearGradient>
+
+              <radialGradient id="patellaGrad" cx="50%" cy="40%" r="60%">
+                <stop offset="0%" stop-color="rgba(241,245,249,0.52)"/>
+                <stop offset="100%" stop-color="rgba(100,116,139,0.18)"/>
+              </radialGradient>
+
+              <!-- 3D-feel Muscle Gradients -->
+              <linearGradient id="muscleGradBase" x1="15%" y1="0%" x2="85%" y2="100%">
+                <stop offset="0%" stop-color="#d64a5b"/>
+                <stop offset="48%" stop-color="#a82c3f"/>
+                <stop offset="100%" stop-color="#5d1725"/>
+              </linearGradient>
+              <linearGradient id="muscleGradHover" x1="10%" y1="0%" x2="90%" y2="100%">
+                <stop offset="0%" stop-color="#fb7185"/>
+                <stop offset="50%" stop-color="#e11d48"/>
+                <stop offset="100%" stop-color="#881337"/>
               </linearGradient>
               <linearGradient id="muscleGradActive" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#ff6b81"/>
-                <stop offset="50%" stop-color="#f43f5e"/>
-                <stop offset="100%" stop-color="#be123c"/>
+                <stop offset="0%" stop-color="#fda4af"/>
+                <stop offset="42%" stop-color="#f43f5e"/>
+                <stop offset="100%" stop-color="#9f1239"/>
               </linearGradient>
               <linearGradient id="muscleGradRelated" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#38bdf8"/>
-                <stop offset="55%" stop-color="#0284c7"/>
-                <stop offset="100%" stop-color="#075985"/>
+                <stop offset="0%" stop-color="#7dd3fc"/>
+                <stop offset="50%" stop-color="#0284c7"/>
+                <stop offset="100%" stop-color="#0c4a6e"/>
+              </linearGradient>
+              <linearGradient id="muscleGradSecondary" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fde68a"/>
+                <stop offset="48%" stop-color="#f59e0b"/>
+                <stop offset="100%" stop-color="#92400e"/>
               </linearGradient>
               <linearGradient id="muscleGradSuccess" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#4ade80"/>
+                <stop offset="0%" stop-color="#86efac"/>
                 <stop offset="100%" stop-color="#15803d"/>
               </linearGradient>
               <linearGradient id="muscleGradWrong" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#facc15"/>
+                <stop offset="0%" stop-color="#fef08a"/>
                 <stop offset="100%" stop-color="#b45309"/>
               </linearGradient>
 
-              <!-- Striation Fiber Pattern -->
-              <pattern id="fiberPattern" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
-                <line x1="0" y1="0" x2="0" y2="6" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+              <pattern id="fiberPattern" width="5.5" height="5.5" patternUnits="userSpaceOnUse" patternTransform="rotate(26)">
+                <line x1="0" y1="0" x2="0" y2="5.5" stroke="rgba(255,255,255,0.26)" stroke-width="0.95"/>
               </pattern>
 
               <marker id="arrowHead" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
@@ -368,564 +441,439 @@
               </marker>
             </defs>
 
-            <!-- Centerline Subtle Axis -->
-            <line x1="210" y1="20" x2="210" y2="740" stroke="rgba(56,189,248,0.09)" stroke-dasharray="4 6" stroke-width="1"/>
+            <!-- Floor pedestal shadow -->
+            <ellipse cx="210" cy="734" rx="88" ry="12" fill="rgba(0,0,0,0.45)"/>
+            <line x1="210" y1="18" x2="210" y2="740" stroke="rgba(56,189,248,0.08)" stroke-dasharray="4 6" stroke-width="1"/>
 
-            <!-- ==================== FRONT VIEW (ANTERIOR) ==================== -->
+            <!-- ==================== MALE FRONT VIEW (ANTERIOR) ==================== -->
             <g id="viewAnterior" class="anatomy-view">
-              <!-- Base Body Silhouette -->
               <g class="body-base">
-                <!-- Head -->
-                <ellipse cx="210" cy="68" rx="28" ry="36" class="body-outline"/>
-                <!-- Ears -->
-                <ellipse cx="180" cy="69" rx="4" ry="8" class="body-outline"/>
-                <ellipse cx="240" cy="69" rx="4" ry="8" class="body-outline"/>
+                <!-- Short athletic hair cap -->
+                <path d="M182,56 Q184,29 210,27 Q236,29 238,56 Q226,43 210,43 Q194,43 182,56 Z" class="hair-shell"/>
+                <!-- Sculpted Head & Jaw -->
+                <path d="M183,62 Q183,35 210,33 Q237,35 237,62 Q237,88 224,100 Q210,108 196,100 Q183,88 183,62 Z" class="body-outline"/>
+                <ellipse cx="180" cy="69" rx="4" ry="8.5" class="body-outline"/>
+                <ellipse cx="240" cy="69" rx="4" ry="8.5" class="body-outline"/>
+                <!-- Subtle nose & brow line -->
+                <path d="M196,62 Q203,60 208,62 M212,62 Q217,60 224,62 M210,64 L208,77 L212,77" class="bone-hint"/>
                 <!-- Neck -->
-                <path d="M194,100 L191,132 L229,132 L226,100 Z" class="body-outline"/>
-                <!-- Torso & Pelvis -->
-                <path d="M191,132 Q160,136 132,148 Q118,162 122,190 L146,245 Q150,295 154,322 Q146,356 150,382 L195,402 L210,398 L225,402 L270,382 Q274,356 266,322 Q270,295 274,245 L298,190 Q302,162 288,148 Q260,136 229,132 Z" class="body-outline"/>
-                <!-- Left Arm -->
-                <path d="M132,148 Q110,164 106,204 L95,274 L84,368 L74,394 Q72,416 80,432 Q87,436 93,428 L99,404 L106,408 L108,386 L120,282 L138,214 Z" class="body-outline"/>
-                <!-- Right Arm -->
-                <path d="M288,148 Q310,164 314,204 L325,274 L336,368 L346,394 Q348,416 340,432 Q333,436 327,428 L321,404 L314,408 L312,386 L300,282 L282,214 Z" class="body-outline"/>
-                <!-- Left Leg -->
-                <path d="M150,382 Q144,442 152,516 L157,564 Q150,618 164,686 L158,712 Q156,726 178,726 Q192,726 190,710 L185,686 Q196,620 190,564 L196,512 L208,402 Z" class="body-outline"/>
-                <!-- Right Leg -->
-                <path d="M270,382 Q276,442 268,516 L263,564 Q270,618 256,686 L262,712 Q264,726 242,726 Q228,726 230,710 L235,686 Q224,620 230,564 L224,512 L212,402 Z" class="body-outline"/>
-                <!-- Clavicle / Sternum hints -->
-                <path d="M148,148 Q182,158 210,152 Q238,158 272,148" class="bone-hint"/>
-                <line x1="210" y1="152" x2="210" y2="232" class="bone-hint"/>
+                <path d="M193,99 L188,133 L232,133 L227,99 Z" class="body-outline"/>
+                <!-- Athletic V-taper Torso & Pelvis -->
+                <path d="M188,133 Q156,136 128,150 Q112,164 117,196 L142,248 Q147,294 152,324 Q146,356 148,384 L194,404 L210,398 L226,404 L272,384 Q274,356 268,324 Q273,294 278,248 L303,196 Q308,164 292,150 Q264,136 232,133 Z" class="body-outline"/>
+                <!-- Left Arm with hand -->
+                <path d="M128,150 Q106,166 101,206 L91,276 L79,368 L69,394 Q67,414 73,432 Q79,436 85,428 L88,412 L92,434 Q96,435 98,426 L101,405 L108,408 L110,384 L121,284 L138,214 Z" class="body-outline"/>
+                <!-- Right Arm with hand -->
+                <path d="M292,150 Q314,166 319,206 L329,276 L341,368 L351,394 Q353,414 347,432 Q341,436 335,428 L332,412 L328,434 Q324,435 322,426 L319,405 L312,408 L310,384 L299,284 L282,214 Z" class="body-outline"/>
+                <!-- Left Leg & Sculpted Foot -->
+                <path d="M148,384 Q142,444 150,518 L155,566 Q148,620 162,686 L154,714 Q152,728 176,729 Q193,729 191,712 L185,686 Q197,620 191,564 L196,512 L208,402 Z" class="body-outline"/>
+                <!-- Right Leg & Sculpted Foot -->
+                <path d="M272,384 Q278,444 270,518 L265,566 Q272,620 258,686 L266,714 Q268,728 244,729 Q227,729 229,712 L235,686 Q223,620 229,564 L224,512 L212,402 Z" class="body-outline"/>
+                <!-- Clavicle / Sternum / Linea Alba Fascia -->
+                <path d="M146,150 Q180,160 210,152 Q240,160 274,150" class="tendon-line" stroke-width="1.4" opacity="0.45"/>
+                <line x1="210" y1="152" x2="210" y2="358" class="tendon-line" stroke-width="1.6" opacity="0.32"/>
               </g>
 
-              <!-- Frontalis / Forehead & Masseter (Jaw) -->
               <g class="muscle-group" data-muscle="frontalis">
-                <path class="muscle-path" d="M189,52 Q210,36 231,52 L229,63 Q210,56 191,63 Z"/>
+                <path class="muscle-path" d="M189,52 Q210,38 231,52 L229,62 Q210,55 191,62 Z"/>
               </g>
               <g class="muscle-group" data-muscle="masseter">
-                <path class="muscle-path" d="M186,74 Q188,92 197,96 L199,84 Z"/>
-                <path class="muscle-path" d="M234,74 Q232,92 223,96 L221,84 Z"/>
+                <path class="muscle-path" d="M186,74 Q188,92 197,97 L199,84 Z"/>
+                <path class="muscle-path" d="M234,74 Q232,92 223,97 L221,84 Z"/>
               </g>
-
-              <!-- Sternocleidomastoid (SCM) -->
               <g class="muscle-group" data-muscle="scm">
                 <path class="muscle-path" d="M191,98 L199,102 L207,145 L199,144 Z"/>
                 <path class="muscle-path" d="M229,98 L221,102 L213,145 L221,144 Z"/>
               </g>
-
-              <!-- Trapezius (Upper Anterior) -->
               <g class="muscle-group" data-muscle="trapezius">
-                <path class="muscle-path" d="M190,118 Q170,130 144,145 L168,148 Q186,142 195,134 Z"/>
-                <path class="muscle-path" d="M230,118 Q250,130 276,145 L252,148 Q234,142 225,134 Z"/>
+                <path class="muscle-path" d="M190,118 Q170,130 144,146 L168,148 Q186,142 195,134 Z"/>
+                <path class="muscle-path" d="M230,118 Q250,130 276,146 L252,148 Q234,142 225,134 Z"/>
               </g>
 
               <g class="torso-breath">
-                <!-- Pectoralis Major -->
                 <g class="muscle-group" data-muscle="pectoralis">
-                  <path class="muscle-path" d="M148,158 Q182,154 207,160 L207,218 Q180,228 152,212 Q144,188 148,158 Z"/>
-                  <path class="muscle-fiber-overlay" d="M148,158 Q182,154 207,160 L207,218 Q180,228 152,212 Q144,188 148,158 Z"/>
-                  <path class="muscle-path" d="M272,158 Q238,154 213,160 L213,218 Q240,228 268,212 Q276,188 272,158 Z"/>
-                  <path class="muscle-fiber-overlay" d="M272,158 Q238,154 213,160 L213,218 Q240,228 268,212 Q276,188 272,158 Z"/>
+                  <path class="muscle-path" d="M146,158 Q182,153 207,159 L207,219 Q179,230 150,213 Q142,188 146,158 Z"/>
+                  <path class="muscle-fiber-overlay" d="M146,158 Q182,153 207,159 L207,219 Q179,230 150,213 Q142,188 146,158 Z"/>
+                  <path class="muscle-path" d="M274,158 Q238,153 213,159 L213,219 Q241,230 270,213 Q278,188 274,158 Z"/>
+                  <path class="muscle-fiber-overlay" d="M274,158 Q238,153 213,159 L213,219 Q241,230 270,213 Q278,188 274,158 Z"/>
                 </g>
-
-                <!-- Serratus Anterior -->
                 <g class="muscle-group" data-muscle="serratus">
-                  <path class="muscle-path" d="M150,218 L164,225 L166,244 L152,237 Z"/>
-                  <path class="muscle-path" d="M153,241 L167,248 L169,264 L155,258 Z"/>
-                  <path class="muscle-path" d="M270,218 L256,225 L254,244 L268,237 Z"/>
-                  <path class="muscle-path" d="M267,241 L253,248 L251,264 L265,258 Z"/>
+                  <path class="muscle-path" d="M149,218 L164,225 L166,244 L151,237 Z"/>
+                  <path class="muscle-path" d="M152,241 L167,248 L169,264 L154,258 Z"/>
+                  <path class="muscle-path" d="M271,218 L256,225 L254,244 L269,237 Z"/>
+                  <path class="muscle-path" d="M268,241 L253,248 L251,264 L266,258 Z"/>
                 </g>
-
-                <!-- Rectus Abdominis (6-pack segments) -->
                 <g class="muscle-group" data-muscle="rectus_abd">
-                  <rect class="muscle-path" x="182" y="226" width="25" height="25" rx="6"/>
-                  <rect class="muscle-path" x="213" y="226" width="25" height="25" rx="6"/>
-                  <rect class="muscle-path" x="183" y="255" width="24" height="25" rx="6"/>
-                  <rect class="muscle-path" x="213" y="255" width="24" height="25" rx="6"/>
-                  <rect class="muscle-path" x="184" y="284" width="23" height="26" rx="6"/>
-                  <rect class="muscle-path" x="213" y="284" width="23" height="26" rx="6"/>
-                  <path class="muscle-path" d="M185,314 L207,314 L207,358 Q195,355 189,338 Z"/>
-                  <path class="muscle-path" d="M235,314 L213,314 L213,358 Q225,355 231,338 Z"/>
+                  <rect class="muscle-path" x="181" y="226" width="26" height="25" rx="6.5"/>
+                  <rect class="muscle-path" x="213" y="226" width="26" height="25" rx="6.5"/>
+                  <rect class="muscle-path" x="182" y="255" width="25" height="25" rx="6.5"/>
+                  <rect class="muscle-path" x="213" y="255" width="25" height="25" rx="6.5"/>
+                  <rect class="muscle-path" x="183" y="284" width="24" height="26" rx="6.5"/>
+                  <rect class="muscle-path" x="213" y="284" width="24" height="26" rx="6.5"/>
+                  <path class="muscle-path" d="M184,314 L207,314 L207,360 Q194,356 188,338 Z"/>
+                  <path class="muscle-path" d="M236,314 L213,314 L213,360 Q226,356 232,338 Z"/>
                 </g>
-
-                <!-- External Obliques -->
                 <g class="muscle-group" data-muscle="obliques">
-                  <path class="muscle-path" d="M156,262 Q176,264 180,280 L182,340 Q162,334 152,318 Q149,288 156,262 Z"/>
-                  <path class="muscle-path" d="M264,262 Q244,264 240,280 L238,340 Q258,334 268,318 Q271,288 264,262 Z"/>
+                  <path class="muscle-path" d="M155,262 Q176,264 180,280 L182,340 Q160,334 150,318 Q147,288 155,262 Z"/>
+                  <path class="muscle-path" d="M265,262 Q244,264 240,280 L238,340 Q260,334 270,318 Q273,288 265,262 Z"/>
                 </g>
               </g>
 
-              <!-- Deltoids (Anterior) -->
               <g class="muscle-group" data-muscle="deltoid">
-                <path class="muscle-path" d="M148,148 Q126,152 117,178 Q114,200 124,212 Q140,200 148,162 Z"/>
-                <path class="muscle-fiber-overlay" d="M148,148 Q126,152 117,178 Q114,200 124,212 Q140,200 148,162 Z"/>
-                <path class="muscle-path" d="M272,148 Q294,152 303,178 Q306,200 296,212 Q280,200 272,162 Z"/>
-                <path class="muscle-fiber-overlay" d="M272,148 Q294,152 303,178 Q306,200 296,212 Q280,200 272,162 Z"/>
+                <path class="muscle-path" d="M148,148 Q124,152 114,178 Q111,201 122,214 Q140,202 148,162 Z"/>
+                <path class="muscle-fiber-overlay" d="M148,148 Q124,152 114,178 Q111,201 122,214 Q140,202 148,162 Z"/>
+                <path class="muscle-path" d="M272,148 Q296,152 306,178 Q309,201 298,214 Q280,202 272,162 Z"/>
+                <path class="muscle-fiber-overlay" d="M272,148 Q296,152 306,178 Q309,201 298,214 Q280,202 272,162 Z"/>
               </g>
-
-              <!-- Biceps Brachii -->
               <g class="muscle-group" data-muscle="biceps">
-                <path class="muscle-path" d="M123,210 Q138,214 136,240 Q131,266 116,274 Q108,260 112,232 Z"/>
-                <path class="muscle-path" d="M297,210 Q282,214 284,240 Q289,266 304,274 Q312,260 308,232 Z"/>
+                <path class="muscle-path" d="M122,210 Q138,214 136,242 Q131,268 115,276 Q106,260 110,232 Z"/>
+                <path class="muscle-path" d="M298,210 Q282,214 284,242 Q289,268 305,276 Q314,260 310,232 Z"/>
               </g>
-
-              <!-- Brachialis (lateral arm strip) -->
               <g class="muscle-group" data-muscle="brachialis">
-                <path class="muscle-path" d="M111,218 Q103,234 103,258 L110,270 Q114,252 112,232 Z"/>
-                <path class="muscle-path" d="M309,218 Q317,234 317,258 L310,270 Q306,252 308,232 Z"/>
+                <path class="muscle-path" d="M109,218 Q101,235 101,260 L108,272 Q112,252 110,232 Z"/>
+                <path class="muscle-path" d="M311,218 Q319,235 319,260 L312,272 Q308,252 310,232 Z"/>
               </g>
-
-              <!-- Forearm Flexors -->
               <g class="muscle-group" data-muscle="forearm_flex">
-                <path class="muscle-path" d="M101,278 Q116,282 115,310 L102,366 Q94,370 89,362 L92,306 Z"/>
-                <path class="muscle-path" d="M319,278 Q304,282 305,310 L318,366 Q326,370 331,362 L328,306 Z"/>
+                <path class="muscle-path" d="M99,278 Q115,282 114,312 L101,368 Q92,372 87,364 L90,308 Z"/>
+                <path class="muscle-path" d="M321,278 Q305,282 306,312 L319,368 Q328,372 333,364 L330,308 Z"/>
               </g>
-
-              <!-- Iliopsoas / Hip Flexors -->
               <g class="muscle-group" data-muscle="iliopsoas">
-                <path class="muscle-path" d="M153,344 L179,356 L173,392 L151,378 Z"/>
-                <path class="muscle-path" d="M267,344 L241,356 L247,392 L269,378 Z"/>
+                <path class="muscle-path" d="M151,344 L179,356 L173,392 L149,378 Z"/>
+                <path class="muscle-path" d="M269,344 L241,356 L247,392 L271,378 Z"/>
               </g>
-
-              <!-- Adductors (Inner Thigh) -->
               <g class="muscle-group" data-muscle="adductors">
                 <path class="muscle-path" d="M188,396 L205,400 Q200,456 189,510 L182,494 Q182,438 188,396 Z"/>
                 <path class="muscle-path" d="M232,396 L215,400 Q220,456 231,510 L238,494 Q238,438 232,396 Z"/>
               </g>
-
-              <!-- Sartorius (Diagonal ribbon) -->
               <g class="muscle-group" data-muscle="sartorius">
-                <path class="muscle-path" d="M151,384 Q165,442 184,522 L176,526 Q156,446 146,390 Z"/>
-                <path class="muscle-path" d="M269,384 Q255,442 236,522 L244,526 Q264,446 274,390 Z"/>
+                <path class="muscle-path" d="M150,384 Q165,442 184,522 L176,526 Q155,446 145,390 Z"/>
+                <path class="muscle-path" d="M270,384 Q255,442 236,522 L244,526 Q265,446 275,390 Z"/>
               </g>
-
-              <!-- Quadriceps Femoris -->
               <g class="muscle-group" data-muscle="quadriceps">
-                <!-- Left Rectus Femoris + Vastus -->
-                <path class="muscle-path" d="M161,394 Q182,402 184,458 L178,520 Q162,516 155,478 Q151,430 161,394 Z"/>
-                <path class="muscle-fiber-overlay" d="M161,394 Q182,402 184,458 L178,520 Q162,516 155,478 Q151,430 161,394 Z"/>
-                <path class="muscle-path" d="M178,402 Q196,434 190,518 L180,520 Q186,464 178,402 Z"/>
-                <!-- Right Rectus Femoris + Vastus -->
-                <path class="muscle-path" d="M259,394 Q238,402 236,458 L242,520 Q258,516 265,478 Q269,430 259,394 Z"/>
-                <path class="muscle-fiber-overlay" d="M259,394 Q238,402 236,458 L242,520 Q258,516 265,478 Q269,430 259,394 Z"/>
-                <path class="muscle-path" d="M242,402 Q224,434 230,518 L240,520 Q234,464 242,402 Z"/>
+                <path class="muscle-path" d="M160,394 Q182,402 184,458 L178,522 Q161,518 154,478 Q149,430 160,394 Z"/>
+                <path class="muscle-fiber-overlay" d="M160,394 Q182,402 184,458 L178,522 Q161,518 154,478 Q149,430 160,394 Z"/>
+                <path class="muscle-path" d="M178,402 Q197,434 190,520 L180,522 Q186,464 178,402 Z"/>
+                <path class="muscle-path" d="M260,394 Q238,402 236,458 L242,522 Q259,518 266,478 Q271,430 260,394 Z"/>
+                <path class="muscle-fiber-overlay" d="M260,394 Q238,402 236,458 L242,522 Q259,518 266,478 Q271,430 260,394 Z"/>
+                <path class="muscle-path" d="M242,402 Q223,434 230,520 L240,522 Q234,464 242,402 Z"/>
               </g>
-
-              <!-- Knee Joint Indicators -->
+              <!-- Patella & Tendon -->
+              <line x1="174" y1="518" x2="174" y2="564" class="tendon-line" stroke-width="2.5"/>
+              <line x1="246" y1="518" x2="246" y2="564" class="tendon-line" stroke-width="2.5"/>
               <ellipse cx="174" cy="548" rx="11" ry="9" class="joint-dot"/>
               <ellipse cx="246" cy="548" rx="11" ry="9" class="joint-dot"/>
 
-              <!-- Tibialis Anterior -->
               <g class="muscle-group" data-muscle="tibialis">
-                <path class="muscle-path" d="M162,566 Q175,568 176,612 L173,676 Q162,670 158,632 Q156,592 162,566 Z"/>
-                <path class="muscle-path" d="M258,566 Q245,568 244,612 L247,676 Q258,670 262,632 Q264,592 258,566 Z"/>
+                <path class="muscle-path" d="M161,566 Q175,568 176,612 L173,676 Q161,670 157,632 Q155,592 161,566 Z"/>
+                <path class="muscle-path" d="M259,566 Q245,568 244,612 L247,676 Q259,670 263,632 Q265,592 259,566 Z"/>
               </g>
-
-              <!-- Gastrocnemius medial peek (front view) -->
               <g class="muscle-group" data-muscle="gastrocnemius">
-                <path class="muscle-path" d="M179,572 Q190,590 187,628 L179,662 Q178,616 179,572 Z"/>
-                <path class="muscle-path" d="M241,572 Q230,590 233,628 L241,662 Q242,616 241,572 Z"/>
+                <path class="muscle-path" d="M179,572 Q191,590 187,628 L179,664 Q178,616 179,572 Z"/>
+                <path class="muscle-path" d="M241,572 Q229,590 233,628 L241,664 Q242,616 241,572 Z"/>
               </g>
-
-              <!-- Dynamic Force Vector Arrows Layer (Anterior) -->
               <g id="vectorLayerAnt" pointer-events="none"></g>
             </g>
 
-            <!-- ==================== BACK VIEW (POSTERIOR) ==================== -->
+            <!-- ==================== MALE BACK VIEW (POSTERIOR) ==================== -->
             <g id="viewPosterior" class="anatomy-view hidden">
-              <!-- Base Body Silhouette -->
               <g class="body-base">
-                <ellipse cx="210" cy="68" rx="28" ry="36" class="body-outline"/>
-                <ellipse cx="180" cy="69" rx="4" ry="8" class="body-outline"/>
-                <ellipse cx="240" cy="69" rx="4" ry="8" class="body-outline"/>
-                <path d="M194,100 L191,132 L229,132 L226,100 Z" class="body-outline"/>
-                <path d="M191,132 Q160,136 132,148 Q118,162 122,190 L146,245 Q150,295 154,322 Q146,356 150,382 L195,402 L210,398 L225,402 L270,382 Q274,356 266,322 Q270,295 274,245 L298,190 Q302,162 288,148 Q260,136 229,132 Z" class="body-outline"/>
-                <path d="M132,148 Q110,164 106,204 L95,274 L84,368 L74,394 Q72,416 80,432 Q87,436 93,428 L99,404 L106,408 L108,386 L120,282 L138,214 Z" class="body-outline"/>
-                <path d="M288,148 Q310,164 314,204 L325,274 L336,368 L346,394 Q348,416 340,432 Q333,436 327,428 L321,404 L314,408 L312,386 L300,282 L282,214 Z" class="body-outline"/>
-                <path d="M150,382 Q144,442 152,516 L157,564 Q150,618 164,686 L158,712 Q156,726 178,726 Q192,726 190,710 L185,686 Q196,620 190,564 L196,512 L208,402 Z" class="body-outline"/>
-                <path d="M270,382 Q276,442 268,516 L263,564 Q270,618 256,686 L262,712 Q264,726 242,726 Q228,726 230,710 L235,686 Q224,620 230,564 L224,512 L212,402 Z" class="body-outline"/>
-                <!-- Spine line hint -->
-                <line x1="210" y1="112" x2="210" y2="352" class="bone-hint"/>
+                <path d="M182,62 Q182,31 210,28 Q238,31 238,62 Q238,90 225,99 Q210,104 195,99 Q182,90 182,62 Z" class="hair-shell"/>
+                <ellipse cx="180" cy="69" rx="4" ry="8.5" class="body-outline"/>
+                <ellipse cx="240" cy="69" rx="4" ry="8.5" class="body-outline"/>
+                <path d="M193,99 L188,133 L232,133 L227,99 Z" class="body-outline"/>
+                <path d="M188,133 Q156,136 128,150 Q112,164 117,196 L142,248 Q147,294 152,324 Q146,356 148,384 L194,404 L210,398 L226,404 L272,384 Q274,356 268,324 Q273,294 278,248 L303,196 Q308,164 292,150 Q264,136 232,133 Z" class="body-outline"/>
+                <path d="M128,150 Q106,166 101,206 L91,276 L79,368 L69,394 Q67,414 73,432 Q79,436 85,428 L88,412 L92,434 Q96,435 98,426 L101,405 L108,408 L110,384 L121,284 L138,214 Z" class="body-outline"/>
+                <path d="M292,150 Q314,166 319,206 L329,276 L341,368 L351,394 Q353,414 347,432 Q341,436 335,428 L332,412 L328,434 Q324,435 322,426 L319,405 L312,408 L310,384 L299,284 L282,214 Z" class="body-outline"/>
+                <path d="M148,384 Q142,444 150,518 L155,566 Q148,620 162,686 L154,714 Q152,728 176,729 Q193,729 191,712 L185,686 Q197,620 191,564 L196,512 L208,402 Z" class="body-outline"/>
+                <path d="M272,384 Q278,444 270,518 L265,566 Q272,620 258,686 L266,714 Q268,728 244,729 Q227,729 229,712 L235,686 Q223,620 229,564 L224,512 L212,402 Z" class="body-outline"/>
+                <line x1="210" y1="108" x2="210" y2="358" class="tendon-line" stroke-width="1.8" opacity="0.3"/>
               </g>
 
-              <!-- Splenius Capitis / Neck Back -->
               <g class="muscle-group" data-muscle="splenius">
                 <path class="muscle-path" d="M196,94 L208,94 L208,124 L194,122 Z"/>
                 <path class="muscle-path" d="M224,94 L212,94 L212,124 L226,122 Z"/>
               </g>
-
               <g class="torso-breath">
-                <!-- Trapezius (Diamond shape) -->
                 <g class="muscle-group" data-muscle="trapezius">
-                  <path class="muscle-path" d="M208,118 L188,126 L152,150 L184,180 L208,244 Z"/>
-                  <path class="muscle-fiber-overlay" d="M208,118 L188,126 L152,150 L184,180 L208,244 Z"/>
-                  <path class="muscle-path" d="M212,118 L232,126 L268,150 L236,180 L212,244 Z"/>
-                  <path class="muscle-fiber-overlay" d="M212,118 L232,126 L268,150 L236,180 L212,244 Z"/>
+                  <path class="muscle-path" d="M208,118 L188,126 L150,150 L184,180 L208,246 Z"/>
+                  <path class="muscle-fiber-overlay" d="M208,118 L188,126 L150,150 L184,180 L208,246 Z"/>
+                  <path class="muscle-path" d="M212,118 L232,126 L270,150 L236,180 L212,246 Z"/>
+                  <path class="muscle-fiber-overlay" d="M212,118 L232,126 L270,150 L236,180 L212,246 Z"/>
                 </g>
-
-                <!-- Infraspinatus (Rotator cuff area) -->
                 <g class="muscle-group" data-muscle="infraspinatus">
                   <path class="muscle-path" d="M148,160 L176,178 L168,208 L146,196 Z"/>
                   <path class="muscle-path" d="M272,160 L244,178 L252,208 L274,196 Z"/>
                 </g>
-
-                <!-- Teres Major -->
                 <g class="muscle-group" data-muscle="teres">
                   <path class="muscle-path" d="M142,198 L170,210 L166,226 L142,216 Z"/>
                   <path class="muscle-path" d="M278,198 L250,210 L254,226 L278,216 Z"/>
                 </g>
-
-                <!-- Latissimus Dorsi (Wings) -->
                 <g class="muscle-group" data-muscle="latissimus">
-                  <path class="muscle-path" d="M144,218 L186,232 L205,274 L194,322 L156,304 Q146,262 144,218 Z"/>
-                  <path class="muscle-fiber-overlay" d="M144,218 L186,232 L205,274 L194,322 L156,304 Q146,262 144,218 Z"/>
-                  <path class="muscle-path" d="M276,218 L234,232 L215,274 L226,322 L264,304 Q274,262 276,218 Z"/>
-                  <path class="muscle-fiber-overlay" d="M276,218 L234,232 L215,274 L226,322 L264,304 Q274,262 276,218 Z"/>
+                  <path class="muscle-path" d="M142,218 L186,232 L205,274 L194,324 L154,304 Q144,262 142,218 Z"/>
+                  <path class="muscle-fiber-overlay" d="M142,218 L186,232 L205,274 L194,324 L154,304 Q144,262 142,218 Z"/>
+                  <path class="muscle-path" d="M278,218 L234,232 L215,274 L226,324 L266,304 Q276,262 278,218 Z"/>
+                  <path class="muscle-fiber-overlay" d="M278,218 L234,232 L215,274 L226,324 L266,304 Q276,262 278,218 Z"/>
                 </g>
-
-                <!-- Erector Spinae (Lower back pillars) -->
                 <g class="muscle-group" data-muscle="erector">
                   <path class="muscle-path" d="M192,250 L207,250 L207,340 L186,338 Q186,294 192,250 Z"/>
                   <path class="muscle-path" d="M228,250 L213,250 L213,340 L234,338 Q234,294 228,250 Z"/>
                 </g>
               </g>
-
-              <!-- Deltoids (Posterior) -->
               <g class="muscle-group" data-muscle="deltoid">
-                <path class="muscle-path" d="M148,148 Q126,154 117,178 Q114,200 124,212 Q140,200 148,162 Z"/>
-                <path class="muscle-path" d="M272,148 Q294,154 303,178 Q306,200 296,212 Q280,200 272,162 Z"/>
+                <path class="muscle-path" d="M148,148 Q124,154 114,178 Q111,201 122,214 Q140,202 148,162 Z"/>
+                <path class="muscle-path" d="M272,148 Q296,154 306,178 Q309,201 298,214 Q280,202 272,162 Z"/>
               </g>
-
-              <!-- Triceps Brachii -->
               <g class="muscle-group" data-muscle="triceps">
-                <path class="muscle-path" d="M114,210 Q132,208 136,238 L122,276 Q106,268 106,238 Z"/>
-                <path class="muscle-fiber-overlay" d="M114,210 Q132,208 136,238 L122,276 Q106,268 106,238 Z"/>
-                <path class="muscle-path" d="M306,210 Q288,208 284,238 L298,276 Q314,268 314,238 Z"/>
-                <path class="muscle-fiber-overlay" d="M306,210 Q288,208 284,238 L298,276 Q314,268 314,238 Z"/>
+                <path class="muscle-path" d="M112,210 Q132,208 136,240 L121,276 Q104,268 104,238 Z"/>
+                <path class="muscle-fiber-overlay" d="M112,210 Q132,208 136,240 L121,276 Q104,268 104,238 Z"/>
+                <path class="muscle-path" d="M308,210 Q288,208 284,240 L299,276 Q316,268 316,238 Z"/>
+                <path class="muscle-fiber-overlay" d="M308,210 Q288,208 284,240 L299,276 Q316,268 316,238 Z"/>
               </g>
-
-              <!-- Forearm Extensors -->
               <g class="muscle-group" data-muscle="forearm_ext">
-                <path class="muscle-path" d="M101,278 Q116,282 115,310 L102,366 Q94,370 89,362 L92,306 Z"/>
-                <path class="muscle-path" d="M319,278 Q304,282 305,310 L318,366 Q326,370 331,362 L328,306 Z"/>
+                <path class="muscle-path" d="M99,278 Q115,282 114,312 L101,368 Q92,372 87,364 L90,308 Z"/>
+                <path class="muscle-path" d="M321,278 Q305,282 306,312 L319,368 Q328,372 333,364 L330,308 Z"/>
               </g>
-
-              <!-- Gluteus Medius -->
               <g class="muscle-group" data-muscle="gluteus_med">
-                <path class="muscle-path" d="M156,314 Q174,322 186,336 L160,348 Q151,334 156,314 Z"/>
-                <path class="muscle-path" d="M264,314 Q246,322 234,336 L260,348 Q269,334 264,314 Z"/>
+                <path class="muscle-path" d="M155,314 Q174,322 186,336 L158,348 Q150,334 155,314 Z"/>
+                <path class="muscle-path" d="M265,314 Q246,322 234,336 L262,348 Q270,334 265,314 Z"/>
               </g>
-
-              <!-- Gluteus Maximus -->
               <g class="muscle-group" data-muscle="gluteus_max">
-                <path class="muscle-path" d="M154,344 Q182,334 207,348 L206,406 Q178,418 154,398 Q144,372 154,344 Z"/>
-                <path class="muscle-fiber-overlay" d="M154,344 Q182,334 207,348 L206,406 Q178,418 154,398 Q144,372 154,344 Z"/>
-                <path class="muscle-path" d="M266,344 Q238,334 213,348 L214,406 Q242,418 266,398 Q276,372 266,344 Z"/>
-                <path class="muscle-fiber-overlay" d="M266,344 Q238,334 213,348 L214,406 Q242,418 266,398 Q276,372 266,344 Z"/>
+                <path class="muscle-path" d="M153,344 Q182,334 207,348 L206,408 Q177,420 153,398 Q143,372 153,344 Z"/>
+                <path class="muscle-fiber-overlay" d="M153,344 Q182,334 207,348 L206,408 Q177,420 153,398 Q143,372 153,344 Z"/>
+                <path class="muscle-path" d="M267,344 Q238,334 213,348 L214,408 Q243,420 267,398 Q277,372 267,344 Z"/>
+                <path class="muscle-fiber-overlay" d="M267,344 Q238,334 213,348 L214,408 Q243,420 267,398 Q277,372 267,344 Z"/>
               </g>
-
-              <!-- Hamstrings (Posterior Thigh) -->
               <g class="muscle-group" data-muscle="hamstrings">
-                <path class="muscle-path" d="M156,406 Q180,420 201,412 L192,528 Q172,532 156,512 Q148,456 156,406 Z"/>
-                <path class="muscle-fiber-overlay" d="M156,406 Q180,420 201,412 L192,528 Q172,532 156,512 Q148,456 156,406 Z"/>
-                <path class="muscle-path" d="M264,406 Q240,420 219,412 L228,528 Q248,532 264,512 Q272,456 264,406 Z"/>
-                <path class="muscle-fiber-overlay" d="M264,406 Q240,420 219,412 L228,528 Q248,532 264,512 Q272,456 264,406 Z"/>
+                <path class="muscle-path" d="M155,406 Q180,420 201,412 L192,528 Q172,532 156,512 Q147,456 155,406 Z"/>
+                <path class="muscle-fiber-overlay" d="M155,406 Q180,420 201,412 L192,528 Q172,532 156,512 Q147,456 155,406 Z"/>
+                <path class="muscle-path" d="M265,406 Q240,420 219,412 L228,528 Q248,532 264,512 Q273,456 265,406 Z"/>
+                <path class="muscle-fiber-overlay" d="M265,406 Q240,420 219,412 L228,528 Q248,532 264,512 Q273,456 265,406 Z"/>
               </g>
-
-              <!-- Gastrocnemius (Calves) -->
               <g class="muscle-group" data-muscle="gastrocnemius">
-                <path class="muscle-path" d="M160,558 Q176,554 190,564 Q196,604 184,634 L173,630 Q158,608 160,558 Z"/>
-                <path class="muscle-path" d="M260,558 Q244,554 230,564 Q224,604 236,634 L247,630 Q262,608 260,558 Z"/>
+                <path class="muscle-path" d="M159,558 Q176,554 190,564 Q196,604 184,634 L173,630 Q158,608 159,558 Z"/>
+                <path class="muscle-path" d="M261,558 Q244,554 230,564 Q224,604 236,634 L247,630 Q262,608 261,558 Z"/>
               </g>
-
-              <!-- Soleus (Lower calf / deep) -->
               <g class="muscle-group" data-muscle="soleus">
                 <path class="muscle-path" d="M164,632 L184,636 L180,682 L166,682 Z"/>
                 <path class="muscle-path" d="M256,632 L236,636 L240,682 L254,682 Z"/>
               </g>
-
-              <!-- Achilles Tendon hint -->
-              <line x1="173" y1="680" x2="173" y2="710" stroke="rgba(255,255,255,0.45)" stroke-width="3" stroke-linecap="round"/>
-              <line x1="247" y1="680" x2="247" y2="710" stroke="rgba(255,255,255,0.45)" stroke-width="3" stroke-linecap="round"/>
-
-              <!-- Dynamic Force Vector Arrows Layer (Posterior) -->
+              <line x1="173" y1="680" x2="173" y2="712" class="tendon-line" stroke-width="3.2"/>
+              <line x1="247" y1="680" x2="247" y2="712" class="tendon-line" stroke-width="3.2"/>
               <g id="vectorLayerPost" pointer-events="none"></g>
             </g>
 
             <!-- ==================== FEMALE FRONT VIEW (ANTERIOR) ==================== -->
             <g id="viewFemaleAnterior" class="anatomy-view hidden">
-              <!-- Base Female Body Silhouette -->
               <g class="body-base">
-                <!-- Hair back silhouette (subtle) -->
-                <path d="M180,68 Q174,98 182,118 Q194,104 210,104 Q226,104 238,118 Q246,98 240,68 Q236,34 210,32 Q184,34 180,68 Z" fill="#111a2e" stroke="rgba(148,163,184,0.22)" stroke-width="1"/>
-                <!-- Head -->
-                <ellipse cx="210" cy="69" rx="25" ry="34" class="body-outline"/>
-                <!-- Ears -->
-                <ellipse cx="183" cy="70" rx="3.5" ry="7" class="body-outline"/>
-                <ellipse cx="237" cy="70" rx="3.5" ry="7" class="body-outline"/>
-                <!-- Neck (slender) -->
+                <!-- Sleek flowing athletic hair silhouette behind head/neck -->
+                <path d="M180,66 Q172,98 181,126 Q194,108 210,108 Q226,108 239,126 Q248,98 240,66 Q236,30 210,28 Q184,30 180,66 Z" class="hair-shell"/>
+                <!-- Graceful Head & Soft Jaw -->
+                <path d="M185,63 Q185,37 210,35 Q235,37 235,63 Q235,88 223,98 Q210,105 197,98 Q185,88 185,63 Z" class="body-outline"/>
+                <path d="M185,56 Q198,41 210,43 Q222,41 235,56 Q230,36 210,34 Q190,36 185,56 Z" class="hair-shell"/>
+                <ellipse cx="183" cy="70" rx="3.4" ry="7.2" class="body-outline"/>
+                <ellipse cx="237" cy="70" rx="3.4" ry="7.2" class="body-outline"/>
+                <!-- Slender Neck -->
                 <path d="M197,99 L194,134 L226,134 L223,99 Z" class="body-outline"/>
-                <!-- Torso & Pelvis (narrower shoulders, contoured waist, wider hips) -->
-                <path d="M194,134 Q167,138 143,152 Q132,165 135,192 L152,244 Q158,282 156,306 Q142,338 138,368 Q138,392 150,404 L196,406 L210,400 L224,406 L270,404 Q282,392 282,368 Q278,338 264,306 Q262,282 268,244 L285,192 Q288,165 277,152 Q253,138 226,134 Z" class="body-outline"/>
-                <!-- Left Arm (slender athletic) -->
-                <path d="M143,152 Q123,168 119,206 L108,274 L97,366 L87,392 Q85,414 93,429 Q99,432 105,424 L110,402 L117,406 L119,384 L131,284 L146,216 Z" class="body-outline"/>
-                <!-- Right Arm (slender athletic) -->
-                <path d="M277,152 Q297,168 301,206 L312,274 L323,366 L333,392 Q335,414 327,429 Q321,432 315,424 L310,402 L303,406 L301,384 L289,284 L274,216 Z" class="body-outline"/>
-                <!-- Left Leg (wider hip transition to knee - Q-angle) -->
-                <path d="M142,386 Q138,442 150,516 L158,564 Q152,618 166,686 L160,712 Q158,726 179,726 Q191,726 190,710 L185,686 Q196,620 190,564 L196,512 L208,404 Z" class="body-outline"/>
+                <!-- Sculpted Hourglass Female Torso & Pelvis -->
+                <path d="M194,134 Q167,138 143,152 Q132,165 135,192 L152,244 Q159,282 155,306 Q140,338 136,368 Q136,392 149,406 L196,408 L210,400 L224,408 L271,406 Q284,392 284,368 Q280,338 265,306 Q261,282 268,244 L285,192 Q288,165 277,152 Q253,138 226,134 Z" class="body-outline"/>
+                <!-- Left Arm (toned slender) -->
+                <path d="M143,152 Q123,168 119,206 L108,274 L97,366 L87,392 Q85,412 91,428 Q97,432 103,424 L106,410 L110,430 Q114,432 115,423 L118,404 L121,384 L131,284 L146,216 Z" class="body-outline"/>
+                <!-- Right Arm (toned slender) -->
+                <path d="M277,152 Q297,168 301,206 L312,274 L323,366 L333,392 Q335,412 329,428 Q323,432 317,424 L314,410 L310,430 Q306,432 305,423 L302,404 L299,384 L289,284 L274,216 Z" class="body-outline"/>
+                <!-- Left Leg (athletic hip taper / Q-angle) -->
+                <path d="M140,388 Q136,444 150,518 L158,564 Q152,618 166,686 L158,712 Q156,727 179,728 Q192,728 190,710 L185,686 Q196,620 190,564 L196,512 L208,404 Z" class="body-outline"/>
                 <!-- Right Leg -->
-                <path d="M278,386 Q282,442 270,516 L262,564 Q268,618 254,686 L260,712 Q262,726 241,726 Q229,726 230,710 L235,686 Q224,620 230,564 L224,512 L212,404 Z" class="body-outline"/>
-                <!-- Clavicle / Sternum hints -->
-                <path d="M156,152 Q184,160 210,154 Q236,160 264,152" class="bone-hint"/>
-                <line x1="210" y1="154" x2="210" y2="226" class="bone-hint"/>
+                <path d="M280,388 Q284,444 270,518 L262,564 Q268,618 254,686 L262,712 Q264,727 241,728 Q228,728 230,710 L235,686 Q224,620 230,564 L224,512 L212,404 Z" class="body-outline"/>
+                <!-- Clavicle / Sternum / Linea Alba -->
+                <path d="M156,152 Q184,160 210,154 Q236,160 264,152" class="tendon-line" stroke-width="1.2" opacity="0.45"/>
+                <line x1="210" y1="154" x2="210" y2="352" class="tendon-line" stroke-width="1.3" opacity="0.28"/>
               </g>
 
-              <!-- Frontalis & Masseter -->
               <g class="muscle-group" data-muscle="frontalis">
-                <path class="muscle-path" d="M191,53 Q210,38 229,53 L227,63 Q210,57 193,63 Z"/>
+                <path class="muscle-path" d="M192,54 Q210,41 228,54 L226,63 Q210,57 194,63 Z"/>
               </g>
               <g class="muscle-group" data-muscle="masseter">
                 <path class="muscle-path" d="M188,75 Q190,91 198,95 L200,84 Z"/>
                 <path class="muscle-path" d="M232,75 Q230,91 222,95 L220,84 Z"/>
               </g>
-
-              <!-- Sternocleidomastoid (SCM) -->
               <g class="muscle-group" data-muscle="scm">
                 <path class="muscle-path" d="M194,99 L201,103 L207,145 L200,144 Z"/>
                 <path class="muscle-path" d="M226,99 L219,103 L213,145 L220,144 Z"/>
               </g>
-
-              <!-- Trapezius (Upper Anterior) -->
               <g class="muscle-group" data-muscle="trapezius">
                 <path class="muscle-path" d="M194,120 Q176,132 153,148 L173,150 Q189,144 198,136 Z"/>
                 <path class="muscle-path" d="M226,120 Q244,132 267,148 L247,150 Q231,144 222,136 Z"/>
               </g>
 
               <g class="torso-breath">
-                <!-- Pectoralis Major (Female contour) -->
                 <g class="muscle-group" data-muscle="pectoralis">
                   <path class="muscle-path" d="M156,162 Q184,158 207,164 L207,214 Q182,226 158,210 Q150,188 156,162 Z"/>
                   <path class="muscle-fiber-overlay" d="M156,162 Q184,158 207,164 L207,214 Q182,226 158,210 Q150,188 156,162 Z"/>
                   <path class="muscle-path" d="M264,162 Q236,158 213,164 L213,214 Q238,226 262,210 Q270,188 264,162 Z"/>
                   <path class="muscle-fiber-overlay" d="M264,162 Q236,158 213,164 L213,214 Q238,226 262,210 Q270,188 264,162 Z"/>
                 </g>
-
-                <!-- Serratus Anterior -->
                 <g class="muscle-group" data-muscle="serratus">
                   <path class="muscle-path" d="M157,218 L170,224 L172,242 L159,236 Z"/>
                   <path class="muscle-path" d="M160,240 L173,246 L175,261 L162,255 Z"/>
                   <path class="muscle-path" d="M263,218 L250,224 L248,242 L261,236 Z"/>
                   <path class="muscle-path" d="M260,240 L247,246 L245,261 L258,255 Z"/>
                 </g>
-
-                <!-- Rectus Abdominis -->
                 <g class="muscle-group" data-muscle="rectus_abd">
-                  <rect class="muscle-path" x="186" y="224" width="21" height="24" rx="5"/>
-                  <rect class="muscle-path" x="213" y="224" width="21" height="24" rx="5"/>
-                  <rect class="muscle-path" x="187" y="252" width="20" height="24" rx="5"/>
-                  <rect class="muscle-path" x="213" y="252" width="20" height="24" rx="5"/>
-                  <rect class="muscle-path" x="186" y="280" width="21" height="26" rx="5"/>
-                  <rect class="muscle-path" x="213" y="280" width="21" height="26" rx="5"/>
+                  <rect class="muscle-path" x="186" y="224" width="21" height="24" rx="5.5"/>
+                  <rect class="muscle-path" x="213" y="224" width="21" height="24" rx="5.5"/>
+                  <rect class="muscle-path" x="187" y="252" width="20" height="24" rx="5.5"/>
+                  <rect class="muscle-path" x="213" y="252" width="20" height="24" rx="5.5"/>
+                  <rect class="muscle-path" x="186" y="280" width="21" height="26" rx="5.5"/>
+                  <rect class="muscle-path" x="213" y="280" width="21" height="26" rx="5.5"/>
                   <path class="muscle-path" d="M185,310 L207,310 L207,356 Q194,352 187,336 Z"/>
                   <path class="muscle-path" d="M235,310 L213,310 L213,356 Q226,352 233,336 Z"/>
                 </g>
-
-                <!-- External Obliques (hourglass curve) -->
                 <g class="muscle-group" data-muscle="obliques">
                   <path class="muscle-path" d="M164,258 Q181,260 183,278 L182,338 Q162,332 152,318 Q156,288 164,258 Z"/>
                   <path class="muscle-path" d="M256,258 Q239,260 237,278 L238,338 Q258,332 268,318 Q264,288 256,258 Z"/>
                 </g>
               </g>
 
-              <!-- Deltoids (Anterior) -->
               <g class="muscle-group" data-muscle="deltoid">
                 <path class="muscle-path" d="M156,152 Q137,156 129,180 Q127,201 136,212 Q150,200 156,164 Z"/>
                 <path class="muscle-fiber-overlay" d="M156,152 Q137,156 129,180 Q127,201 136,212 Q150,200 156,164 Z"/>
                 <path class="muscle-path" d="M264,152 Q283,156 291,180 Q293,201 284,212 Q270,200 264,164 Z"/>
                 <path class="muscle-fiber-overlay" d="M264,152 Q283,156 291,180 Q293,201 284,212 Q270,200 264,164 Z"/>
               </g>
-
-              <!-- Biceps Brachii -->
               <g class="muscle-group" data-muscle="biceps">
                 <path class="muscle-path" d="M134,212 Q147,216 144,242 Q139,266 126,274 Q119,260 123,234 Z"/>
                 <path class="muscle-path" d="M286,212 Q273,216 276,242 Q281,266 294,274 Q301,260 297,234 Z"/>
               </g>
-
-              <!-- Brachialis -->
               <g class="muscle-group" data-muscle="brachialis">
                 <path class="muscle-path" d="M122,220 Q115,235 115,258 L121,270 Q125,252 123,234 Z"/>
                 <path class="muscle-path" d="M298,220 Q305,235 305,258 L299,270 Q295,252 297,234 Z"/>
               </g>
-
-              <!-- Forearm Flexors -->
               <g class="muscle-group" data-muscle="forearm_flex">
                 <path class="muscle-path" d="M113,278 Q126,282 124,310 L112,364 Q105,368 100,360 L104,306 Z"/>
                 <path class="muscle-path" d="M307,278 Q294,282 296,310 L308,364 Q315,368 320,360 L316,306 Z"/>
               </g>
-
-              <!-- Iliopsoas / Hip Flexors -->
               <g class="muscle-group" data-muscle="iliopsoas">
                 <path class="muscle-path" d="M148,342 L178,354 L171,392 L144,376 Z"/>
                 <path class="muscle-path" d="M272,342 L242,354 L249,392 L276,376 Z"/>
               </g>
-
-              <!-- Adductors -->
               <g class="muscle-group" data-muscle="adductors">
                 <path class="muscle-path" d="M186,396 L205,400 Q200,456 189,510 L182,494 Q182,438 186,396 Z"/>
                 <path class="muscle-path" d="M234,396 L215,400 Q220,456 231,510 L238,494 Q238,438 234,396 Z"/>
               </g>
-
-              <!-- Sartorius -->
               <g class="muscle-group" data-muscle="sartorius">
                 <path class="muscle-path" d="M145,384 Q162,442 184,522 L176,526 Q152,446 140,390 Z"/>
                 <path class="muscle-path" d="M275,384 Q258,442 236,522 L244,526 Q268,446 280,390 Z"/>
               </g>
-
-              <!-- Quadriceps Femoris -->
               <g class="muscle-group" data-muscle="quadriceps">
-                <path class="muscle-path" d="M155,394 Q180,402 184,458 L178,520 Q161,516 152,478 Q145,430 155,394 Z"/>
-                <path class="muscle-fiber-overlay" d="M155,394 Q180,402 184,458 L178,520 Q161,516 152,478 Q145,430 155,394 Z"/>
+                <path class="muscle-path" d="M154,394 Q180,402 184,458 L178,520 Q160,516 151,478 Q144,430 154,394 Z"/>
+                <path class="muscle-fiber-overlay" d="M154,394 Q180,402 184,458 L178,520 Q160,516 151,478 Q144,430 154,394 Z"/>
                 <path class="muscle-path" d="M178,402 Q196,434 190,518 L180,520 Q186,464 178,402 Z"/>
-                <path class="muscle-path" d="M265,394 Q240,402 236,458 L242,520 Q259,516 268,478 Q275,430 265,394 Z"/>
-                <path class="muscle-fiber-overlay" d="M265,394 Q240,402 236,458 L242,520 Q259,516 268,478 Q275,430 265,394 Z"/>
+                <path class="muscle-path" d="M266,394 Q240,402 236,458 L242,520 Q260,516 269,478 Q276,430 266,394 Z"/>
+                <path class="muscle-fiber-overlay" d="M266,394 Q240,402 236,458 L242,520 Q260,516 269,478 Q276,430 266,394 Z"/>
                 <path class="muscle-path" d="M242,402 Q224,434 230,518 L240,520 Q234,464 242,402 Z"/>
               </g>
-
-              <!-- Knee Joints -->
+              <line x1="174" y1="518" x2="174" y2="564" class="tendon-line" stroke-width="2.2"/>
+              <line x1="246" y1="518" x2="246" y2="564" class="tendon-line" stroke-width="2.2"/>
               <ellipse cx="174" cy="548" rx="10" ry="8.5" class="joint-dot"/>
               <ellipse cx="246" cy="548" rx="10" ry="8.5" class="joint-dot"/>
 
-              <!-- Tibialis Anterior -->
               <g class="muscle-group" data-muscle="tibialis">
                 <path class="muscle-path" d="M164,566 Q175,568 176,612 L174,676 Q163,670 160,632 Q158,592 164,566 Z"/>
                 <path class="muscle-path" d="M256,566 Q245,568 244,612 L246,676 Q257,670 260,632 Q262,592 256,566 Z"/>
               </g>
-
-              <!-- Gastrocnemius medial peek -->
               <g class="muscle-group" data-muscle="gastrocnemius">
                 <path class="muscle-path" d="M179,572 Q190,590 187,628 L179,662 Q178,616 179,572 Z"/>
                 <path class="muscle-path" d="M241,572 Q230,590 233,628 L241,662 Q242,616 241,572 Z"/>
               </g>
-
               <g id="vectorLayerFemAnt" pointer-events="none"></g>
             </g>
 
             <!-- ==================== FEMALE BACK VIEW (POSTERIOR) ==================== -->
             <g id="viewFemalePosterior" class="anatomy-view hidden">
               <g class="body-base">
-                <!-- Hair silhouette (gathered/back) -->
-                <path d="M180,68 Q174,98 182,118 Q194,104 210,104 Q226,104 238,118 Q246,98 240,68 Q236,34 210,32 Q184,34 180,68 Z" fill="#111a2e" stroke="rgba(148,163,184,0.22)" stroke-width="1"/>
-                <ellipse cx="210" cy="69" rx="25" ry="34" class="body-outline"/>
-                <ellipse cx="183" cy="70" rx="3.5" ry="7" class="body-outline"/>
-                <ellipse cx="237" cy="70" rx="3.5" ry="7" class="body-outline"/>
+                <path d="M180,66 Q172,98 181,126 Q194,108 210,108 Q226,108 239,126 Q248,98 240,66 Q236,30 210,28 Q184,30 180,66 Z" class="hair-shell"/>
+                <!-- Athletic ponytail top contour -->
+                <ellipse cx="210" cy="64" rx="14" ry="20" class="hair-shell"/>
+                <ellipse cx="183" cy="70" rx="3.4" ry="7.2" class="body-outline"/>
+                <ellipse cx="237" cy="70" rx="3.4" ry="7.2" class="body-outline"/>
                 <path d="M197,99 L194,134 L226,134 L223,99 Z" class="body-outline"/>
-                <path d="M194,134 Q167,138 143,152 Q132,165 135,192 L152,244 Q158,282 156,306 Q142,338 138,368 Q138,392 150,404 L196,406 L210,400 L224,406 L270,404 Q282,392 282,368 Q278,338 264,306 Q262,282 268,244 L285,192 Q288,165 277,152 Q253,138 226,134 Z" class="body-outline"/>
-                <path d="M143,152 Q123,168 119,206 L108,274 L97,366 L87,392 Q85,414 93,429 Q99,432 105,424 L110,402 L117,406 L119,384 L131,284 L146,216 Z" class="body-outline"/>
-                <path d="M277,152 Q297,168 301,206 L312,274 L323,366 L333,392 Q335,414 327,429 Q321,432 315,424 L310,402 L303,406 L301,384 L289,284 L274,216 Z" class="body-outline"/>
-                <path d="M142,386 Q138,442 150,516 L158,564 Q152,618 166,686 L160,712 Q158,726 179,726 Q191,726 190,710 L185,686 Q196,620 190,564 L196,512 L208,404 Z" class="body-outline"/>
-                <path d="M278,386 Q282,442 270,516 L262,564 Q268,618 254,686 L260,712 Q262,726 241,726 Q229,726 230,710 L235,686 Q224,620 230,564 L224,512 L212,404 Z" class="body-outline"/>
-                <line x1="210" y1="112" x2="210" y2="346" class="bone-hint"/>
+                <path d="M194,134 Q167,138 143,152 Q132,165 135,192 L152,244 Q159,282 155,306 Q140,338 136,368 Q136,392 149,406 L196,408 L210,400 L224,408 L271,406 Q284,392 284,368 Q280,338 265,306 Q261,282 268,244 L285,192 Q288,165 277,152 Q253,138 226,134 Z" class="body-outline"/>
+                <path d="M143,152 Q123,168 119,206 L108,274 L97,366 L87,392 Q85,412 91,428 Q97,432 103,424 L106,410 L110,430 Q114,432 115,423 L118,404 L121,384 L131,284 L146,216 Z" class="body-outline"/>
+                <path d="M277,152 Q297,168 301,206 L312,274 L323,366 L333,392 Q335,412 329,428 Q323,432 317,424 L314,410 L310,430 Q306,432 305,423 L302,404 L299,384 L289,284 L274,216 Z" class="body-outline"/>
+                <path d="M140,388 Q136,444 150,518 L158,564 Q152,618 166,686 L158,712 Q156,727 179,728 Q192,728 190,710 L185,686 Q196,620 190,564 L196,512 L208,404 Z" class="body-outline"/>
+                <path d="M280,388 Q284,444 270,518 L262,564 Q268,618 254,686 L262,712 Q264,727 241,728 Q228,728 230,710 L235,686 Q224,620 230,564 L224,512 L212,404 Z" class="body-outline"/>
+                <line x1="210" y1="110" x2="210" y2="352" class="tendon-line" stroke-width="1.6" opacity="0.28"/>
               </g>
 
-              <!-- Splenius -->
               <g class="muscle-group" data-muscle="splenius">
                 <path class="muscle-path" d="M198,96 L208,96 L208,125 L196,123 Z"/>
                 <path class="muscle-path" d="M222,96 L212,96 L212,125 L224,123 Z"/>
               </g>
-
               <g class="torso-breath">
-                <!-- Trapezius -->
                 <g class="muscle-group" data-muscle="trapezius">
                   <path class="muscle-path" d="M208,120 L190,128 L160,152 L187,178 L208,238 Z"/>
                   <path class="muscle-fiber-overlay" d="M208,120 L190,128 L160,152 L187,178 L208,238 Z"/>
                   <path class="muscle-path" d="M212,120 L230,128 L260,152 L233,178 L212,238 Z"/>
                   <path class="muscle-fiber-overlay" d="M212,120 L230,128 L260,152 L233,178 L212,238 Z"/>
                 </g>
-
-                <!-- Infraspinatus -->
                 <g class="muscle-group" data-muscle="infraspinatus">
                   <path class="muscle-path" d="M156,162 L180,178 L172,206 L154,194 Z"/>
                   <path class="muscle-path" d="M264,162 L240,178 L248,206 L266,194 Z"/>
                 </g>
-
-                <!-- Teres Major -->
                 <g class="muscle-group" data-muscle="teres">
                   <path class="muscle-path" d="M150,198 L174,208 L171,224 L150,214 Z"/>
                   <path class="muscle-path" d="M270,198 L246,208 L249,224 L270,214 Z"/>
                 </g>
-
-                <!-- Latissimus Dorsi -->
                 <g class="muscle-group" data-muscle="latissimus">
                   <path class="muscle-path" d="M152,216 L188,228 L205,268 L194,310 L162,296 Q154,256 152,216 Z"/>
                   <path class="muscle-fiber-overlay" d="M152,216 L188,228 L205,268 L194,310 L162,296 Q154,256 152,216 Z"/>
                   <path class="muscle-path" d="M268,216 L232,228 L215,268 L226,310 L258,296 Q266,256 268,216 Z"/>
                   <path class="muscle-fiber-overlay" d="M268,216 L232,228 L215,268 L226,310 L258,296 Q266,256 268,216 Z"/>
                 </g>
-
-                <!-- Erector Spinae -->
                 <g class="muscle-group" data-muscle="erector">
                   <path class="muscle-path" d="M193,246 L207,246 L207,334 L188,332 Q188,288 193,246 Z"/>
                   <path class="muscle-path" d="M227,246 L213,246 L213,334 L232,332 Q232,288 227,246 Z"/>
                 </g>
               </g>
-
-              <!-- Deltoids (Posterior) -->
               <g class="muscle-group" data-muscle="deltoid">
                 <path class="muscle-path" d="M156,152 Q137,156 129,180 Q127,201 136,212 Q150,200 156,164 Z"/>
                 <path class="muscle-path" d="M264,152 Q283,156 291,180 Q293,201 284,212 Q270,200 264,164 Z"/>
               </g>
-
-              <!-- Triceps Brachii -->
               <g class="muscle-group" data-muscle="triceps">
                 <path class="muscle-path" d="M126,212 Q142,210 144,238 L131,274 Q118,266 118,238 Z"/>
                 <path class="muscle-fiber-overlay" d="M126,212 Q142,210 144,238 L131,274 Q118,266 118,238 Z"/>
                 <path class="muscle-path" d="M294,212 Q278,210 276,238 L289,274 Q302,266 302,238 Z"/>
                 <path class="muscle-fiber-overlay" d="M294,212 Q278,210 276,238 L289,274 Q302,266 302,238 Z"/>
               </g>
-
-              <!-- Forearm Extensors -->
               <g class="muscle-group" data-muscle="forearm_ext">
                 <path class="muscle-path" d="M113,278 Q126,282 124,310 L112,364 Q105,368 100,360 L104,306 Z"/>
                 <path class="muscle-path" d="M307,278 Q294,282 296,310 L308,364 Q315,368 320,360 L316,306 Z"/>
               </g>
-
-              <!-- Gluteus Medius (wider rounded curve) -->
               <g class="muscle-group" data-muscle="gluteus_med">
                 <path class="muscle-path" d="M156,308 Q174,318 188,332 L152,346 Q144,328 156,308 Z"/>
                 <path class="muscle-path" d="M264,308 Q246,318 232,332 L268,346 Q276,328 264,308 Z"/>
               </g>
-
-              <!-- Gluteus Maximus (prominent female pelvic contour) -->
               <g class="muscle-group" data-muscle="gluteus_max">
                 <path class="muscle-path" d="M148,342 Q180,330 207,346 L206,412 Q174,426 146,404 Q134,374 148,342 Z"/>
                 <path class="muscle-fiber-overlay" d="M148,342 Q180,330 207,346 L206,412 Q174,426 146,404 Q134,374 148,342 Z"/>
                 <path class="muscle-path" d="M272,342 Q240,330 213,346 L214,412 Q246,426 274,404 Q286,374 272,342 Z"/>
                 <path class="muscle-fiber-overlay" d="M272,342 Q240,330 213,346 L214,412 Q246,426 274,404 Q286,374 272,342 Z"/>
               </g>
-
-              <!-- Hamstrings -->
               <g class="muscle-group" data-muscle="hamstrings">
                 <path class="muscle-path" d="M152,412 Q178,426 201,416 L192,528 Q170,532 154,512 Q144,460 152,412 Z"/>
                 <path class="muscle-fiber-overlay" d="M152,412 Q178,426 201,416 L192,528 Q170,532 154,512 Q144,460 152,412 Z"/>
                 <path class="muscle-path" d="M268,412 Q242,426 219,416 L228,528 Q250,532 266,512 Q276,460 268,412 Z"/>
                 <path class="muscle-fiber-overlay" d="M268,412 Q242,426 219,416 L228,528 Q250,532 266,512 Q276,460 268,412 Z"/>
               </g>
-
-              <!-- Gastrocnemius -->
               <g class="muscle-group" data-muscle="gastrocnemius">
                 <path class="muscle-path" d="M161,558 Q176,554 190,564 Q195,604 184,634 L173,630 Q159,608 161,558 Z"/>
                 <path class="muscle-path" d="M259,558 Q244,554 230,564 Q225,604 236,634 L247,630 Q261,608 259,558 Z"/>
               </g>
-
-              <!-- Soleus -->
               <g class="muscle-group" data-muscle="soleus">
                 <path class="muscle-path" d="M165,632 L184,636 L180,682 L167,682 Z"/>
                 <path class="muscle-path" d="M255,632 L236,636 L240,682 L253,682 Z"/>
               </g>
-
-              <!-- Achilles Tendon -->
-              <line x1="173" y1="680" x2="173" y2="710" stroke="rgba(255,255,255,0.45)" stroke-width="2.6" stroke-linecap="round"/>
-              <line x1="247" y1="680" x2="247" y2="710" stroke="rgba(255,255,255,0.45)" stroke-width="2.6" stroke-linecap="round"/>
-
+              <line x1="173" y1="680" x2="173" y2="712" class="tendon-line" stroke-width="2.6"/>
+              <line x1="247" y1="680" x2="247" y2="712" class="tendon-line" stroke-width="2.6"/>
               <g id="vectorLayerFemPost" pointer-events="none"></g>
             </g>
           </svg>
@@ -933,662 +881,279 @@
       </div>
     </section>
 
-    <!-- Right Column: Muscle Info & Search List -->
+    <!-- Right Column: Tabbed Inspector (Kas Detayı / İdman Simülatörü) -->
     <aside class="flex flex-col gap-4 lg:col-span-5">
-      <!-- Detail Panel -->
-      <div class="glass-panel flex flex-col rounded-2xl p-4 sm:p-5">
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <span id="infoRegionBadge" class="rounded-full bg-rose-500/20 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-rose-300 ring-1 ring-rose-500/40">Göğüs</span>
-              <span id="infoViewBadge" class="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] text-slate-300">Ön Yüz</span>
+      <!-- Mode Tabs -->
+      <div class="glass-panel flex rounded-2xl p-1">
+        <button id="tabMuscleDetail" type="button" class="flex-1 rounded-xl bg-rose-600 px-3 py-2 text-xs font-bold text-white shadow transition">
+          Kas Detayı &amp; Rehber
+        </button>
+        <button id="tabWorkouts" type="button" class="flex-1 rounded-xl px-3 py-2 text-xs font-bold text-slate-300 transition hover:text-white">
+          İdman Simülatörü
+        </button>
+      </div>
+
+      <!-- TAB 1: Muscle Detail & Search Index -->
+      <div id="panelMuscleDetail" class="flex flex-col gap-4">
+        <div class="glass-panel flex flex-col rounded-2xl p-4 sm:p-5">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="infoRegionBadge" class="rounded-full bg-rose-500/20 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-rose-300 ring-1 ring-rose-500/40">Göğüs</span>
+                <span id="infoViewBadge" class="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] text-slate-300">Ön Yüz</span>
+              </div>
+              <h2 id="infoTitle" class="mt-2 text-xl font-bold leading-tight text-white">Büyük Göğüs Kası</h2>
+              <p id="infoLatin" class="text-xs italic text-sky-300">Pectoralis Major</p>
             </div>
-            <h2 id="infoTitle" class="mt-2 text-xl font-bold leading-tight text-white">Büyük Göğüs Kası</h2>
-            <p id="infoLatin" class="text-xs italic text-sky-300">Pectoralis Major</p>
-          </div>
-          <button id="btnFlipToMuscle" type="button" class="shrink-0 rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1.5 text-[11px] font-medium text-slate-200 transition hover:border-sky-400 hover:text-white">
-            Vücutta Göster
-          </button>
-        </div>
-
-        <!-- Live Contraction Mini-Simulator -->
-        <div class="mt-4 rounded-xl border border-slate-800 bg-slate-950/70 p-3">
-          <div class="mb-2 flex items-center justify-between">
-            <span class="text-[11px] font-semibold text-slate-300">Canlı Kasılma Mekanizması</span>
-            <span id="simPhaseLabel" class="rounded bg-rose-500/20 px-1.5 py-0.5 font-mono text-[10px] text-rose-300">Konsantrik ↔ Eksantrik</span>
-          </div>
-          <svg viewBox="0 0 320 74" class="h-16 w-full">
-            <!-- Fixed bone anchor left & right -->
-            <rect x="8" y="29" width="22" height="16" rx="4" fill="#cbd5e1" opacity="0.75"/>
-            <rect x="290" y="29" width="22" height="16" rx="4" fill="#cbd5e1" opacity="0.75"/>
-            <!-- Tendons -->
-            <line x1="30" y1="37" x2="86" y2="37" stroke="#f8fafc" stroke-width="5" stroke-linecap="round" class="tendon-left" id="miniTendonL"/>
-            <line x1="234" y1="37" x2="290" y2="37" stroke="#f8fafc" stroke-width="5" stroke-linecap="round" class="tendon-right" id="miniTendonR"/>
-            <!-- Muscle Belly -->
-            <g class="fiber-anim" id="miniBelly">
-              <ellipse cx="160" cy="37" rx="76" ry="18" fill="url(#muscleGradActive)" stroke="#fda4af" stroke-width="1.5"/>
-              <path d="M98,32 Q160,22 222,32" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.2"/>
-              <path d="M95,37 Q160,37 225,37" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.2"/>
-              <path d="M98,42 Q160,52 222,42" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.2"/>
-            </g>
-            <!-- Pull arrows -->
-            <text x="160" y="69" text-anchor="middle" fill="#94a3b8" font-size="9.5" id="miniMotionText">Origo ← Kasılma yönü → İnsersiyo</text>
-          </svg>
-        </div>
-
-        <!-- Detailed Specs -->
-        <div class="mt-4 space-y-3 text-xs leading-relaxed">
-          <div class="rounded-xl bg-slate-900/60 p-3 border border-slate-800/70">
-            <h3 class="text-[11px] font-semibold uppercase tracking-wider text-sky-400">Konum</h3>
-            <p id="infoLocation" class="mt-1 text-slate-200"></p>
+            <button id="btnFlipToMuscle" type="button" class="shrink-0 rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1.5 text-[11px] font-medium text-slate-200 transition hover:border-sky-400 hover:text-white">
+              Vücutta Göster
+            </button>
           </div>
 
-          <div class="rounded-xl bg-slate-900/60 p-3 border border-slate-800/70">
-            <h3 class="text-[11px] font-semibold uppercase tracking-wider text-rose-400">Ana Görev &amp; Fonksiyon</h3>
-            <p id="infoFunction" class="mt-1 text-slate-200"></p>
-          </div>
-
-          <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            <div class="rounded-xl bg-slate-900/60 p-2.5 border border-slate-800/70">
-              <h3 class="text-[10px] font-semibold uppercase tracking-wider text-amber-400">Başlangıç (Origo)</h3>
-              <p id="infoOrigin" class="mt-1 text-[11px] text-slate-300"></p>
+          <div class="mt-4 rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+            <div class="mb-2 flex items-center justify-between">
+              <span class="text-[11px] font-semibold text-slate-300">Canlı Kasılma Mekanizması</span>
+              <span id="simPhaseLabel" class="rounded bg-rose-500/20 px-1.5 py-0.5 font-mono text-[10px] text-rose-300">Konsantrik ↔ Eksantrik</span>
             </div>
-            <div class="rounded-xl bg-slate-900/60 p-2.5 border border-slate-800/70">
-              <h3 class="text-[10px] font-semibold uppercase tracking-wider text-amber-400">Bitiş (İnsersiyo)</h3>
-              <p id="infoInsertion" class="mt-1 text-[11px] text-slate-300"></p>
-            </div>
+            <svg viewBox="0 0 320 74" class="h-16 w-full">
+              <rect x="8" y="29" width="22" height="16" rx="4" fill="#cbd5e1" opacity="0.75"/>
+              <rect x="290" y="29" width="22" height="16" rx="4" fill="#cbd5e1" opacity="0.75"/>
+              <line x1="30" y1="37" x2="86" y2="37" stroke="#f8fafc" stroke-width="5" stroke-linecap="round" class="tendon-left" id="miniTendonL"/>
+              <line x1="234" y1="37" x2="290" y2="37" stroke="#f8fafc" stroke-width="5" stroke-linecap="round" class="tendon-right" id="miniTendonR"/>
+              <g class="fiber-anim" id="miniBelly">
+                <ellipse cx="160" cy="37" rx="76" ry="18" fill="url(#muscleGradActive)" stroke="#fda4af" stroke-width="1.5"/>
+                <path d="M98,32 Q160,22 222,32" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.2"/>
+                <path d="M95,37 Q160,37 225,37" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.2"/>
+                <path d="M98,42 Q160,52 222,42" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.2"/>
+              </g>
+              <text id="miniMotionText" x="160" y="69" text-anchor="middle" fill="#94a3b8" font-size="9.5">Origo ← Kasılma yönü → İnsersiyo</text>
+            </svg>
           </div>
 
-          <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            <div class="rounded-xl bg-slate-900/60 p-2.5 border border-slate-800/70">
-              <h3 class="text-[10px] font-semibold uppercase tracking-wider text-emerald-400">Sinir Uyarımı</h3>
-              <p id="infoNerve" class="mt-1 text-[11px] text-slate-300"></p>
+          <div class="mt-4 space-y-2.5 text-xs leading-relaxed">
+            <div class="rounded-xl border border-slate-800/70 bg-slate-900/60 p-3">
+              <h3 class="text-[10px] font-semibold uppercase tracking-wider text-sky-400">Konum</h3>
+              <p id="infoLocation" class="mt-1 text-slate-200"></p>
             </div>
-            <div class="rounded-xl bg-slate-900/60 p-2.5 border border-slate-800/70">
-              <h3 class="text-[10px] font-semibold uppercase tracking-wider text-purple-400">Örnek Egzersizler</h3>
-              <p id="infoExercises" class="mt-1 text-[11px] text-slate-300"></p>
+            <div class="rounded-xl border border-slate-800/70 bg-slate-900/60 p-3">
+              <h3 class="text-[10px] font-semibold uppercase tracking-wider text-rose-400">Ana Görev &amp; Fonksiyon</h3>
+              <p id="infoFunction" class="mt-1 text-slate-200"></p>
             </div>
-          </div>
-
-          <!-- Antagonist / Synergist Interactive Links -->
-          <div class="rounded-xl bg-slate-900/60 p-3 border border-slate-800/70">
-            <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div class="rounded-xl border border-slate-800/70 bg-slate-900/60 p-2.5">
+                <h3 class="text-[10px] font-semibold uppercase tracking-wider text-amber-400">Başlangıç (Origo)</h3>
+                <p id="infoOrigin" class="mt-1 text-[11px] text-slate-300"></p>
+              </div>
+              <div class="rounded-xl border border-slate-800/70 bg-slate-900/60 p-2.5">
+                <h3 class="text-[10px] font-semibold uppercase tracking-wider text-amber-400">Bitiş (İnsersiyo)</h3>
+                <p id="infoInsertion" class="mt-1 text-[11px] text-slate-300"></p>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div class="rounded-xl border border-slate-800/70 bg-slate-900/60 p-2.5">
+                <h3 class="text-[10px] font-semibold uppercase tracking-wider text-emerald-400">Sinir Uyarımı</h3>
+                <p id="infoNerve" class="mt-1 text-[11px] text-slate-300"></p>
+              </div>
+              <div class="rounded-xl border border-slate-800/70 bg-slate-900/60 p-2.5">
+                <h3 class="text-[10px] font-semibold uppercase tracking-wider text-purple-400">Örnek Egzersizler</h3>
+                <p id="infoExercises" class="mt-1 text-[11px] text-slate-300"></p>
+              </div>
+            </div>
+            <div class="rounded-xl border border-slate-800/70 bg-slate-900/60 p-3">
               <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">İlişkili Kaslar (Tıkla ve Keşfet)</span>
+              <div class="mt-2 flex flex-wrap gap-1.5" id="infoRelatedChips"></div>
             </div>
-            <div class="mt-2 flex flex-wrap gap-1.5" id="infoRelatedChips"></div>
           </div>
+        </div>
+
+        <div class="glass-panel flex flex-col rounded-2xl p-4">
+          <div class="mb-2 flex items-center justify-between gap-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Kas Rehberi</h3>
+            <span id="muscleCountBadge" class="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] text-slate-400">26 Kas</span>
+          </div>
+          <div class="relative mb-2.5">
+            <input id="searchInput" type="text" placeholder="Türkçe veya Latince kas ara..." class="w-full rounded-xl border border-slate-700/80 bg-slate-900/90 py-2 pl-9 pr-3 text-xs text-white placeholder-slate-500 outline-none transition focus:border-sky-400" />
+            <svg class="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+          </div>
+          <div id="muscleList" class="grid max-h-52 grid-cols-1 gap-1.5 overflow-y-auto pr-1 sm:grid-cols-2"></div>
         </div>
       </div>
 
-      <!-- Searchable Muscle Index -->
-      <div class="glass-panel flex flex-col rounded-2xl p-4">
-        <div class="mb-2.5 flex items-center justify-between gap-2">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Kas Rehberi</h3>
-          <span id="muscleCountBadge" class="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] text-slate-400">26 Kas</span>
+      <!-- TAB 2: Workout Simulator -->
+      <div id="panelWorkouts" class="hidden flex-col gap-4">
+        <div class="glass-panel rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-white">İdman &amp; Kas Aktivasyon Simülatörü</h2>
+              <p class="mt-0.5 text-[11px] text-slate-400">Program seçin veya tek harekete tıklayın; çalışan kaslar canlı yansın.</p>
+            </div>
+          </div>
+
+          <!-- Category Pills -->
+          <div class="mt-3 grid grid-cols-3 gap-1.5 rounded-xl bg-slate-950/70 p-1">
+            <button data-wcat="strength" class="wcat-btn rounded-lg bg-amber-500 px-2 py-1.5 text-[11px] font-bold text-slate-950 transition">
+              Güç &amp; Kuvvet
+            </button>
+            <button data-wcat="ppl" class="wcat-btn rounded-lg px-2 py-1.5 text-[11px] font-bold text-slate-300 transition hover:text-white">
+              PPL Split
+            </button>
+            <button data-wcat="conditioning" class="wcat-btn rounded-lg px-2 py-1.5 text-[11px] font-bold text-slate-300 transition hover:text-white">
+              Kondisyon
+            </button>
+          </div>
+
+          <!-- Program Selector -->
+          <div id="programCards" class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2"></div>
+
+          <!-- Active Program Header & Simulate All -->
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-3">
+            <div>
+              <p id="selectedProgramTitle" class="text-sm font-bold text-white">Temel Kuvvet (5×5)</p>
+              <p id="selectedProgramDesc" class="text-[11px] text-slate-400">Maksimal güç ve bileşik kuvvet artışı.</p>
+            </div>
+            <button id="btnSimulateProgram" type="button" class="rounded-xl bg-gradient-to-r from-amber-500 to-rose-500 px-3.5 py-2 text-xs font-bold text-slate-950 shadow-lg shadow-rose-900/30 transition hover:brightness-110">
+              ▶ Tüm İdmanı Simüle Et
+            </button>
+          </div>
+
+          <!-- Exercises List -->
+          <div id="exerciseList" class="mt-3 max-h-[430px] space-y-2 overflow-y-auto pr-1"></div>
         </div>
-        <div class="relative mb-3">
-          <input id="searchInput" type="text" placeholder="Türkçe veya Latince kas ara... (örn: biceps, sırt)" class="w-full rounded-xl border border-slate-700/80 bg-slate-900/90 py-2 pl-9 pr-3 text-xs text-white placeholder-slate-500 outline-none transition focus:border-sky-400" />
-          <svg class="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
-          </svg>
-        </div>
-        <div id="muscleList" class="grid max-h-56 grid-cols-1 gap-1.5 overflow-y-auto pr-1 sm:grid-cols-2"></div>
       </div>
     </aside>
   </main>
 
   <script>
     const MUSCLES = {
-      frontalis: {
-        name: "Alın Kası",
-        latin: "Occipitofrontalis (Venter Frontalis)",
-        region: "head",
-        regionLabel: "Baş & Boyun",
-        view: "anterior",
-        viewLabel: "Ön Yüz",
-        location: "Alın bölgesinin hemen altında, saçlı deri ile kaşlar arasında yer alır.",
-        function: "Kaşları yukarı kaldırır ve alında yatay ifade çizgileri oluşturur; şaşırma ve dikkat ifadelerinde rol oynar.",
-        origin: "Galea aponeurotica (kafatası zarı)",
-        insertion: "Kaşların ve burun kökünün derisi",
-        nerve: "Fasiyal sinir (CN VII)",
-        exercises: "Yüz yogası, kaş kaldırma kontrolü",
-        related: [{ id: "masseter", role: "Çevre" }, { id: "scm", role: "Sinerjist" }],
-        vectors: [{ view: "anterior", x1: 210, y1: 42, x2: 210, y2: 59 }]
-      },
-      masseter: {
-        name: "Çiğneme Kası",
-        latin: "Masseter",
-        region: "head",
-        regionLabel: "Baş & Boyun",
-        view: "anterior",
-        viewLabel: "Ön Yüz",
-        location: "Yanağın alt-yan kısmında, elmacık kemiği ile alt çene köşesi arasında bulunur.",
-        function: "Vücudun en güçlü çiğneme kaslarından biridir. Alt çeneyi yukarı çekerek ağzı kapatır ve güçlü çiğneme kuvveti üretir.",
-        origin: "Elmacık kemeri (arcus zygomaticus)",
-        insertion: "Alt çene kemiği (mandibula) dış yüzü",
-        nerve: "Mandibular sinir (CN V3)",
-        exercises: "Dengeli çiğneme, çene gevşetme esnetmeleri",
-        related: [{ id: "frontalis", role: "Çevre" }, { id: "scm", role: "Sinerjist" }],
-        vectors: [
-          { view: "anterior", x1: 192, y1: 93, x2: 190, y2: 76 },
-          { view: "anterior", x1: 228, y1: 93, x2: 230, y2: 76 }
-        ]
-      },
-      scm: {
-        name: "Sternokleidomastoid",
-        latin: "Sternocleidomastoideus",
-        region: "head",
-        regionLabel: "Baş & Boyun",
-        view: "anterior",
-        viewLabel: "Ön Yüz",
-        location: "Boynun ön ve yan yüzeylerinde, kulak arkasından göğüs kemiğine ve köprücük kemiğine çapraz uzanır.",
-        function: "Tek taraflı kasıldığında başı aynı tarafa eğer ve karşı tarafa çevirir. Çift taraflı kasıldığında başı öne eğer.",
-        origin: "Sternum (manubrium) ve köprücük kemiği",
-        insertion: "Temporal kemik mastoid çıkıntısı",
-        nerve: "Aksesuar sinir (CN XI) & C2–C3",
-        exercises: "Boyun fleksiyonu, çene geri çekme (chin tuck)",
-        related: [{ id: "splenius", role: "Antagonist" }, { id: "trapezius", role: "Sinerjist" }],
-        vectors: [
-          { view: "anterior", x1: 194, y1: 102, x2: 204, y2: 141 },
-          { view: "anterior", x1: 226, y1: 102, x2: 216, y2: 141 }
-        ]
-      },
-      splenius: {
-        name: "Boyun Arkası Kası",
-        latin: "Splenius Capitis",
-        region: "head",
-        regionLabel: "Baş & Boyun",
-        view: "posterior",
-        viewLabel: "Arka Yüz",
-        location: "Boynun arka ve üst-yan kısmında, trapez kasının derininde çapraz olarak yerleşmiştir.",
-        function: "Başı geriye doğru uzatır (ekstansiyon) ve tek taraflı kasıldığında başı kendi tarafına çevirip eğer.",
-        origin: "C7–T3 omur çıkıntıları ve ense bağı",
-        insertion: "Mastoid çıkıntı ve oksipital kemik",
-        nerve: "Orta-alt servikal spinal sinirler (arka dallar)",
-        exercises: "Baş germe izometrikleri, dik duruş egzersizleri",
-        related: [{ id: "scm", role: "Antagonist" }, { id: "trapezius", role: "Sinerjist" }],
-        vectors: [
-          { view: "posterior", x1: 202, y1: 120, x2: 200, y2: 96 },
-          { view: "posterior", x1: 218, y1: 120, x2: 220, y2: 96 }
-        ]
-      },
-      trapezius: {
-        name: "Yamuk Kas (Trapez)",
-        latin: "Trapezius",
-        region: "back",
-        regionLabel: "Sırt & Omuz",
-        view: "posterior",
-        viewLabel: "Ön & Arka Yüz",
-        location: "Boynun arkasından omuz uçlarına ve orta sırta kadar elmas (baklava) biçiminde geniş bir alan kaplar.",
-        function: "Kürek kemiklerini yukarı kaldırır (shrug), birbirine yaklaştırır, aşağı çeker ve dik duruşu korur.",
-        origin: "Oksipital kemik, C7–T12 omur çıkıntıları",
-        insertion: "Köprücük kemiği ve kürek kemiği dikeni",
-        nerve: "Aksesuar sinir (CN XI)",
-        exercises: "Omuz silkme (Shrug), Face Pull, Bent-Over Row",
-        related: [{ id: "deltoid", role: "Sinerjist" }, { id: "pectoralis", role: "Antagonist" }, { id: "latissimus", role: "Sinerjist" }],
-        vectors: [
-          { view: "posterior", x1: 162, y1: 156, x2: 198, y2: 135 },
-          { view: "posterior", x1: 258, y1: 156, x2: 222, y2: 135 }
-        ]
-      },
-      deltoid: {
-        name: "Omuz Kası",
-        latin: "Deltoideus",
-        region: "back",
-        regionLabel: "Sırt & Omuz",
-        view: "anterior",
-        viewLabel: "Ön & Arka Yüz",
-        location: "Omuz eklemini üçgen bir kalkan gibi saran ön, yan ve arka liflerden oluşur.",
-        function: "Kolu yana kaldırır (abdüksiyon); ön lifler kolu öne, arka lifler ise geriye doğru hareket ettirir.",
-        origin: "Köprücük kemiği, akromiyon ve kürek kemiği",
-        insertion: "Üst kol kemiği (humerus) dış orta yüzü",
-        nerve: "Aksiller sinir (C5–C6)",
-        exercises: "Omuz Press, Lateral Raise, Rear Delt Fly",
-        related: [{ id: "pectoralis", role: "Sinerjist" }, { id: "latissimus", role: "Antagonist" }, { id: "trapezius", role: "Sinerjist" }],
-        vectors: [
-          { view: "anterior", x1: 126, y1: 204, x2: 141, y2: 158 },
-          { view: "anterior", x1: 294, y1: 204, x2: 279, y2: 158 },
-          { view: "posterior", x1: 126, y1: 204, x2: 141, y2: 158 },
-          { view: "posterior", x1: 294, y1: 204, x2: 279, y2: 158 }
-        ]
-      },
-      pectoralis: {
-        name: "Büyük Göğüs Kası",
-        latin: "Pectoralis Major",
-        region: "chest",
-        regionLabel: "Göğüs & Karın",
-        view: "anterior",
-        viewLabel: "Ön Yüz",
-        location: "Göğüs kafesinin ön-üst duvarında, köprücük ve göğüs kemiğinden omuz eklemine uzanan kalın yelpaze şekilli kastır.",
-        function: "Kolu vücut önüne doğru iter ve orta hatta yaklaştırır (itme ve sarılma hareketi). İç rotasyon yaptırır.",
-        origin: "Köprücük kemiği, sternum ve 1–6. kaburgalar",
-        insertion: "Üst kol kemiği (humerus) büyük tüberkül kenarı",
-        nerve: "Lateral ve medial pektoral sinirler",
-        exercises: "Bench Press, Şınav (Push-up), Cable Crossover",
-        related: [{ id: "latissimus", role: "Antagonist" }, { id: "deltoid", role: "Sinerjist" }, { id: "triceps", role: "Sinerjist" }],
-        vectors: [
-          { view: "anterior", x1: 152, y1: 186, x2: 200, y2: 182 },
-          { view: "anterior", x1: 268, y1: 186, x2: 220, y2: 182 }
-        ]
-      },
-      serratus: {
-        name: "Ön Dişli Kas",
-        latin: "Serratus Anterior",
-        region: "chest",
-        regionLabel: "Göğüs & Karın",
-        view: "anterior",
-        viewLabel: "Ön Yüz",
-        location: "Göğüs kafesinin yan duvarlarında, kaburgalar boyunca testere dişi gibi sıralanmış şekilde yer alır.",
-        function: "Kürek kemiğini göğüs kafesine sabitler ve öne doğru iter (boksör kası). Kolun baş üstüne kaldırılmasına yardım eder.",
-        origin: "Üst 8–9 kaburganın dış yüzeyleri",
-        insertion: "Kürek kemiği iç kenarı",
-        nerve: "Uzun torasik sinir (C5–C7)",
-        exercises: "Scapular Push-up, Punch-out, Pullover",
-        related: [{ id: "pectoralis", role: "Sinerjist" }, { id: "obliques", role: "Sinerjist" }],
-        vectors: [
-          { view: "anterior", x1: 154, y1: 238, x2: 168, y2: 232 },
-          { view: "anterior", x1: 266, y1: 238, x2: 252, y2: 232 }
-        ]
-      },
-      rectus_abd: {
-        name: "Karın Kası (Rectus)",
-        latin: "Rectus Abdominis",
-        region: "chest",
-        regionLabel: "Göğüs & Karın",
-        view: "anterior",
-        viewLabel: "Ön Yüz",
-        location: "Karın ön duvarının orta hattında, göğüs kafesinden kasık kemiğine uzanan dikey ve bölmeli ('baklava') kastır.",
-        function: "Gövdeyi öne eğer (fleksiyon), leğen kemiğini sabitler, karın içi basıncını artırarak omurgayı korur.",
-        origin: "Kasık kemiği (pubis simfizi ve kristası)",
-        insertion: "Sternum kılıçsı çıkıntı ve 5–7. kaburgalar",
-        nerve: "İnterkostal sinirler (T7–T12)",
-        exercises: "Crunch, Plank, Hanging Leg Raise",
-        related: [{ id: "erector", role: "Antagonist" }, { id: "obliques", role: "Sinerjist" }],
-        vectors: [
-          { view: "anterior", x1: 195, y1: 234, x2: 195, y2: 332 },
-          { view: "anterior", x1: 225, y1: 234, x2: 225, y2: 332 }
-        ]
-      },
-      obliques: {
-        name: "Dış Eğik Karın Kası",
-        latin: "Obliquus Externus Abdominis",
-        region: "chest",
-        regionLabel: "Göğüs & Karın",
-        view: "anterior",
-        viewLabel: "Ön Yüz",
-        location: "Karnın her iki yan duvarında kaburgalardan kalça kemiğine doğru çapraz liflerle uzanır.",
-        function: "Gövdeyi yana eğer ve karşı tarafa döndürür (rotasyon). Nefes verme ve çekirdek (core) stabilizasyonunda etkilidir.",
-        origin: "5–12. kaburgaların dış yüzeyi",
-        insertion: "İliak krest ve linea alba (orta hat)",
-        nerve: "Torakoabdominal sinirler (T7–T12)",
-        exercises: "Russian Twist, Side Plank, Woodchop",
-        related: [{ id: "rectus_abd", role: "Sinerjist" }, { id: "serratus", role: "Sinerjist" }],
-        vectors: [
-          { view: "anterior", x1: 162, y1: 274, x2: 180, y2: 328 },
-          { view: "anterior", x1: 258, y1: 274, x2: 240, y2: 328 }
-        ]
-      },
-      biceps: {
-        name: "Pazı Kası (Biceps)",
-        latin: "Biceps Brachii",
-        region: "arms",
-        regionLabel: "Kollar",
-        view: "anterior",
-        viewLabel: "Ön Yüz",
-        location: "Üst kolun ön yüzünde yer alan iki başlı belirgin kastır.",
-        function: "Dirsek eklemini büker (fleksiyon) ve ön kolu dışa çevirir (supinasyon; örn. tornavida çevirme hareketi).",
-        origin: "Kürek kemiği (supraglenoid & korakoid)",
-        insertion: "Ön kol kemiği (radius) tüberositası",
-        nerve: "Muskulokutanöz sinir (C5–C6)",
-        exercises: "Barbell Curl, Hammer Curl, Chin-up",
-        related: [{ id: "triceps", role: "Antagonist" }, { id: "brachialis", role: "Sinerjist" }],
-        vectors: [
-          { view: "anterior", x1: 118, y1: 268, x2: 128, y2: 218 },
-          { view: "anterior", x1: 302, y1: 268, x2: 292, y2: 218 }
-        ]
-      },
-      brachialis: {
-        name: "Ön Kol Bükücü (Brachialis)",
-        latin: "Brachialis",
-        region: "arms",
-        regionLabel: "Kollar",
-        view: "anterior",
-        viewLabel: "Ön Yüz",
-        location: "Üst kolun ön-dış alt kısmında, biceps kasının hemen altında derin olarak bulunur.",
-        function: "El bileği pozisyonundan bağımsız olarak dirseği büken en güçlü temel bükücü kastır.",
-        origin: "Humerus ön alt yarısı",
-        insertion: "Dirsek kemiği (ulna) koronoid çıkıntısı",
-        nerve: "Muskulokutanöz sinir",
-        exercises: "Hammer Curl, Reverse Curl",
-        related: [{ id: "biceps", role: "Sinerjist" }, { id: "triceps", role: "Antagonist" }],
-        vectors: [
-          { view: "anterior", x1: 108, y1: 262, x2: 112, y2: 224 },
-          { view: "anterior", x1: 312, y1: 262, x2: 308, y2: 224 }
-        ]
-      },
-      forearm_flex: {
-        name: "Ön Kol Bükücüleri",
-        latin: "Flexor Carpi Grubu",
-        region: "arms",
-        regionLabel: "Kollar",
-        view: "anterior",
-        viewLabel: "Ön Yüz",
-        location: "Ön kolun iç/ön yüzünde dirsekten el bileğine ve parmaklara kadar uzanır.",
-        function: "El bileğini ve parmakları büker; güçlü kavrama (grip) kuvvetini sağlar.",
-        origin: "Humerus iç epikondili",
-        insertion: "El tarak kemikleri ve parmak kemikleri",
-        nerve: "Median ve ulnar sinirler",
-        exercises: "Wrist Curl, Dead Hang, Farmer's Carry",
-        related: [{ id: "forearm_ext", role: "Antagonist" }, { id: "biceps", role: "Sinerjist" }],
-        vectors: [
-          { view: "anterior", x1: 96, y1: 356, x2: 106, y2: 288 },
-          { view: "anterior", x1: 324, y1: 356, x2: 314, y2: 288 }
-        ]
-      },
-      infraspinatus: {
-        name: "Diken Altı Kası",
-        latin: "Infraspinatus",
-        region: "back",
-        regionLabel: "Sırt & Omuz",
-        view: "posterior",
-        viewLabel: "Arka Yüz",
-        location: "Kürek kemiğinin arka yüzünde yer alır; omuz eklemini dengeleyen rotator manşet (kaf) kaslarındandır.",
-        function: "Omuz ekleminde kolu dışa döndürür (dış rotasyon) ve omuz başını yuvada sabitler.",
-        origin: "Kürek kemiği infraspinöz çukur",
-        insertion: "Humerus büyük tüberkülü",
-        nerve: "Supraskapular sinir (C5–C6)",
-        exercises: "Dış rotasyon (External Rotation), Face Pull",
-        related: [{ id: "teres", role: "Sinerjist" }, { id: "deltoid", role: "Sinerjist" }],
-        vectors: [
-          { view: "posterior", x1: 150, y1: 186, x2: 172, y2: 192 },
-          { view: "posterior", x1: 270, y1: 186, x2: 248, y2: 192 }
-        ]
-      },
-      teres: {
-        name: "Büyük Yuvarlak Kas",
-        latin: "Teres Major",
-        region: "back",
-        regionLabel: "Sırt & Omuz",
-        view: "posterior",
-        viewLabel: "Arka Yüz",
-        location: "Kürek kemiğinin alt kenarı ile koltuk altı arka duvarı arasında, kanat kasının hemen üstündedir.",
-        function: "Kolu gövdeye yaklaştırır, geriye çeker ve içe döndürür (Latissimus dorsi'nin 'küçük yardımcısı').",
-        origin: "Kürek kemiği alt açısı",
-        insertion: "Humerus ön-iç üst kenarı",
-        nerve: "Alt subskapular sinir",
-        exercises: "Pull-up, Lat Pulldown, Straight-Arm Pulldown",
-        related: [{ id: "latissimus", role: "Sinerjist" }, { id: "infraspinatus", role: "Sinerjist" }],
-        vectors: [
-          { view: "posterior", x1: 146, y1: 206, x2: 168, y2: 218 },
-          { view: "posterior", x1: 274, y1: 206, x2: 252, y2: 218 }
-        ]
-      },
-      latissimus: {
-        name: "Geniş Sırt Kası (Kanat)",
-        latin: "Latissimus Dorsi",
-        region: "back",
-        regionLabel: "Sırt & Omuz",
-        view: "posterior",
-        viewLabel: "Arka Yüz",
-        location: "Sırtın orta-alt kısmından koltuk altına doğru üçgen ('V' formu) biçiminde yayılan en geniş yüzeysel kastır.",
-        function: "Kolu aşağı ve geriye çeker (barfiks/çekiş hareketi), vücudu yukarı kaldırır ve omuzu içe döndürür.",
-        origin: "T7–L5 omurları, iliak krest ve alt kaburgalar",
-        insertion: "Humerus ön oluğu (sulcus intertubercularis)",
-        nerve: "Torakodorsal sinir (C6–C8)",
-        exercises: "Barfiks (Pull-up), Lat Pulldown, Barbell Row",
-        related: [{ id: "pectoralis", role: "Antagonist" }, { id: "teres", role: "Sinerjist" }, { id: "biceps", role: "Sinerjist" }],
-        vectors: [
-          { view: "posterior", x1: 156, y1: 230, x2: 194, y2: 304 },
-          { view: "posterior", x1: 264, y1: 230, x2: 226, y2: 304 }
-        ]
-      },
-      erector: {
-        name: "Omurga Dikleştirici",
-        latin: "Erector Spinae",
-        region: "back",
-        regionLabel: "Sırt & Omuz",
-        view: "posterior",
-        viewLabel: "Arka Yüz",
-        location: "Omurganın her iki yanında, kuyruk sokumundan kafatasına kadar sütunlar halinde uzanan derin kas grubudur.",
-        function: "Omurgayı dik tutar, gövdeyi geriye doğrultur (ekstansiyon) ve eğilirken ağırlık kontrolü sağlar.",
-        origin: "Sakrum, iliak krest ve bel omurları",
-        insertion: "Kaburgalar, üst omurlar ve oksipital kemik",
-        nerve: "Spinal sinirlerin arka dalları",
-        exercises: "Deadlift, Hyperextension, Bird-Dog",
-        related: [{ id: "rectus_abd", role: "Antagonist" }, { id: "gluteus_max", role: "Sinerjist" }],
-        vectors: [
-          { view: "posterior", x1: 199, y1: 332, x2: 199, y2: 256 },
-          { view: "posterior", x1: 221, y1: 332, x2: 221, y2: 256 }
-        ]
-      },
-      triceps: {
-        name: "Üç Başlı Kol Kası",
-        latin: "Triceps Brachii",
-        region: "arms",
-        regionLabel: "Kollar",
-        view: "posterior",
-        viewLabel: "Arka Yüz",
-        location: "Üst kolun arka yüzünün tamamını kaplayan üç başlı büyük kastır (kol hacminin yaklaşık 2/3'ü).",
-        function: "Dirsek eklemini düzleştirir (ekstansiyon). İtme hareketlerinde (şınav, bench press) başrol oynar.",
-        origin: "Kürek kemiği ve humerus arka yüzü",
-        insertion: "Dirsek kemiği çıkıntısı (olecranon)",
-        nerve: "Radyal sinir (C6–C8)",
-        exercises: "Triceps Pushdown, Dips, Skull Crusher",
-        related: [{ id: "biceps", role: "Antagonist" }, { id: "pectoralis", role: "Sinerjist" }],
-        vectors: [
-          { view: "posterior", x1: 120, y1: 268, x2: 120, y2: 218 },
-          { view: "posterior", x1: 300, y1: 268, x2: 300, y2: 218 }
-        ]
-      },
-      forearm_ext: {
-        name: "Ön Kol Açıcıları",
-        latin: "Extensor Digitorum & Carpi",
-        region: "arms",
-        regionLabel: "Kollar",
-        view: "posterior",
-        viewLabel: "Arka Yüz",
-        location: "Ön kolun dış/arka yüzeyinde dirsekten el sırtına ve parmaklara kadar uzanır.",
-        function: "El bileğini geriye doğru kaldırır ve parmakları açar (ekstansiyon).",
-        origin: "Humerus dış epikondili",
-        insertion: "El sırtı ve parmak kemikleri",
-        nerve: "Radyal sinir (posterior interosseöz dal)",
-        exercises: "Reverse Wrist Curl, Parmak açma lastiği",
-        related: [{ id: "forearm_flex", role: "Antagonist" }],
-        vectors: [
-          { view: "posterior", x1: 96, y1: 356, x2: 106, y2: 288 },
-          { view: "posterior", x1: 324, y1: 356, x2: 314, y2: 288 }
-        ]
-      },
-      iliopsoas: {
-        name: "Kalça Bükücü (Iliopsoas)",
-        latin: "Iliopsoas",
-        region: "legs",
-        regionLabel: "Bacak & Kalça",
-        view: "anterior",
-        viewLabel: "Ön Yüz",
-        location: "Bel omurlarının ve leğen kemiğinin içinden geçip uyluğun üst-ön kısmına tutunan derin bir kas grubudur.",
-        function: "Vücudun en güçlü kalça bükücüsüdür; yürüme, koşma ve dizleri göğse çekme hareketini başlatır.",
-        origin: "T12–L5 omurları ve ilium iç yüzü",
-        insertion: "Uyluk kemiği (femur) küçük trokanter",
-        nerve: "Femoral sinir ve L1–L3 dalları",
-        exercises: "Leg Raise, Diz Çekme, Kalça Bükücü Esnetme",
-        related: [{ id: "gluteus_max", role: "Antagonist" }, { id: "quadriceps", role: "Sinerjist" }],
-        vectors: [
-          { view: "anterior", x1: 162, y1: 350, x2: 168, y2: 388 },
-          { view: "anterior", x1: 258, y1: 350, x2: 252, y2: 388 }
-        ]
-      },
-      adductors: {
-        name: "İç Bacak Kasları",
-        latin: "Adductores (Longus / Magnus)",
-        region: "legs",
-        regionLabel: "Bacak & Kalça",
-        view: "anterior",
-        viewLabel: "Ön Yüz",
-        location: "Uyluğun iç yüzünde kasık bölgesinden dizin iç kısmına doğru uzanan kas grubudur.",
-        function: "Bacağı vücut orta hattına doğru yaklaştırır (addüksiyon) ve yürürken kalça dengesini sağlar.",
-        origin: "Kasık kemiği (pubis) alt kolu",
-        insertion: "Uyluk kemiği (femur) arka iç çizgisi",
-        nerve: "Obturator sinir (L2–L4)",
-        exercises: "Sumo Squat, Copenhagen Plank, Hip Adduction",
-        related: [{ id: "gluteus_med", role: "Antagonist" }, { id: "quadriceps", role: "Sinerjist" }],
-        vectors: [
-          { view: "anterior", x1: 187, y1: 486, x2: 199, y2: 412 },
-          { view: "anterior", x1: 233, y1: 486, x2: 221, y2: 412 }
-        ]
-      },
-      sartorius: {
-        name: "Terzi Kası",
-        latin: "Sartorius",
-        region: "legs",
-        regionLabel: "Bacak & Kalça",
-        view: "anterior",
-        viewLabel: "Ön Yüz",
-        location: "Vücudun en uzun kasıdır; kalçanın ön-dış köşesinden çapraz inerek dizin iç tarafına bağlanır.",
-        function: "Bacak bacak üstüne atma (bağdaş kurma) hareketini sağlar: kalçayı ve dizi büker, uyluğu dışa çevirir.",
-        origin: "Ön üst iliak diken (SIAS)",
-        insertion: "Kaval kemiği üst iç yüzü (pes anserinus)",
-        nerve: "Femoral sinir (L2–L3)",
-        exercises: "Step-up, Lunge, Çapraz bacak kontrolü",
-        related: [{ id: "quadriceps", role: "Sinerjist" }, { id: "adductors", role: "Sinerjist" }],
-        vectors: [
-          { view: "anterior", x1: 178, y1: 512, x2: 152, y2: 396 },
-          { view: "anterior", x1: 242, y1: 512, x2: 268, y2: 396 }
-        ]
-      },
-      quadriceps: {
-        name: "Dört Başlı Uyluk Kası",
-        latin: "Quadriceps Femoris",
-        region: "legs",
-        regionLabel: "Bacak & Kalça",
-        view: "anterior",
-        viewLabel: "Ön Yüz",
-        location: "Uyluğun ön ve yan kısımlarını kaplayan 4 güçlü baştan oluşur (vücudun en büyük kas kütlesi grubu).",
-        function: "Dizi düzleştirir (ekstansiyon). Ayağa kalkma, zıplama, çömelme ve koşu frenlemesinde temel güç kaynağıdır.",
-        origin: "İliak kemik ve uyluk kemiği ön/yan yüzeyi",
-        insertion: "Diz kapağı (patella) aracılığıyla kaval kemiği",
-        nerve: "Femoral sinir (L2–L4)",
-        exercises: "Squat, Lunge, Leg Extension, Leg Press",
-        related: [{ id: "hamstrings", role: "Antagonist" }, { id: "gluteus_max", role: "Sinerjist" }],
-        vectors: [
-          { view: "anterior", x1: 171, y1: 514, x2: 171, y2: 408 },
-          { view: "anterior", x1: 249, y1: 514, x2: 249, y2: 408 }
-        ]
-      },
-      tibialis: {
-        name: "Ön Kaval Kası",
-        latin: "Tibialis Anterior",
-        region: "legs",
-        regionLabel: "Bacak & Kalça",
-        view: "anterior",
-        viewLabel: "Ön Yüz",
-        location: "Alt bacağın ön yüzünde, kaval kemiğinin hemen dış tarafında yer alır.",
-        function: "Ayak ucunu yukarı doğru çeker (dorsifleksiyon). Yürürken ayağın yere takılmasını önler ve ayak kemerini destekler.",
-        origin: "Kaval kemiği üst dış yüzeyi",
-        insertion: "Ayak sırtı iç kemikleri",
-        nerve: "Derin peroneal sinir (L4–S1)",
-        exercises: "Tibialis Raise, Topuk üstü yürüyüş",
-        related: [{ id: "gastrocnemius", role: "Antagonist" }, { id: "soleus", role: "Antagonist" }],
-        vectors: [
-          { view: "anterior", x1: 168, y1: 668, x2: 168, y2: 576 },
-          { view: "anterior", x1: 252, y1: 668, x2: 252, y2: 576 }
-        ]
-      },
-      gluteus_med: {
-        name: "Orta Kalça Kası",
-        latin: "Gluteus Medius",
-        region: "legs",
-        regionLabel: "Bacak & Kalça",
-        view: "posterior",
-        viewLabel: "Arka Yüz",
-        location: "Kalçanın üst-yan kenarında bulunur; büyük kalça kasının üstünde kısmen yüzeyseldir.",
-        function: "Bacağı yana açar (abdüksiyon). Tek ayak üzerinde dururken veya koşarken leğen kemiğinin yana düşmesini önler.",
-        origin: "İliak kemik dış yüzeyi",
-        insertion: "Femur büyük trokanteri",
-        nerve: "Üst gluteal sinir (L4–S1)",
-        exercises: "Clamshell, Side-Lying Leg Lift, Monster Walk",
-        related: [{ id: "adductors", role: "Antagonist" }, { id: "gluteus_max", role: "Sinerjist" }],
-        vectors: [
-          { view: "posterior", x1: 162, y1: 342, x2: 170, y2: 320 },
-          { view: "posterior", x1: 258, y1: 342, x2: 250, y2: 320 }
-        ]
-      },
-      gluteus_max: {
-        name: "Büyük Kalça Kası",
-        latin: "Gluteus Maximus",
-        region: "legs",
-        regionLabel: "Bacak & Kalça",
-        view: "posterior",
-        viewLabel: "Arka Yüz",
-        location: "Kalça bölgesinin en kalın ve en güçlü kasıdır; insan dik duruşunun temel mimarıdır.",
-        function: "Uyluğu geriye doğru iter (kalça ekstansiyonu). Merdiven çıkma, depar atma ve otururken kalkmada en güçlü itişi sağlar.",
-        origin: "İlium arka çizgisi, sakrum ve kuyruk sokumu",
-        insertion: "İliotibial bant ve femur gluteal çıkıntısı",
-        nerve: "Alt gluteal sinir (L5–S2)",
-        exercises: "Hip Thrust, Deadlift, Bulgarian Split Squat",
-        related: [{ id: "iliopsoas", role: "Antagonist" }, { id: "hamstrings", role: "Sinerjist" }, { id: "quadriceps", role: "Sinerjist" }],
-        vectors: [
-          { view: "posterior", x1: 174, y1: 400, x2: 186, y2: 350 },
-          { view: "posterior", x1: 246, y1: 400, x2: 234, y2: 350 }
-        ]
-      },
-      hamstrings: {
-        name: "Arka Uyluk Kasları",
-        latin: "Hamstrings (Biceps Femoris Grubu)",
-        region: "legs",
-        regionLabel: "Bacak & Kalça",
-        view: "posterior",
-        viewLabel: "Arka Yüz",
-        location: "Uyluğun arka yüzünde kalçadan dizin arkasına kadar uzanan üçlü kas grubudur.",
-        function: "Dizi büker (fleksiyon) ve kalçayı geriye iter (ekstansiyon). Koşuda bacağı öne savurduktan sonra hız kesmesini sağlar.",
-        origin: "Oturma kemiği çıkıntısı (tuber ischiadicum)",
-        insertion: "Kaval ve kamış kemiği üst arka kısımları",
-        nerve: "Siyatik sinir (tibial ve fibular dallar)",
-        exercises: "Romanian Deadlift (RDL), Nordic Curl, Leg Curl",
-        related: [{ id: "quadriceps", role: "Antagonist" }, { id: "gluteus_max", role: "Sinerjist" }],
-        vectors: [
-          { view: "posterior", x1: 176, y1: 520, x2: 176, y2: 416 },
-          { view: "posterior", x1: 244, y1: 520, x2: 244, y2: 416 }
-        ]
-      },
-      gastrocnemius: {
-        name: "Baldır Kası",
-        latin: "Gastrocnemius",
-        region: "legs",
-        regionLabel: "Bacak & Kalça",
-        view: "posterior",
-        viewLabel: "Arka Yüz",
-        location: "Alt bacağın arka yüzünde iki belirgin tepe oluşturan yüzeysel baldır kasıdır.",
-        function: "Aşil tendonu üzerinden ayak ucuna basmayı (plantar fleksiyon) sağlar; zıplama ve koşu sıçrayışında yüksek patlayıcı güç üretir.",
-        origin: "Uyluk kemiği (femur) iç ve dış kondilleri",
-        insertion: "Aşil tendonu aracılığıyla topuk kemiği",
-        nerve: "Tibial sinir (S1–S2)",
-        exercises: "Standing Calf Raise, İp Atlama, Box Jump",
-        related: [{ id: "tibialis", role: "Antagonist" }, { id: "soleus", role: "Sinerjist" }],
-        vectors: [
-          { view: "posterior", x1: 176, y1: 626, x2: 176, y2: 566 },
-          { view: "posterior", x1: 244, y1: 626, x2: 244, y2: 566 }
-        ]
-      },
-      soleus: {
-        name: "Yassı Baldır Kası",
-        latin: "Soleus",
-        region: "legs",
-        regionLabel: "Bacak & Kalça",
-        view: "posterior",
-        viewLabel: "Arka Yüz",
-        location: "Gastrocnemius kasının derininde ve hemen altında, aşil tendonuna doğru uzanan dayanıklı kastır.",
-        function: "Ayakta dururken kanın kalbe pompalanmasına yardım eder ('ikinci kalp') ve uzun süreli yürüyüşte ayak bileğini iter.",
-        origin: "Kaval ve kamış kemiği arka yüzleri",
-        insertion: "Aşil tendonu üzerinden topuk kemiği",
-        nerve: "Tibial sinir (S1–S2)",
-        exercises: "Seated Calf Raise, Uzun yürüyüşler",
-        related: [{ id: "gastrocnemius", role: "Sinerjist" }, { id: "tibialis", role: "Antagonist" }],
-        vectors: [
-          { view: "posterior", x1: 174, y1: 678, x2: 174, y2: 636 },
-          { view: "posterior", x1: 246, y1: 678, x2: 246, y2: 636 }
-        ]
-      }
+      frontalis: { name: "Alın Kası", latin: "Occipitofrontalis (Venter Frontalis)", region: "head", regionLabel: "Baş & Boyun", view: "anterior", viewLabel: "Ön Yüz", location: "Alın bölgesinin hemen altında, saçlı deri ile kaşlar arasında yer alır.", function: "Kaşları yukarı kaldırır ve alında yatay ifade çizgileri oluşturur.", origin: "Galea aponeurotica", insertion: "Kaşların ve burun kökünün derisi", nerve: "Fasiyal sinir (CN VII)", exercises: "Yüz yogası, kaş kaldırma kontrolü", related: [{ id: "masseter", role: "Çevre" }, { id: "scm", role: "Sinerjist" }], vectors: [{ view: "anterior", x1: 210, y1: 42, x2: 210, y2: 59 }] },
+      masseter: { name: "Çiğneme Kası", latin: "Masseter", region: "head", regionLabel: "Baş & Boyun", view: "anterior", viewLabel: "Ön Yüz", location: "Yanağın alt-yan kısmında, elmacık kemiği ile alt çene köşesi arasında bulunur.", function: "Alt çeneyi yukarı çekerek ağzı kapatır ve güçlü çiğneme kuvveti üretir.", origin: "Elmacık kemeri", insertion: "Alt çene kemiği (mandibula) dış yüzü", nerve: "Mandibular sinir (CN V3)", exercises: "Dengeli çiğneme, çene gevşetme esnetmeleri", related: [{ id: "frontalis", role: "Çevre" }, { id: "scm", role: "Sinerjist" }], vectors: [{ view: "anterior", x1: 192, y1: 93, x2: 190, y2: 76 }, { view: "anterior", x1: 228, y1: 93, x2: 230, y2: 76 }] },
+      scm: { name: "Sternokleidomastoid", latin: "Sternocleidomastoideus", region: "head", regionLabel: "Baş & Boyun", view: "anterior", viewLabel: "Ön Yüz", location: "Boynun ön ve yan yüzeylerinde, kulak arkasından göğüs ve köprücük kemiğine çapraz uzanır.", function: "Tek taraflı kasıldığında başı aynı tarafa eğer ve karşı tarafa çevirir. Çift taraflı kasıldığında başı öne eğer.", origin: "Sternum ve köprücük kemiği", insertion: "Temporal kemik mastoid çıkıntısı", nerve: "Aksesuar sinir (CN XI) & C2–C3", exercises: "Boyun fleksiyonu, chin tuck", related: [{ id: "splenius", role: "Antagonist" }, { id: "trapezius", role: "Sinerjist" }], vectors: [{ view: "anterior", x1: 194, y1: 102, x2: 204, y2: 141 }, { view: "anterior", x1: 226, y1: 102, x2: 216, y2: 141 }] },
+      splenius: { name: "Boyun Arkası Kası", latin: "Splenius Capitis", region: "head", regionLabel: "Baş & Boyun", view: "posterior", viewLabel: "Arka Yüz", location: "Boynun arka ve üst-yan kısmında, trapez kasının derininde çapraz yerleşmiştir.", function: "Başı geriye uzatır ve tek taraflı kasıldığında başı kendi tarafına çevirir.", origin: "C7–T3 omur çıkıntıları", insertion: "Mastoid çıkıntı ve oksipital kemik", nerve: "Servikal spinal sinirler", exercises: "Boyun izometrik germe, postür düzeltme", related: [{ id: "scm", role: "Antagonist" }, { id: "trapezius", role: "Sinerjist" }], vectors: [{ view: "posterior", x1: 202, y1: 120, x2: 200, y2: 96 }, { view: "posterior", x1: 218, y1: 120, x2: 220, y2: 96 }] },
+      trapezius: { name: "Yamuk Kas (Trapez)", latin: "Trapezius", region: "back", regionLabel: "Sırt & Omuz", view: "posterior", viewLabel: "Ön & Arka Yüz", location: "Boynun arkasından omuz uçlarına ve orta sırta kadar elmas biçiminde geniş bir alan kaplar.", function: "Kürek kemiklerini yukarı kaldırır, birbirine yaklaştırır, aşağı çeker ve dik duruşu korur.", origin: "Oksipital kemik, C7–T12 omurları", insertion: "Köprücük kemiği ve kürek kemiği dikeni", nerve: "Aksesuar sinir (CN XI)", exercises: "Barbell Shrug, Face Pull, Farmer's Walk", related: [{ id: "deltoid", role: "Sinerjist" }, { id: "pectoralis", role: "Antagonist" }, { id: "latissimus", role: "Sinerjist" }], vectors: [{ view: "posterior", x1: 162, y1: 156, x2: 198, y2: 135 }, { view: "posterior", x1: 258, y1: 156, x2: 222, y2: 135 }] },
+      deltoid: { name: "Omuz Kası", latin: "Deltoideus", region: "back", regionLabel: "Sırt & Omuz", view: "anterior", viewLabel: "Ön & Arka Yüz", location: "Omuz eklemini üçgen bir kalkan gibi saran ön, yan ve arka liflerden oluşur.", function: "Kolu yana kaldırır; ön lifler öne, arka lifler geriye hareket ettirir.", origin: "Köprücük kemiği, akromiyon ve kürek kemiği", insertion: "Humerus dış orta yüzü", nerve: "Aksiller sinir (C5–C6)", exercises: "Overhead Press, Lateral Raise, Rear Delt Fly", related: [{ id: "pectoralis", role: "Sinerjist" }, { id: "latissimus", role: "Antagonist" }, { id: "trapezius", role: "Sinerjist" }], vectors: [{ view: "anterior", x1: 126, y1: 204, x2: 141, y2: 158 }, { view: "anterior", x1: 294, y1: 204, x2: 279, y2: 158 }, { view: "posterior", x1: 126, y1: 204, x2: 141, y2: 158 }, { view: "posterior", x1: 294, y1: 204, x2: 279, y2: 158 }] },
+      pectoralis: { name: "Büyük Göğüs Kası", latin: "Pectoralis Major", region: "chest", regionLabel: "Göğüs & Karın", view: "anterior", viewLabel: "Ön Yüz", location: "Göğüs kafesinin ön-üst duvarında, köprücük ve göğüs kemiğinden omuz eklemine uzanan kalın yelpaze kastır.", function: "Kolu vücut önüne doğru iter ve orta hatta yaklaştırır (itme ve sarılma hareketi).", origin: "Köprücük kemiği, sternum ve 1–6. kaburgalar", insertion: "Humerus büyük tüberkül kenarı", nerve: "Lateral ve medial pektoral sinirler", exercises: "Bench Press, Incline Press, Şınav, Dips", related: [{ id: "latissimus", role: "Antagonist" }, { id: "deltoid", role: "Sinerjist" }, { id: "triceps", role: "Sinerjist" }], vectors: [{ view: "anterior", x1: 152, y1: 186, x2: 200, y2: 182 }, { view: "anterior", x1: 268, y1: 186, x2: 220, y2: 182 }] },
+      serratus: { name: "Ön Dişli Kas", latin: "Serratus Anterior", region: "chest", regionLabel: "Göğüs & Karın", view: "anterior", viewLabel: "Ön Yüz", location: "Göğüs kafesinin yan duvarlarında, kaburgalar boyunca testere dişi gibi sıralanır.", function: "Kürek kemiğini göğüs kafesine sabitler ve öne iter (boksör kası).", origin: "Üst 8–9 kaburga dış yüzeyi", insertion: "Kürek kemiği iç kenarı", nerve: "Uzun torasik sinir (C5–C7)", exercises: "Scapular Push-up, Pullover", related: [{ id: "pectoralis", role: "Sinerjist" }, { id: "obliques", role: "Sinerjist" }], vectors: [{ view: "anterior", x1: 154, y1: 238, x2: 168, y2: 232 }, { view: "anterior", x1: 266, y1: 238, x2: 252, y2: 232 }] },
+      rectus_abd: { name: "Karın Kası (Rectus)", latin: "Rectus Abdominis", region: "chest", regionLabel: "Göğüs & Karın", view: "anterior", viewLabel: "Ön Yüz", location: "Karın ön duvarının orta hattında dikey ve bölmeli ('baklava') olarak uzanır.", function: "Gövdeyi öne eğer, karın içi basıncını artırarak ağır yük altında omurgayı sabitler.", origin: "Kasık kemiği (pubis)", insertion: "Sternum ve 5–7. kaburgalar", nerve: "İnterkostal sinirler (T7–T12)", exercises: "Hanging Leg Raise, Plank, Ab Wheel", related: [{ id: "erector", role: "Antagonist" }, { id: "obliques", role: "Sinerjist" }], vectors: [{ view: "anterior", x1: 195, y1: 234, x2: 195, y2: 332 }, { view: "anterior", x1: 225, y1: 234, x2: 225, y2: 332 }] },
+      obliques: { name: "Dış Eğik Karın Kası", latin: "Obliquus Externus Abdominis", region: "chest", regionLabel: "Göğüs & Karın", view: "anterior", viewLabel: "Ön Yüz", location: "Karnın her iki yan duvarında kaburgalardan kalçaya çapraz liflerle uzanır.", function: "Gövdeyi yana eğer, döndürür ve çekirdek (core) stabilizasyonunu sağlar.", origin: "5–12. kaburgalar", insertion: "İliak krest ve linea alba", nerve: "Torakoabdominal sinirler (T7–T12)", exercises: "Side Plank, Russian Twist, Woodchop", related: [{ id: "rectus_abd", role: "Sinerjist" }, { id: "serratus", role: "Sinerjist" }], vectors: [{ view: "anterior", x1: 162, y1: 274, x2: 180, y2: 328 }, { view: "anterior", x1: 258, y1: 274, x2: 240, y2: 328 }] },
+      biceps: { name: "Pazı Kası (Biceps)", latin: "Biceps Brachii", region: "arms", regionLabel: "Kollar", view: "anterior", viewLabel: "Ön Yüz", location: "Üst kolun ön yüzünde yer alan iki başlı belirgin kastır.", function: "Dirsek eklemini büker ve ön kolu dışa çevirir (supinasyon).", origin: "Kürek kemiği", insertion: "Radius tüberositası", nerve: "Muskulokutanöz sinir", exercises: "Barbell Curl, Incline Curl, Chin-up", related: [{ id: "triceps", role: "Antagonist" }, { id: "brachialis", role: "Sinerjist" }], vectors: [{ view: "anterior", x1: 118, y1: 268, x2: 128, y2: 218 }, { view: "anterior", x1: 302, y1: 268, x2: 292, y2: 218 }] },
+      brachialis: { name: "Ön Kol Bükücü (Brachialis)", latin: "Brachialis", region: "arms", regionLabel: "Kollar", view: "anterior", viewLabel: "Ön Yüz", location: "Üst kolun ön-dış alt kısmında, biceps'in altında derin yerleşir.", function: "Dirseği büken en güçlü temel fleksör kastır.", origin: "Humerus ön alt yarısı", insertion: "Ulna koronoid çıkıntısı", nerve: "Muskulokutanöz sinir", exercises: "Hammer Curl, Reverse Curl", related: [{ id: "biceps", role: "Sinerjist" }, { id: "triceps", role: "Antagonist" }], vectors: [{ view: "anterior", x1: 108, y1: 262, x2: 112, y2: 224 }, { view: "anterior", x1: 312, y1: 262, x2: 308, y2: 224 }] },
+      forearm_flex: { name: "Ön Kol Bükücüleri", latin: "Flexor Carpi Grubu", region: "arms", regionLabel: "Kollar", view: "anterior", viewLabel: "Ön Yüz", location: "Ön kolun iç/ön yüzünde dirsekten el bileğine uzanır.", function: "El bileğini büker ve ağır kaldırışlarda kavrama (grip) gücü üretir.", origin: "Humerus iç epikondili", insertion: "El tarak ve parmak kemikleri", nerve: "Median ve ulnar sinirler", exercises: "Farmer's Carry, Dead Hang, Wrist Curl", related: [{ id: "forearm_ext", role: "Antagonist" }, { id: "biceps", role: "Sinerjist" }], vectors: [{ view: "anterior", x1: 96, y1: 356, x2: 106, y2: 288 }, { view: "anterior", x1: 324, y1: 356, x2: 314, y2: 288 }] },
+      infraspinatus: { name: "Diken Altı Kası", latin: "Infraspinatus", region: "back", regionLabel: "Sırt & Omuz", view: "posterior", viewLabel: "Arka Yüz", location: "Kürek kemiğinin arka yüzündeki rotator manşet kaslarındandır.", function: "Omuz ekleminde dış rotasyon yaptırır ve eklemi stabilize eder.", origin: "Kürek kemiği infraspinöz çukur", insertion: "Humerus büyük tüberkülü", nerve: "Supraskapular sinir", exercises: "Face Pull, Band External Rotation", related: [{ id: "teres", role: "Sinerjist" }, { id: "deltoid", role: "Sinerjist" }], vectors: [{ view: "posterior", x1: 150, y1: 186, x2: 172, y2: 192 }, { view: "posterior", x1: 270, y1: 186, x2: 248, y2: 192 }] },
+      teres: { name: "Büyük Yuvarlak Kas", latin: "Teres Major", region: "back", regionLabel: "Sırt & Omuz", view: "posterior", viewLabel: "Arka Yüz", location: "Kürek kemiği alt kenarı ile koltuk altı arka duvarı arasındadır.", function: "Kolu gövdeye yaklaştırır ve geriye çeker.", origin: "Kürek kemiği alt açısı", insertion: "Humerus ön-iç üst kenarı", nerve: "Alt subskapular sinir", exercises: "Pull-up, Lat Pulldown", related: [{ id: "latissimus", role: "Sinerjist" }, { id: "infraspinatus", role: "Sinerjist" }], vectors: [{ view: "posterior", x1: 146, y1: 206, x2: 168, y2: 218 }, { view: "posterior", x1: 274, y1: 206, x2: 252, y2: 218 }] },
+      latissimus: { name: "Geniş Sırt Kası (Kanat)", latin: "Latissimus Dorsi", region: "back", regionLabel: "Sırt & Omuz", view: "posterior", viewLabel: "Arka Yüz", location: "Sırtın orta-alt kısmından koltuk altına üçgen ('V' formu) yayılan en geniş yüzeysel kastır.", function: "Kolu aşağı ve geriye çeker; barfiks, kürek çekişi ve yüzmede ana motor kastır.", origin: "T7–L5 omurları ve iliak krest", insertion: "Humerus ön oluğu", nerve: "Torakodorsal sinir", exercises: "Barfiks (Pull-up), Barbell Row, Lat Pulldown", related: [{ id: "pectoralis", role: "Antagonist" }, { id: "teres", role: "Sinerjist" }, { id: "biceps", role: "Sinerjist" }], vectors: [{ view: "posterior", x1: 156, y1: 230, x2: 194, y2: 304 }, { view: "posterior", x1: 264, y1: 230, x2: 226, y2: 304 }] },
+      erector: { name: "Omurga Dikleştirici", latin: "Erector Spinae", region: "back", regionLabel: "Sırt & Omuz", view: "posterior", viewLabel: "Arka Yüz", location: "Omurganın her iki yanında sütunlar halinde uzanan derin kas grubudur.", function: "Omurgayı dik tutar, gövdeyi geriye doğrultur ve Deadlift'te omurgayı kilitler.", origin: "Sakrum, iliak krest ve bel omurları", insertion: "Kaburgalar ve üst omurlar", nerve: "Spinal sinirler arka dalları", exercises: "Deadlift, Good Morning, Hyperextension", related: [{ id: "rectus_abd", role: "Antagonist" }, { id: "gluteus_max", role: "Sinerjist" }], vectors: [{ view: "posterior", x1: 199, y1: 332, x2: 199, y2: 256 }, { view: "posterior", x1: 221, y1: 332, x2: 221, y2: 256 }] },
+      triceps: { name: "Üç Başlı Kol Kası", latin: "Triceps Brachii", region: "arms", regionLabel: "Kollar", view: "posterior", viewLabel: "Arka Yüz", location: "Üst kolun arka yüzünün tamamını kaplayan üç başlı büyük kastır.", function: "Dirsek eklemini düzleştirir; ağır itiş (press) ve şınavlarda kilit rol oynar.", origin: "Kürek kemiği ve humerus arka yüzü", insertion: "Dirsek kemiği çıkıntısı (olecranon)", nerve: "Radyal sinir", exercises: "Close-Grip Bench, Triceps Pushdown, Dips", related: [{ id: "biceps", role: "Antagonist" }, { id: "pectoralis", role: "Sinerjist" }], vectors: [{ view: "posterior", x1: 120, y1: 268, x2: 120, y2: 218 }, { view: "posterior", x1: 300, y1: 268, x2: 300, y2: 218 }] },
+      forearm_ext: { name: "Ön Kol Açıcıları", latin: "Extensor Digitorum & Carpi", region: "arms", regionLabel: "Kollar", view: "posterior", viewLabel: "Arka Yüz", location: "Ön kolun dış/arka yüzeyinde dirsekten el sırtına uzanır.", function: "El bileğini geriye kaldırır ve parmakları açar.", origin: "Humerus dış epikondili", insertion: "El sırtı ve parmak kemikleri", nerve: "Radyal sinir", exercises: "Reverse Wrist Curl", related: [{ id: "forearm_flex", role: "Antagonist" }], vectors: [{ view: "posterior", x1: 96, y1: 356, x2: 106, y2: 288 }, { view: "posterior", x1: 324, y1: 356, x2: 314, y2: 288 }] },
+      iliopsoas: { name: "Kalça Bükücü (Iliopsoas)", latin: "Iliopsoas", region: "legs", regionLabel: "Bacak & Kalça", view: "anterior", viewLabel: "Ön Yüz", location: "Bel omurları ve leğen kemiği içinden uyluğa tutunan derin kas grubudur.", function: "Vücudun en güçlü kalça bükücüsüdür; sprintte diz çekme hareketini başlatır.", origin: "T12–L5 omurları ve ilium iç yüzü", insertion: "Femur küçük trokanter", nerve: "Femoral sinir", exercises: "Hanging Knee Raise, Sprint Drive", related: [{ id: "gluteus_max", role: "Antagonist" }, { id: "quadriceps", role: "Sinerjist" }], vectors: [{ view: "anterior", x1: 162, y1: 350, x2: 168, y2: 388 }, { view: "anterior", x1: 258, y1: 350, x2: 252, y2: 388 }] },
+      adductors: { name: "İç Bacak Kasları", latin: "Adductores", region: "legs", regionLabel: "Bacak & Kalça", view: "anterior", viewLabel: "Ön Yüz", location: "Uyluğun iç yüzünde kasıktan dizin iç kısmına uzanır.", function: "Bacağı orta hatta yaklaştırır ve Squat dibinden kalkışta destek olur.", origin: "Kasık kemiği (pubis)", insertion: "Femur arka iç çizgisi", nerve: "Obturator sinir", exercises: "Sumo Squat, Copenhagen Plank", related: [{ id: "gluteus_med", role: "Antagonist" }, { id: "quadriceps", role: "Sinerjist" }], vectors: [{ view: "anterior", x1: 187, y1: 486, x2: 199, y2: 412 }, { view: "anterior", x1: 233, y1: 486, x2: 221, y2: 412 }] },
+      sartorius: { name: "Terzi Kası", latin: "Sartorius", region: "legs", regionLabel: "Bacak & Kalça", view: "anterior", viewLabel: "Ön Yüz", location: "Vücudun en uzun kasıdır; kalçadan dizin içine çapraz iner.", function: "Kalçayı ve dizi büker, uyluğu dışa döndürür.", origin: "SIAS (ön üst iliak diken)", insertion: "Kaval kemiği üst iç yüzü", nerve: "Femoral sinir", exercises: "Step-up, Lunge", related: [{ id: "quadriceps", role: "Sinerjist" }, { id: "adductors", role: "Sinerjist" }], vectors: [{ view: "anterior", x1: 178, y1: 512, x2: 152, y2: 396 }, { view: "anterior", x1: 242, y1: 512, x2: 268, y2: 396 }] },
+      quadriceps: { name: "Dört Başlı Uyluk Kası", latin: "Quadriceps Femoris", region: "legs", regionLabel: "Bacak & Kalça", view: "anterior", viewLabel: "Ön Yüz", location: "Uyluğun ön ve yan kısımlarını kaplayan 4 güçlü baştan oluşur.", function: "Dizi düzleştirir; Squat, zıplama ve sprint frenlemesinin temel güç kaynağıdır.", origin: "İliak kemik ve femur ön/yan yüzeyi", insertion: "Patella aracılığıyla kaval kemiği", nerve: "Femoral sinir", exercises: "Back Squat, Front Squat, Leg Press, Lunge", related: [{ id: "hamstrings", role: "Antagonist" }, { id: "gluteus_max", role: "Sinerjist" }], vectors: [{ view: "anterior", x1: 171, y1: 514, x2: 171, y2: 408 }, { view: "anterior", x1: 249, y1: 514, x2: 249, y2: 408 }] },
+      tibialis: { name: "Ön Kaval Kası", latin: "Tibialis Anterior", region: "legs", regionLabel: "Bacak & Kalça", view: "anterior", viewLabel: "Ön Yüz", location: "Alt bacağın ön yüzünde, kaval kemiğinin dış tarafındadır.", function: "Ayak ucunu yukarı çeker; koşuda darbe emilimini destekler.", origin: "Kaval kemiği üst dış yüzü", insertion: "Ayak sırtı iç kemikleri", nerve: "Derin peroneal sinir", exercises: "Tibialis Raise, Topuk yürüyüşü", related: [{ id: "gastrocnemius", role: "Antagonist" }, { id: "soleus", role: "Antagonist" }], vectors: [{ view: "anterior", x1: 168, y1: 668, x2: 168, y2: 576 }, { view: "anterior", x1: 252, y1: 668, x2: 252, y2: 576 }] },
+      gluteus_med: { name: "Orta Kalça Kası", latin: "Gluteus Medius", region: "legs", regionLabel: "Bacak & Kalça", view: "posterior", viewLabel: "Arka Yüz", location: "Kalçanın üst-yan kenarında bulunur.", function: "Bacağı yana açar ve tek ayak üzerinde leğen kemiğini dengeler.", origin: "İliak kemik dış yüzeyi", insertion: "Femur büyük trokanteri", nerve: "Üst gluteal sinir", exercises: "Clamshell, Monster Walk, Side Plank Lift", related: [{ id: "adductors", role: "Antagonist" }, { id: "gluteus_max", role: "Sinerjist" }], vectors: [{ view: "posterior", x1: 162, y1: 342, x2: 170, y2: 320 }, { view: "posterior", x1: 258, y1: 342, x2: 250, y2: 320 }] },
+      gluteus_max: { name: "Büyük Kalça Kası", latin: "Gluteus Maximus", region: "legs", regionLabel: "Bacak & Kalça", view: "posterior", viewLabel: "Arka Yüz", location: "Kalça bölgesinin en kalın ve en güçlü kasıdır.", function: "Uyluğu geriye iter; Deadlift, Hip Thrust ve deparın en güçlü motorudur.", origin: "İlium arka çizgisi, sakrum", insertion: "İliotibial bant ve femur", nerve: "Alt gluteal sinir", exercises: "Hip Thrust, Deadlift, Bulgarian Split Squat", related: [{ id: "iliopsoas", role: "Antagonist" }, { id: "hamstrings", role: "Sinerjist" }, { id: "quadriceps", role: "Sinerjist" }], vectors: [{ view: "posterior", x1: 174, y1: 400, x2: 186, y2: 350 }, { view: "posterior", x1: 246, y1: 400, x2: 234, y2: 350 }] },
+      hamstrings: { name: "Arka Uyluk Kasları", latin: "Hamstrings", region: "legs", regionLabel: "Bacak & Kalça", view: "posterior", viewLabel: "Arka Yüz", location: "Uyluğun arka yüzünde kalçadan diz arkasına uzanan üçlü kas grubudur.", function: "Dizi büker ve kalçayı geriye iter; patlayıcı sprint hızını besler.", origin: "Oturma kemiği çıkıntısı", insertion: "Kaval ve kamış kemiği arka kısımları", nerve: "Siyatik sinir", exercises: "Romanian Deadlift (RDL), Nordic Curl, Leg Curl", related: [{ id: "quadriceps", role: "Antagonist" }, { id: "gluteus_max", role: "Sinerjist" }], vectors: [{ view: "posterior", x1: 176, y1: 520, x2: 176, y2: 416 }, { view: "posterior", x1: 244, y1: 520, x2: 244, y2: 416 }] },
+      gastrocnemius: { name: "Baldır Kası", latin: "Gastrocnemius", region: "legs", regionLabel: "Bacak & Kalça", view: "posterior", viewLabel: "Arka Yüz", location: "Alt bacağın arka yüzündeki yüzeysel çift başlı kastır.", function: "Aşil tendonu üzerinden ayak ucuna basmayı sağlar; zıplama patlayıcılığı üretir.", origin: "Femur kondilleri", insertion: "Aşil tendonu ile topuk kemiği", nerve: "Tibial sinir", exercises: "Standing Calf Raise, Box Jump, İp Atlama", related: [{ id: "tibialis", role: "Antagonist" }, { id: "soleus", role: "Sinerjist" }], vectors: [{ view: "posterior", x1: 176, y1: 626, x2: 176, y2: 566 }, { view: "posterior", x1: 244, y1: 626, x2: 244, y2: 566 }] },
+      soleus: { name: "Yassı Baldır Kası", latin: "Soleus", region: "legs", regionLabel: "Bacak & Kalça", view: "posterior", viewLabel: "Arka Yüz", location: "Gastrocnemius kasının derininde yer alan dayanıklı kastır.", function: "Ayakta dururken kan dönüşünü destekler ve uzun koşularda itiş sağlar.", origin: "Kaval ve kamış kemiği arka yüzü", insertion: "Aşil tendonu ile topuk kemiği", nerve: "Tibial sinir", exercises: "Seated Calf Raise, Koşu", related: [{ id: "gastrocnemius", role: "Sinerjist" }, { id: "tibialis", role: "Antagonist" }], vectors: [{ view: "posterior", x1: 174, y1: 678, x2: 174, y2: 636 }, { view: "posterior", x1: 246, y1: 678, x2: 246, y2: 636 }] }
+    };
+
+    const WORKOUTS = {
+      strength: [
+        {
+          id: "str_5x5",
+          badge: "Güç 5×5",
+          title: "Temel Kuvvet (5×5)",
+          desc: "Ağır bileşik hareketlerle maksimal güç ve sinir sistemi adaptasyonu.",
+          exercises: [
+            { name: "Barbell Back Squat", sets: "5 × 5", rest: "3 dk", tempo: "3-1-X", view: "anterior", primary: ["quadriceps", "gluteus_max"], secondary: ["hamstrings", "erector", "adductors", "rectus_abd"] },
+            { name: "Barbell Bench Press", sets: "5 × 5", rest: "3 dk", tempo: "2-1-X", view: "anterior", primary: ["pectoralis"], secondary: ["deltoid", "triceps", "serratus"] },
+            { name: "Barbell Deadlift", sets: "3 × 5", rest: "3.5 dk", tempo: "2-1-1", view: "posterior", primary: ["erector", "gluteus_max", "hamstrings"], secondary: ["latissimus", "trapezius", "forearm_flex", "quadriceps"] },
+            { name: "Overhead Barbell Press", sets: "5 × 5", rest: "2.5 dk", tempo: "2-0-X", view: "anterior", primary: ["deltoid"], secondary: ["triceps", "trapezius", "rectus_abd", "erector"] },
+            { name: "Pendlay Barbell Row", sets: "5 × 5", rest: "2.5 dk", tempo: "1-1-X", view: "posterior", primary: ["latissimus", "trapezius"], secondary: ["teres", "biceps", "erector", "infraspinatus"] }
+          ]
+        },
+        {
+          id: "str_deadlift",
+          badge: "Posterior Güç",
+          title: "Zincir Patlaması & Kavrama",
+          desc: "Sırt, kalça, arka bacak ve tutuş kuvvetini zirveye taşır.",
+          exercises: [
+            { name: "Sumo Deadlift", sets: "4 × 4", rest: "3 dk", tempo: "2-1-X", view: "posterior", primary: ["gluteus_max", "adductors", "hamstrings"], secondary: ["quadriceps", "erector", "trapezius", "forearm_flex"] },
+            { name: "Weighted Pull-up", sets: "4 × 6", rest: "2.5 dk", tempo: "2-1-1", view: "posterior", primary: ["latissimus", "teres"], secondary: ["biceps", "brachialis", "forearm_flex", "trapezius"] },
+            { name: "Barbell Hip Thrust", sets: "4 × 6", rest: "2.5 dk", tempo: "2-2-1", view: "posterior", primary: ["gluteus_max"], secondary: ["hamstrings", "gluteus_med", "erector"] },
+            { name: "Heavy Farmer's Carry", sets: "4 × 40 m", rest: "90 sn", tempo: "Kontrollü", view: "anterior", primary: ["forearm_flex", "trapezius"], secondary: ["obliques", "rectus_abd", "deltoid", "gastrocnemius"] }
+          ]
+        }
+      ],
+      ppl: [
+        {
+          id: "ppl_push",
+          badge: "PPL • Push",
+          title: "Push (İtiş Günü)",
+          desc: "Göğüs, ön/yan omuz ve triceps hacim & hipertrofi odaklı program.",
+          exercises: [
+            { name: "Flat Barbell Bench Press", sets: "4 × 6-8", rest: "2 dk", tempo: "3-1-1", view: "anterior", primary: ["pectoralis"], secondary: ["deltoid", "triceps"] },
+            { name: "Incline Dumbbell Press", sets: "3 × 10", rest: "90 sn", tempo: "2-1-1", view: "anterior", primary: ["pectoralis", "deltoid"], secondary: ["triceps", "serratus"] },
+            { name: "Dumbbell Lateral Raise", sets: "4 × 15", rest: "60 sn", tempo: "2-1-2", view: "anterior", primary: ["deltoid"], secondary: ["trapezius"] },
+            { name: "Weighted Dips", sets: "3 × 10", rest: "90 sn", tempo: "2-1-1", view: "anterior", primary: ["pectoralis", "triceps"], secondary: ["deltoid", "serratus"] },
+            { name: "Rope Triceps Pushdown", sets: "3 × 12-15", rest: "60 sn", tempo: "2-1-2", view: "posterior", primary: ["triceps"], secondary: ["forearm_ext"] }
+          ]
+        },
+        {
+          id: "ppl_pull",
+          badge: "PPL • Pull",
+          title: "Pull (Çekiş Günü)",
+          desc: "Geniş sırt (V-form), arka omuz, trapez ve biceps/brachialis günü.",
+          exercises: [
+            { name: "Wide-Grip Pull-up / Pulldown", sets: "4 × 8-10", rest: "2 dk", tempo: "2-1-1", view: "posterior", primary: ["latissimus", "teres"], secondary: ["biceps", "forearm_flex", "trapezius"] },
+            { name: "Chest-Supported Row", sets: "4 × 10", rest: "90 sn", tempo: "2-1-1", view: "posterior", primary: ["latissimus", "trapezius"], secondary: ["infraspinatus", "biceps", "brachialis"] },
+            { name: "Cable Face Pull", sets: "3 × 15", rest: "60 sn", tempo: "2-2-1", view: "posterior", primary: ["infraspinatus", "deltoid"], secondary: ["trapezius"] },
+            { name: "Barbell Biceps Curl", sets: "3 × 10-12", rest: "75 sn", tempo: "2-1-2", view: "anterior", primary: ["biceps"], secondary: ["brachialis", "forearm_flex"] },
+            { name: "Dumbbell Hammer Curl", sets: "3 × 12", rest: "60 sn", tempo: "2-1-2", view: "anterior", primary: ["brachialis", "biceps"], secondary: ["forearm_flex", "forearm_ext"] }
+          ]
+        },
+        {
+          id: "ppl_legs",
+          badge: "PPL • Legs",
+          title: "Legs (Bacak Günü)",
+          desc: "Quadriceps, hamstring, kalça ve baldır için dengeli kuvvet & hacim.",
+          exercises: [
+            { name: "Barbell Back Squat", sets: "4 × 6-8", rest: "2.5 dk", tempo: "3-1-1", view: "anterior", primary: ["quadriceps", "gluteus_max"], secondary: ["adductors", "hamstrings", "erector"] },
+            { name: "Romanian Deadlift (RDL)", sets: "4 × 8-10", rest: "2 dk", tempo: "3-1-1", view: "posterior", primary: ["hamstrings", "gluteus_max"], secondary: ["erector", "forearm_flex", "latissimus"] },
+            { name: "Bulgarian Split Squat", sets: "3 × 10/bacak", rest: "90 sn", tempo: "2-1-1", view: "anterior", primary: ["quadriceps", "gluteus_max"], secondary: ["gluteus_med", "adductors", "sartorius"] },
+            { name: "Lying Leg Curl", sets: "3 × 12", rest: "75 sn", tempo: "2-1-2", view: "posterior", primary: ["hamstrings"], secondary: ["gastrocnemius"] },
+            { name: "Standing Calf Raise", sets: "4 × 15", rest: "60 sn", tempo: "2-2-2", view: "posterior", primary: ["gastrocnemius"], secondary: ["soleus", "tibialis"] }
+          ]
+        }
+      ],
+      conditioning: [
+        {
+          id: "cond_hiit",
+          badge: "HIIT • Metabolik",
+          title: "Yüksek Yoğunluklu Kondisyon",
+          desc: "Yağ yakımı, kardiyovasküler kapasite ve tüm vücut dayanıklılığı.",
+          exercises: [
+            { name: "Burpee Box Jump", sets: "4 × 45 sn", rest: "30 sn", tempo: "Patlayıcı", view: "anterior", primary: ["quadriceps", "pectoralis", "gastrocnemius"], secondary: ["deltoid", "rectus_abd", "gluteus_max"] },
+            { name: "Kettlebell Swing", sets: "4 × 20", rest: "45 sn", tempo: "Patlayıcı", view: "posterior", primary: ["gluteus_max", "hamstrings"], secondary: ["erector", "forearm_flex", "rectus_abd", "deltoid"] },
+            { name: "Mountain Climber Sprint", sets: "4 × 40 sn", rest: "20 sn", tempo: "Hızlı", view: "anterior", primary: ["rectus_abd", "iliopsoas"], secondary: ["obliques", "deltoid", "quadriceps"] },
+            { name: "Jumping Lunges", sets: "3 × 16", rest: "45 sn", tempo: "Patlayıcı", view: "anterior", primary: ["quadriceps", "gluteus_max"], secondary: ["hamstrings", "gastrocnemius", "gluteus_med"] },
+            { name: "Battle Rope Waves", sets: "4 × 30 sn", rest: "30 sn", tempo: "Maks Hız", view: "anterior", primary: ["deltoid", "forearm_flex"], secondary: ["obliques", "rectus_abd", "trapezius", "biceps"] }
+          ]
+        },
+        {
+          id: "cond_core",
+          badge: "Core & Atletik",
+          title: "Çekirdek Güç & Patlayıcılık",
+          desc: "Omurga zırhı, rotasyon gücü, denge ve atletik hızlanma.",
+          exercises: [
+            { name: "Hanging Leg Raise", sets: "4 × 12", rest: "60 sn", tempo: "2-1-2", view: "anterior", primary: ["rectus_abd", "iliopsoas"], secondary: ["obliques", "forearm_flex", "latissimus"] },
+            { name: "Turkish Get-Up / Side Plank", sets: "3 × 45 sn/yan", rest: "45 sn", tempo: "Stabil", view: "anterior", primary: ["obliques", "deltoid"], secondary: ["serratus", "gluteus_med", "rectus_abd"] },
+            { name: "Medicine Ball Slam", sets: "4 × 12", rest: "60 sn", tempo: "Patlayıcı", view: "posterior", primary: ["latissimus", "rectus_abd"], secondary: ["triceps", "gluteus_max", "quadriceps"] },
+            { name: "Plank to Push-up", sets: "3 × 16", rest: "45 sn", tempo: "Kontrollü", view: "anterior", primary: ["pectoralis", "rectus_abd", "triceps"], secondary: ["deltoid", "serratus", "obliques"] }
+          ]
+        }
+      ]
     };
 
     const STATE = {
@@ -1600,6 +1165,15 @@
       speed: 1.3,
       zoom: 1,
       searchQuery: "",
+      activeTab: "detail",
+      // Workout Simulator State
+      workoutCat: "strength",
+      workoutProgramId: "str_5x5",
+      workoutSimActive: false,
+      workoutExIndex: 0,
+      workoutPlaying: false,
+      workoutTimer: null,
+      // Quiz State
       quizMode: false,
       quizTargetId: null,
       quizScore: 0,
@@ -1607,7 +1181,7 @@
       quizLocked: false
     };
 
-    // DOM Elements
+    // DOM References
     const elViewAnt = document.getElementById("viewAnterior");
     const elViewPost = document.getElementById("viewPosterior");
     const elViewFemAnt = document.getElementById("viewFemaleAnterior");
@@ -1630,42 +1204,48 @@
     const elSearchInput = document.getElementById("searchInput");
     const elMuscleList = document.getElementById("muscleList");
     const elMuscleCountBadge = document.getElementById("muscleCountBadge");
+
     const elVectorAnt = document.getElementById("vectorLayerAnt");
     const elVectorPost = document.getElementById("vectorLayerPost");
     const elVectorFemAnt = document.getElementById("vectorLayerFemAnt");
     const elVectorFemPost = document.getElementById("vectorLayerFemPost");
 
-    // Quiz elements
+    const elTabDetail = document.getElementById("tabMuscleDetail");
+    const elTabWorkouts = document.getElementById("tabWorkouts");
+    const elPanelDetail = document.getElementById("panelMuscleDetail");
+    const elPanelWorkouts = document.getElementById("panelWorkouts");
+    const elWorkoutHud = document.getElementById("workoutHud");
+
     const elBtnQuizMode = document.getElementById("btnQuizMode");
     const elQuizBanner = document.getElementById("quizBanner");
     const elQuizPrompt = document.getElementById("quizPrompt");
     const elQuizScore = document.getElementById("quizScore");
     const elQuizFeedback = document.getElementById("quizFeedback");
-    const elBtnQuizNext = document.getElementById("btnQuizNext");
-    const elBtnQuizExit = document.getElementById("btnQuizExit");
 
-    // Mini schematic
     const elMiniBelly = document.getElementById("miniBelly");
     const elMiniTendonL = document.getElementById("miniTendonL");
     const elMiniTendonR = document.getElementById("miniTendonR");
+
+    function getCurrentProgram() {
+      for (const cat of Object.keys(WORKOUTS)) {
+        const found = WORKOUTS[cat].find(p => p.id === STATE.workoutProgramId);
+        if (found) return found;
+      }
+      return WORKOUTS.strength[0];
+    }
 
     function syncAnatomyVisibility() {
       elViewAnt.classList.add("hidden");
       elViewPost.classList.add("hidden");
       elViewFemAnt.classList.add("hidden");
       elViewFemPost.classList.add("hidden");
-
       const isMale = STATE.currentGender === "male";
       const isAnt = STATE.currentView === "anterior";
-
       if (isMale && isAnt) elViewAnt.classList.remove("hidden");
       else if (isMale && !isAnt) elViewPost.classList.remove("hidden");
       else if (!isMale && isAnt) elViewFemAnt.classList.remove("hidden");
       else elViewFemPost.classList.remove("hidden");
-
-      const genderLabel = isMale ? "ERKEK" : "KADIN";
-      const viewLabel = isAnt ? "Ön Yüz (Anterior)" : "Arka Yüz (Posterior)";
-      elViewBadge.textContent = `${genderLabel} • ${viewLabel}`;
+      elViewBadge.textContent = `${isMale ? "ERKEK" : "KADIN"} • ${isAnt ? "Ön Yüz (Anterior)" : "Arka Yüz (Posterior)"}`;
     }
 
     function setGender(gender) {
@@ -1684,59 +1264,110 @@
     function setView(view) {
       STATE.currentView = view;
       if (view === "anterior") {
-        elBtnFront.className = "rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-rose-500";
-        elBtnBack.className = "rounded-lg border border-slate-700 bg-slate-800/70 px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:border-slate-500 hover:text-white";
+        elBtnFront.className = "rounded-lg bg-rose-600 px-2.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-rose-500";
+        elBtnBack.className = "rounded-lg border border-slate-700 bg-slate-800/70 px-2.5 py-1.5 text-xs font-semibold text-slate-300 transition hover:border-slate-500 hover:text-white";
       } else {
-        elBtnBack.className = "rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-rose-500";
-        elBtnFront.className = "rounded-lg border border-slate-700 bg-slate-800/70 px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:border-slate-500 hover:text-white";
+        elBtnBack.className = "rounded-lg bg-rose-600 px-2.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-rose-500";
+        elBtnFront.className = "rounded-lg border border-slate-700 bg-slate-800/70 px-2.5 py-1.5 text-xs font-semibold text-slate-300 transition hover:border-slate-500 hover:text-white";
       }
       syncAnatomyVisibility();
       updateHighlights();
     }
 
-    function renderVectors(muscle) {
+    function switchTab(tab) {
+      STATE.activeTab = tab;
+      if (tab === "detail") {
+        elTabDetail.className = "flex-1 rounded-xl bg-rose-600 px-3 py-2 text-xs font-bold text-white shadow transition";
+        elTabWorkouts.className = "flex-1 rounded-xl px-3 py-2 text-xs font-bold text-slate-300 transition hover:text-white";
+        elPanelDetail.classList.remove("hidden");
+        elPanelWorkouts.classList.add("hidden");
+      } else {
+        elTabWorkouts.className = "flex-1 rounded-xl bg-gradient-to-r from-amber-500 to-rose-500 px-3 py-2 text-xs font-bold text-slate-950 shadow transition";
+        elTabDetail.className = "flex-1 rounded-xl px-3 py-2 text-xs font-bold text-slate-300 transition hover:text-white";
+        elPanelWorkouts.classList.remove("hidden");
+        elPanelWorkouts.classList.add("flex");
+        elPanelDetail.classList.add("hidden");
+        renderWorkoutPrograms();
+        renderExercises();
+      }
+    }
+
+    function clearVectors() {
       elVectorAnt.innerHTML = "";
       elVectorPost.innerHTML = "";
       elVectorFemAnt.innerHTML = "";
       elVectorFemPost.innerHTML = "";
-      if (!muscle || !STATE.simRunning || STATE.quizMode) return;
+    }
 
+    function drawMuscleVectors(muscleIds) {
+      clearVectors();
+      if (!STATE.simRunning || STATE.quizMode) return;
       const isMale = STATE.currentGender === "male";
-      (muscle.vectors || []).forEach(v => {
-        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-        line.setAttribute("x1", v.x1);
-        line.setAttribute("y1", v.y1);
-        line.setAttribute("x2", v.x2);
-        line.setAttribute("y2", v.y2);
-        line.setAttribute("stroke", "#fde047");
-        line.setAttribute("stroke-width", "2.6");
-        line.setAttribute("stroke-linecap", "round");
-        line.setAttribute("marker-end", "url(#arrowHead)");
-        line.classList.add("vector-line");
-
-        const target = isMale
-          ? (v.view === "anterior" ? elVectorAnt : elVectorPost)
-          : (v.view === "anterior" ? elVectorFemAnt : elVectorFemPost);
-        target.appendChild(line);
+      const ids = Array.isArray(muscleIds) ? muscleIds : [muscleIds];
+      ids.forEach(id => {
+        const m = MUSCLES[id];
+        if (!m || !m.vectors) return;
+        m.vectors.forEach(v => {
+          const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+          line.setAttribute("x1", v.x1);
+          line.setAttribute("y1", v.y1);
+          line.setAttribute("x2", v.x2);
+          line.setAttribute("y2", v.y2);
+          line.setAttribute("stroke", "#fde047");
+          line.setAttribute("stroke-width", "2.4");
+          line.setAttribute("stroke-linecap", "round");
+          line.setAttribute("marker-end", "url(#arrowHead)");
+          line.classList.add("vector-line");
+          const target = isMale
+            ? (v.view === "anterior" ? elVectorAnt : elVectorPost)
+            : (v.view === "anterior" ? elVectorFemAnt : elVectorFemPost);
+          target.appendChild(line);
+        });
       });
     }
 
     function updateHighlights() {
-      const selected = MUSCLES[STATE.selectedId];
-      const relatedIds = new Set((selected?.related || []).map(r => r.id));
-
       document.querySelectorAll(".muscle-group").forEach(el => {
-        const id = el.dataset.muscle;
-        const m = MUSCLES[id];
-        el.classList.remove("selected", "related", "dimmed", "contracting");
+        el.classList.remove("selected", "related", "dimmed", "contracting", "workout-primary", "workout-secondary", "secondary-contract");
+      });
 
-        if (STATE.quizMode) {
+      if (STATE.quizMode) {
+        document.querySelectorAll(".muscle-group").forEach(el => {
+          const m = MUSCLES[el.dataset.muscle];
           if (STATE.activeRegion !== "all" && m && m.region !== STATE.activeRegion) {
             el.classList.add("dimmed");
           }
-          return;
-        }
+        });
+        clearVectors();
+        return;
+      }
 
+      if (STATE.workoutSimActive) {
+        const prog = getCurrentProgram();
+        const ex = prog.exercises[STATE.workoutExIndex] || prog.exercises[0];
+        const primarySet = new Set(ex.primary || []);
+        const secondarySet = new Set(ex.secondary || []);
+        document.querySelectorAll(".muscle-group").forEach(el => {
+          const id = el.dataset.muscle;
+          if (primarySet.has(id)) {
+            el.classList.add("workout-primary");
+            if (STATE.simRunning) el.classList.add("contracting");
+          } else if (secondarySet.has(id)) {
+            el.classList.add("workout-secondary");
+            if (STATE.simRunning) el.classList.add("secondary-contract");
+          } else {
+            el.classList.add("dimmed");
+          }
+        });
+        drawMuscleVectors(ex.primary || []);
+        return;
+      }
+
+      const selected = MUSCLES[STATE.selectedId];
+      const relatedIds = new Set((selected?.related || []).map(r => r.id));
+      document.querySelectorAll(".muscle-group").forEach(el => {
+        const id = el.dataset.muscle;
+        const m = MUSCLES[id];
         if (id === STATE.selectedId) {
           el.classList.add("selected");
           if (STATE.simRunning) el.classList.add("contracting");
@@ -1746,8 +1377,7 @@
           el.classList.add("dimmed");
         }
       });
-
-      renderVectors(selected);
+      drawMuscleVectors(STATE.selectedId);
     }
 
     function updateDetailPanel(id) {
@@ -1764,33 +1394,31 @@
       document.getElementById("infoNerve").textContent = m.nerve;
       document.getElementById("infoExercises").textContent = m.exercises;
 
-      const chipsContainer = document.getElementById("infoRelatedChips");
-      chipsContainer.innerHTML = "";
+      const chips = document.getElementById("infoRelatedChips");
+      chips.innerHTML = "";
       (m.related || []).forEach(rel => {
         const target = MUSCLES[rel.id];
         if (!target) return;
         const btn = document.createElement("button");
         btn.type = "button";
-        const isAntag = rel.role === "Antagonist";
-        btn.className = isAntag
+        btn.className = rel.role === "Antagonist"
           ? "rounded-full border border-rose-500/40 bg-rose-500/15 px-2.5 py-1 text-[11px] font-medium text-rose-200 transition hover:bg-rose-500/30"
           : "rounded-full border border-sky-500/40 bg-sky-500/15 px-2.5 py-1 text-[11px] font-medium text-sky-200 transition hover:bg-sky-500/30";
         btn.textContent = `${target.name} • ${rel.role}`;
         btn.addEventListener("click", () => selectMuscle(rel.id, true));
-        chipsContainer.appendChild(btn);
+        chips.appendChild(btn);
       });
     }
 
     function selectMuscle(id, autoFlip = false) {
-      const m = MUSCLES[id];
-      if (!m) return;
+      if (!MUSCLES[id]) return;
+      stopWorkoutSim();
       STATE.selectedId = id;
-      if (autoFlip && m.view !== STATE.currentView) {
-        setView(m.view);
-      }
+      if (autoFlip && MUSCLES[id].view !== STATE.currentView) setView(MUSCLES[id].view);
       updateDetailPanel(id);
       updateHighlights();
       renderMuscleList();
+      if (STATE.activeTab !== "detail") switchTab("detail");
     }
 
     function renderMuscleList() {
@@ -1800,29 +1428,134 @@
         const matchText = !q || m.name.toLowerCase().includes(q) || m.latin.toLowerCase().includes(q) || m.regionLabel.toLowerCase().includes(q);
         return matchRegion && matchText;
       });
-
       elMuscleCountBadge.textContent = `${entries.length} Kas`;
       elMuscleList.innerHTML = "";
-
       if (entries.length === 0) {
         elMuscleList.innerHTML = `<p class="col-span-full py-4 text-center text-xs text-slate-500">Aramanızla eşleşen kas bulunamadı.</p>`;
         return;
       }
-
       entries.forEach(([id, m]) => {
-        const active = id === STATE.selectedId;
+        const active = id === STATE.selectedId && !STATE.workoutSimActive;
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = active
           ? "flex flex-col items-start rounded-xl border border-rose-500/70 bg-rose-500/20 px-3 py-2 text-left transition"
           : "flex flex-col items-start rounded-xl border border-slate-800 bg-slate-900/60 px-3 py-2 text-left transition hover:border-slate-600 hover:bg-slate-800/70";
-        btn.innerHTML = `
-          <span class="text-xs font-semibold ${active ? 'text-white' : 'text-slate-200'}">${m.name}</span>
-          <span class="text-[10px] italic text-slate-400">${m.latin}</span>
-        `;
+        btn.innerHTML = `<span class="text-xs font-semibold ${active ? "text-white" : "text-slate-200"}">${m.name}</span><span class="text-[10px] italic text-slate-400">${m.latin}</span>`;
         btn.addEventListener("click", () => selectMuscle(id, true));
         elMuscleList.appendChild(btn);
       });
+    }
+
+    // ==================== WORKOUT SIMULATOR ====================
+    function renderWorkoutPrograms() {
+      const container = document.getElementById("programCards");
+      container.innerHTML = "";
+      const list = WORKOUTS[STATE.workoutCat] || [];
+      list.forEach(p => {
+        const active = p.id === STATE.workoutProgramId;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = active
+          ? "rounded-xl border border-amber-400/70 bg-amber-500/15 p-3 text-left transition"
+          : "rounded-xl border border-slate-800 bg-slate-900/70 p-3 text-left transition hover:border-slate-600";
+        btn.innerHTML = `
+          <span class="rounded bg-slate-800/90 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${active ? "text-amber-300" : "text-slate-400"}">${p.badge}</span>
+          <p class="mt-1.5 text-xs font-bold text-white">${p.title}</p>
+          <p class="mt-0.5 text-[10px] text-slate-400">${p.exercises.length} hareket</p>
+        `;
+        btn.addEventListener("click", () => {
+          STATE.workoutProgramId = p.id;
+          STATE.workoutExIndex = 0;
+          renderWorkoutPrograms();
+          renderExercises();
+          if (STATE.workoutSimActive) activateWorkoutExercise(0, false);
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderExercises() {
+      const prog = getCurrentProgram();
+      document.getElementById("selectedProgramTitle").textContent = prog.title;
+      document.getElementById("selectedProgramDesc").textContent = prog.desc;
+      const list = document.getElementById("exerciseList");
+      list.innerHTML = "";
+      prog.exercises.forEach((ex, idx) => {
+        const isCurrent = STATE.workoutSimActive && STATE.workoutExIndex === idx;
+        const card = document.createElement("div");
+        card.className = isCurrent
+          ? "cursor-pointer rounded-xl border border-rose-500/80 bg-gradient-to-r from-rose-500/20 to-amber-500/10 p-3 transition"
+          : "cursor-pointer rounded-xl border border-slate-800 bg-slate-900/65 p-3 transition hover:border-amber-500/50";
+
+        const primaryTags = (ex.primary || []).map(id => `<span class="rounded-full bg-rose-500/25 px-2 py-0.5 text-[10px] font-medium text-rose-200">${MUSCLES[id]?.name || id}</span>`).join("");
+        const secTags = (ex.secondary || []).map(id => `<span class="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-medium text-amber-200">${MUSCLES[id]?.name || id}</span>`).join("");
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold text-white">${idx + 1}. ${ex.name}</p>
+              <p class="mt-0.5 text-[10px] text-slate-400">Set: <b class="text-slate-200">${ex.sets}</b> • Dinlenme: ${ex.rest} • Tempo: ${ex.tempo}</p>
+            </div>
+            <span class="shrink-0 rounded-lg bg-slate-800 px-2 py-1 text-[10px] font-semibold text-amber-300">${isCurrent ? "● Canlı" : "Simüle Et"}</span>
+          </div>
+          <div class="mt-2 flex flex-wrap gap-1">${primaryTags}${secTags}</div>
+        `;
+        card.addEventListener("click", () => {
+          STATE.workoutPlaying = false;
+          clearWorkoutInterval();
+          activateWorkoutExercise(idx, false);
+        });
+        list.appendChild(card);
+      });
+    }
+
+    function clearWorkoutInterval() {
+      if (STATE.workoutTimer) {
+        clearInterval(STATE.workoutTimer);
+        STATE.workoutTimer = null;
+      }
+    }
+
+    function activateWorkoutExercise(index, autoAdvance) {
+      if (STATE.quizMode) toggleQuizMode(false);
+      const prog = getCurrentProgram();
+      STATE.workoutSimActive = true;
+      STATE.workoutExIndex = (index + prog.exercises.length) % prog.exercises.length;
+      const ex = prog.exercises[STATE.workoutExIndex];
+
+      elWorkoutHud.classList.remove("hidden");
+      document.getElementById("hudProgramBadge").textContent = prog.badge;
+      document.getElementById("hudStepCounter").textContent = `${STATE.workoutExIndex + 1} / ${prog.exercises.length}`;
+      document.getElementById("hudExerciseName").textContent = ex.name;
+      document.getElementById("hudExerciseMeta").textContent = `${ex.sets} • Dinlenme: ${ex.rest} • Tempo: ${ex.tempo}`;
+      document.getElementById("btnHudPlay").textContent = STATE.workoutPlaying ? "⏸ Duraklat" : "▶ Otomatik";
+
+      if (!STATE.simRunning) toggleSimulation();
+      if (ex.view && ex.view !== STATE.currentView) setView(ex.view);
+      else updateHighlights();
+
+      renderExercises();
+      if (autoAdvance) startWorkoutAutoplay();
+    }
+
+    function startWorkoutAutoplay() {
+      clearWorkoutInterval();
+      STATE.workoutPlaying = true;
+      document.getElementById("btnHudPlay").textContent = "⏸ Duraklat";
+      STATE.workoutTimer = setInterval(() => {
+        const prog = getCurrentProgram();
+        activateWorkoutExercise((STATE.workoutExIndex + 1) % prog.exercises.length, false);
+      }, 3600);
+    }
+
+    function stopWorkoutSim() {
+      clearWorkoutInterval();
+      STATE.workoutSimActive = false;
+      STATE.workoutPlaying = false;
+      elWorkoutHud.classList.add("hidden");
+      updateHighlights();
+      if (STATE.activeTab === "workouts") renderExercises();
     }
 
     function applySimulationSpeed() {
@@ -1848,31 +1581,24 @@
       updateHighlights();
     }
 
-    // Quiz Mode Logic
+    // Quiz Mode
     function clearQuizClasses() {
-      document.querySelectorAll(".muscle-group").forEach(el => {
-        el.classList.remove("quiz-correct", "quiz-wrong");
-      });
+      document.querySelectorAll(".muscle-group").forEach(el => el.classList.remove("quiz-correct", "quiz-wrong"));
     }
 
     function startQuizQuestion() {
       clearQuizClasses();
       STATE.quizLocked = false;
       const keys = Object.keys(MUSCLES);
-      const nextId = keys[Math.floor(Math.random() * keys.length)];
-      STATE.quizTargetId = nextId;
-      const target = MUSCLES[nextId];
-      // Show a hint about view (anterior / posterior) so user knows where to look
-      const useFunctionQ = Math.random() < 0.45;
-      if (useFunctionQ) {
-        elQuizPrompt.textContent = `Görevi: "${target.function.split(".")[0]}." — Bu hangi kastır? (${target.view === "anterior" ? "Ön Yüz" : "Arka Yüz"})`;
+      STATE.quizTargetId = keys[Math.floor(Math.random() * keys.length)];
+      const target = MUSCLES[STATE.quizTargetId];
+      if (Math.random() < 0.45) {
+        elQuizPrompt.textContent = `Görevi: "${target.function.split(".")[0]}." — Hangi kas? (${target.view === "anterior" ? "Ön Yüz" : "Arka Yüz"})`;
       } else {
         elQuizPrompt.textContent = `Vücut üzerinde "${target.name}" (${target.latin}) kasını bulun ve tıklayın.`;
       }
       elQuizFeedback.textContent = "";
-      if (target.view !== STATE.currentView) {
-        setView(target.view);
-      }
+      if (target.view !== STATE.currentView) setView(target.view);
       updateHighlights();
     }
 
@@ -1882,24 +1608,24 @@
       STATE.quizTotal += 1;
       const target = MUSCLES[STATE.quizTargetId];
       const clicked = MUSCLES[clickedId];
-
       if (clickedId === STATE.quizTargetId) {
         STATE.quizScore += 1;
         document.querySelectorAll(`.muscle-group[data-muscle="${clickedId}"]`).forEach(e => e.classList.add("quiz-correct"));
         elQuizFeedback.className = "mt-1.5 min-h-[18px] text-xs font-semibold text-emerald-400";
-        elQuizFeedback.textContent = `Doğru! ${target.name} (${target.latin}) kasını başarıyla buldunuz.`;
+        elQuizFeedback.textContent = `Doğru! ${target.name} (${target.latin}).`;
         updateDetailPanel(clickedId);
       } else {
         document.querySelectorAll(`.muscle-group[data-muscle="${clickedId}"]`).forEach(e => e.classList.add("quiz-wrong"));
         document.querySelectorAll(`.muscle-group[data-muscle="${STATE.quizTargetId}"]`).forEach(e => e.classList.add("quiz-correct"));
         elQuizFeedback.className = "mt-1.5 min-h-[18px] text-xs font-semibold text-amber-300";
-        elQuizFeedback.textContent = `Yanlış seçim (${clicked?.name}). Doğru cevap yeşil ile işaretlendi: ${target.name}.`;
+        elQuizFeedback.textContent = `Yanlış (${clicked?.name}). Doğrusu yeşil: ${target.name}.`;
         updateDetailPanel(STATE.quizTargetId);
       }
       elQuizScore.textContent = `${STATE.quizScore} / ${STATE.quizTotal}`;
     }
 
     function toggleQuizMode(enable) {
+      if (enable && STATE.workoutSimActive) stopWorkoutSim();
       STATE.quizMode = enable;
       clearQuizClasses();
       if (enable) {
@@ -1923,24 +1649,70 @@
     elBtnBack.addEventListener("click", () => setView("posterior"));
     elBtnSim.addEventListener("click", toggleSimulation);
 
+    elTabDetail.addEventListener("click", () => switchTab("detail"));
+    elTabWorkouts.addEventListener("click", () => switchTab("workouts"));
+    document.getElementById("btnHeaderWorkouts").addEventListener("click", () => {
+      switchTab("workouts");
+      elTabWorkouts.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+
     document.getElementById("btnFlipToMuscle").addEventListener("click", () => {
       const m = MUSCLES[STATE.selectedId];
       if (!m) return;
+      stopWorkoutSim();
       setView(m.view);
       if (!STATE.simRunning) toggleSimulation();
     });
+
+    // Workout category buttons
+    document.querySelectorAll(".wcat-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        STATE.workoutCat = btn.dataset.wcat;
+        document.querySelectorAll(".wcat-btn").forEach(b => {
+          b.className = "wcat-btn rounded-lg px-2 py-1.5 text-[11px] font-bold text-slate-300 transition hover:text-white";
+        });
+        btn.className = "wcat-btn rounded-lg bg-amber-500 px-2 py-1.5 text-[11px] font-bold text-slate-950 transition";
+        STATE.workoutProgramId = WORKOUTS[STATE.workoutCat][0].id;
+        STATE.workoutExIndex = 0;
+        renderWorkoutPrograms();
+        renderExercises();
+      });
+    });
+
+    document.getElementById("btnSimulateProgram").addEventListener("click", () => {
+      STATE.workoutPlaying = true;
+      activateWorkoutExercise(0, true);
+    });
+    document.getElementById("btnHudPrev").addEventListener("click", () => {
+      clearWorkoutInterval();
+      STATE.workoutPlaying = false;
+      activateWorkoutExercise(STATE.workoutExIndex - 1, false);
+    });
+    document.getElementById("btnHudNext").addEventListener("click", () => {
+      clearWorkoutInterval();
+      STATE.workoutPlaying = false;
+      activateWorkoutExercise(STATE.workoutExIndex + 1, false);
+    });
+    document.getElementById("btnHudPlay").addEventListener("click", () => {
+      if (STATE.workoutPlaying) {
+        clearWorkoutInterval();
+        STATE.workoutPlaying = false;
+        document.getElementById("btnHudPlay").textContent = "▶ Otomatik";
+      } else {
+        startWorkoutAutoplay();
+      }
+    });
+    document.getElementById("btnHudStop").addEventListener("click", stopWorkoutSim);
 
     elSpeedSlider.addEventListener("input", (e) => {
       STATE.speed = parseFloat(e.target.value);
       applySimulationSpeed();
     });
-
     elChkBreath.addEventListener("change", (e) => {
       if (e.target.checked) elSvgViewport.classList.add("breathing");
       else elSvgViewport.classList.remove("breathing");
     });
 
-    // Zoom controls
     document.getElementById("btnZoomIn").addEventListener("click", () => {
       STATE.zoom = Math.min(1.65, +(STATE.zoom + 0.15).toFixed(2));
       elSvgViewport.style.transform = `scale(${STATE.zoom})`;
@@ -1954,9 +1726,9 @@
       elSvgViewport.style.transform = "scale(1)";
     });
 
-    // Region filter chips
     document.querySelectorAll(".region-chip").forEach(chip => {
       chip.addEventListener("click", () => {
+        stopWorkoutSim();
         STATE.activeRegion = chip.dataset.region;
         document.querySelectorAll(".region-chip").forEach(c => {
           c.className = "region-chip rounded-full bg-slate-800/80 px-2.5 py-1 text-[11px] font-medium text-slate-300 transition hover:bg-slate-700";
@@ -1967,28 +1739,21 @@
       });
     });
 
-    // Search
     elSearchInput.addEventListener("input", (e) => {
       STATE.searchQuery = e.target.value;
       renderMuscleList();
     });
 
-    // Quiz bindings
     elBtnQuizMode.addEventListener("click", () => toggleQuizMode(!STATE.quizMode));
-    elBtnQuizNext.addEventListener("click", startQuizQuestion);
-    elBtnQuizExit.addEventListener("click", () => toggleQuizMode(false));
+    document.getElementById("btnQuizNext").addEventListener("click", startQuizQuestion);
+    document.getElementById("btnQuizExit").addEventListener("click", () => toggleQuizMode(false));
 
-    // Attach SVG muscle click & hover events
     document.querySelectorAll(".muscle-group").forEach(el => {
       const id = el.dataset.muscle;
       el.addEventListener("click", () => {
-        if (STATE.quizMode) {
-          handleQuizClick(id);
-        } else {
-          selectMuscle(id, false);
-        }
+        if (STATE.quizMode) handleQuizClick(id);
+        else selectMuscle(id, false);
       });
-
       el.addEventListener("mouseenter", () => {
         const m = MUSCLES[id];
         if (!m) return;
@@ -2001,39 +1766,30 @@
         }
         elHoverTooltip.classList.remove("hidden");
       });
-
-      el.addEventListener("mouseleave", () => {
-        elHoverTooltip.classList.add("hidden");
-      });
+      el.addEventListener("mouseleave", () => elHoverTooltip.classList.add("hidden"));
     });
 
-    // Keyboard shortcuts
     window.addEventListener("keydown", (e) => {
       if (document.activeElement === elSearchInput) return;
-      if (e.code === "Space") {
-        e.preventDefault();
-        toggleSimulation();
-      } else if (e.key === "1") {
-        setView("anterior");
-      } else if (e.key === "2") {
-        setView("posterior");
-      } else if (e.key === "e" || e.key === "E") {
-        setGender("male");
-      } else if (e.key === "k" || e.key === "K") {
-        setGender("female");
-      }
+      if (e.code === "Space") { e.preventDefault(); toggleSimulation(); }
+      else if (e.key === "1") setView("anterior");
+      else if (e.key === "2") setView("posterior");
+      else if (e.key === "e" || e.key === "E") setGender("male");
+      else if (e.key === "k" || e.key === "K") setGender("female");
     });
 
-    // Initial render
-    applySimulationSpeed();
-    selectMuscle("pectoralis", false);
-  </script>
-  <script>
+    // Service Worker for PWA
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
       });
     }
+
+    // Init
+    applySimulationSpeed();
+    selectMuscle("pectoralis", false);
+    renderWorkoutPrograms();
+    renderExercises();
   </script>
 </body>
 </html>
