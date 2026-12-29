@@ -13,6 +13,7 @@
   <title>Kas Atlası 3D Pro — 360° Anatomi, Makine Simülatörü &amp; Program Oluşturucu</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
   <style>
     :root { --bg-deep: #060b16; --border-subtle: rgba(148, 163, 184, 0.16); }
     * { box-sizing: border-box; }
@@ -381,6 +382,18 @@
             <button data-angle="iso" class="cam-btn rounded-lg bg-sky-600 px-2 py-1 text-[10px] font-bold text-white">Çapraz</button>
             <button id="btnAutoOrbit" type="button" class="rounded-lg border border-sky-500/40 bg-sky-500/15 px-2 py-1 text-[10px] font-bold text-sky-300">↻ 360°</button>
           </div>
+
+          <!-- Real Bundled Models + Custom .GLB Loader -->
+          <div class="absolute right-3 top-3 z-10 flex flex-wrap items-center justify-end gap-1 rounded-xl border border-slate-700/80 bg-slate-900/85 p-1 backdrop-blur">
+            <button id="btnRealModelMode" type="button" class="rounded-lg bg-rose-600 px-2 py-1 text-[10px] font-bold text-white transition hover:bg-rose-500">Gerçek 3D Model</button>
+            <button id="btnMotionSimMode" type="button" class="rounded-lg px-2 py-1 text-[10px] font-bold text-slate-300 transition hover:text-white">Hareket Sim.</button>
+            <label for="glbFileInput" class="cursor-pointer rounded-lg bg-emerald-600/90 px-2 py-1 text-[10px] font-bold text-white transition hover:bg-emerald-500" title="Kendi rigli .glb dosyanızı yükleyin">📦 .GLB</label>
+            <input id="glbFileInput" type="file" accept=".glb,.gltf" class="hidden" />
+            <select id="glbAnimSelect" class="hidden max-w-[140px] rounded-lg border border-slate-600 bg-slate-950 px-1.5 py-1 text-[10px] font-semibold text-sky-300 outline-none"></select>
+            <button id="btnResetGlb" type="button" class="hidden rounded-lg border border-rose-500/40 bg-rose-500/15 px-2 py-1 text-[10px] font-bold text-rose-300 hover:bg-rose-500/25">↺ Varsayılan</button>
+          </div>
+
+          <div id="glbStatusBadge" class="hidden pointer-events-none absolute bottom-3 right-3 z-10 rounded-lg border border-emerald-500/40 bg-emerald-950/85 px-2.5 py-1 text-[10px] font-semibold text-emerald-300 backdrop-blur"></div>
 
           <div class="pointer-events-none absolute bottom-3 left-3 z-10 rounded-lg border border-slate-700/70 bg-slate-900/80 px-2.5 py-1 text-[10px] text-slate-300 backdrop-blur">
             Sürükle: 360° Döndür • İki Parmak / Tekerlek: Yakınlaştır
@@ -808,6 +821,8 @@
 
     // ==================== REAL 360° THREE.JS 3D SIMULATOR ====================
     let threeInited = false, renderer, scene, camera, athlete = {}, machineGroup, autoOrbit = false;
+    let customGlbRoot = null, customMixer = null, customClips = [], customAction = null, customGlbUrl = null;
+    let realModelMode = true, bundledModels = { male: null, female: null }, bundledLoading = { male: false, female: false }, muscleHotspotGroup = null;
     let orbitYaw = 0.72, orbitPitch = 0.24, orbitDist = 5.4;
     let repCount = 1, prevRaw = 0, animTime = 0, lastFrame = 0;
 
@@ -927,6 +942,9 @@
       scene.add(machineGroup);
 
       buildAthlete();
+      muscleHotspotGroup = new THREE.Group();
+      scene.add(muscleHotspotGroup);
+      if (realModelMode) loadBundledModel(STATE.currentGender);
 
       // Orbit drag & pinch zoom
       let drag3d = false, lx = 0, ly = 0, pDist = null;
@@ -1748,7 +1766,32 @@
         const goingUp = Math.cos(animTime * 2.1 - Math.PI / 2) >= 0;
         document.getElementById("hudPhaseBadge").textContent = p > 0.88 ? "Zirve Sıkıştırma" : p < 0.12 ? "Esneme" : goingUp ? "Konsantrik" : "Eksantrik";
 
-        renderMachineAndPose(getCurrentExercise(), p);
+        if (customGlbRoot) {
+          if (athlete.root) athlete.root.visible = false;
+          if (machineGroup) machineGroup.visible = false;
+          if (muscleHotspotGroup) muscleHotspotGroup.visible = false;
+          if (bundledModels.male) bundledModels.male.visible = false;
+          if (bundledModels.female) bundledModels.female.visible = false;
+          if (customMixer && STATE.simRunning) {
+            customMixer.update(dt * (1.3 / STATE.speed));
+          }
+        } else if (realModelMode && bundledModels[STATE.currentGender]) {
+          if (athlete.root) athlete.root.visible = false;
+          if (machineGroup) machineGroup.visible = false;
+          if (bundledModels.male) bundledModels.male.visible = (STATE.currentGender === "male");
+          if (bundledModels.female) bundledModels.female.visible = (STATE.currentGender === "female");
+          if (muscleHotspotGroup) {
+            muscleHotspotGroup.visible = true;
+            updateMuscleHotspots3D(getCurrentExercise(), p);
+          }
+        } else {
+          if (bundledModels.male) bundledModels.male.visible = false;
+          if (bundledModels.female) bundledModels.female.visible = false;
+          if (muscleHotspotGroup) muscleHotspotGroup.visible = false;
+          if (athlete.root) athlete.root.visible = true;
+          if (machineGroup) machineGroup.visible = true;
+          renderMachineAndPose(getCurrentExercise(), p);
+        }
 
         const targetY = 1.08;
         camera.position.set(
@@ -1799,7 +1842,7 @@
       elBtnMale.className = g === "male" ? "rounded-md bg-sky-600 px-2.5 py-1 text-xs font-semibold text-white shadow-sm" : "rounded-md px-2.5 py-1 text-xs font-semibold text-slate-300";
       elBtnFemale.className = g === "female" ? "rounded-md bg-pink-600 px-2.5 py-1 text-xs font-semibold text-white shadow-sm" : "rounded-md px-2.5 py-1 text-xs font-semibold text-slate-300";
       syncAnatomyVisibility();
-      if (threeInited) buildAthlete();
+      if (threeInited) { buildAthlete(); if (realModelMode && !customGlbRoot) loadBundledModel(g); }
       updateHighlights();
     }
 
@@ -2032,6 +2075,7 @@
       document.getElementById("coachMistake").textContent = ex.mistake;
       if (!STATE.simRunning) toggleSimulation();
       updateHighlights();
+      set3DRealMode(false);
       setStageMode("3d");
       renderExercises();
       if (autoAdvance) startWorkoutAutoplay();
@@ -2130,6 +2174,256 @@
         b.className = "cam-btn rounded-lg bg-sky-600 px-2 py-1 text-[10px] font-bold text-white";
       });
     });
+
+
+    // ==================== BUNDLED REAL MALE / FEMALE .GLB MODELS ====================
+    const MUSCLE_3D_POINTS = {
+      frontalis:     [[0, 1.66, 0.08]],
+      masseter:      [[-0.055, 1.56, 0.05], [0.055, 1.56, 0.05]],
+      scm:           [[-0.04, 1.48, 0.045], [0.04, 1.48, 0.045]],
+      splenius:      [[0, 1.50, -0.05]],
+      trapezius:     [[-0.085, 1.43, -0.05], [0.085, 1.43, -0.05]],
+      deltoid:       [[-0.22, 1.37, 0.0], [0.22, 1.37, 0.0]],
+      pectoralis:    [[-0.09, 1.31, 0.115], [0.09, 1.31, 0.115]],
+      serratus:      [[-0.135, 1.18, 0.06], [0.135, 1.18, 0.06]],
+      rectus_abd:    [[-0.04, 1.10, 0.105], [0.04, 1.10, 0.105], [-0.04, 1.00, 0.10], [0.04, 1.00, 0.10]],
+      obliques:      [[-0.12, 1.06, 0.07], [0.12, 1.06, 0.07]],
+      biceps:        [[-0.255, 1.20, 0.04], [0.255, 1.20, 0.04]],
+      brachialis:    [[-0.27, 1.12, 0.03], [0.27, 1.12, 0.03]],
+      forearm_flex:  [[-0.31, 1.00, 0.03], [0.31, 1.00, 0.03]],
+      infraspinatus: [[-0.09, 1.32, -0.105], [0.09, 1.32, -0.105]],
+      teres:         [[-0.13, 1.28, -0.095], [0.13, 1.28, -0.095]],
+      latissimus:    [[-0.115, 1.17, -0.095], [0.115, 1.17, -0.095]],
+      erector:       [[-0.04, 1.05, -0.085], [0.04, 1.05, -0.085]],
+      triceps:       [[-0.255, 1.21, -0.045], [0.255, 1.21, -0.045]],
+      forearm_ext:   [[-0.315, 1.00, -0.03], [0.315, 1.00, -0.03]],
+      iliopsoas:     [[-0.08, 0.94, 0.09], [0.08, 0.94, 0.09]],
+      adductors:     [[-0.055, 0.72, 0.02], [0.055, 0.72, 0.02]],
+      sartorius:     [[-0.09, 0.74, 0.06], [0.09, 0.74, 0.06]],
+      quadriceps:    [[-0.105, 0.68, 0.095], [0.105, 0.68, 0.095]],
+      tibialis:      [[-0.095, 0.31, 0.06], [0.095, 0.31, 0.06]],
+      gluteus_med:   [[-0.125, 0.94, -0.065], [0.125, 0.94, -0.065]],
+      gluteus_max:   [[-0.085, 0.87, -0.115], [0.085, 0.87, -0.115]],
+      hamstrings:    [[-0.10, 0.66, -0.085], [0.10, 0.66, -0.085]],
+      gastrocnemius: [[-0.095, 0.35, -0.065], [0.095, 0.35, -0.065]],
+      soleus:        [[-0.095, 0.24, -0.055], [0.095, 0.24, -0.055]]
+    };
+
+    const matGlowPrimary = new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.72, depthTest: false });
+    const matGlowSecondary = new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.58, depthTest: false });
+    const _hotspotGeo = new THREE.SphereGeometry(0.042, 12, 10);
+    let _lastHotspotKey = "";
+
+    function updateMuscleHotspots3D(ex, p) {
+      if (!muscleHotspotGroup) return;
+      const key = STATE.workoutSimActive || STATE.overrideExId
+        ? `ex:${ex.name}:${STATE.currentGender}`
+        : `m:${STATE.selectedId}:${STATE.currentGender}`;
+      if (key !== _lastHotspotKey) {
+        _lastHotspotKey = key;
+        while (muscleHotspotGroup.children.length) muscleHotspotGroup.remove(muscleHotspotGroup.children[0]);
+        const pList = (STATE.workoutSimActive || STATE.overrideExId) ? (ex.primary || []) : [STATE.selectedId];
+        const sList = (STATE.workoutSimActive || STATE.overrideExId) ? (ex.secondary || []) : [];
+        const addMarkers = (ids, mat) => {
+          ids.forEach(id => {
+            (MUSCLE_3D_POINTS[id] || []).forEach(([x, y, z]) => {
+              const s = new THREE.Mesh(_hotspotGeo, mat);
+              s.position.set(x, y, z);
+              s.renderOrder = 999;
+              muscleHotspotGroup.add(s);
+            });
+          });
+        };
+        addMarkers(pList, matGlowPrimary);
+        addMarkers(sList, matGlowSecondary);
+      }
+      const pulse = 0.88 + 0.34 * p;
+      muscleHotspotGroup.children.forEach(c => c.scale.setScalar(pulse));
+    }
+
+    function set3DRealMode(enabled) {
+      realModelMode = enabled;
+      const bReal = document.getElementById("btnRealModelMode");
+      const bSim = document.getElementById("btnMotionSimMode");
+      if (enabled) {
+        bReal.className = "rounded-lg bg-rose-600 px-2 py-1 text-[10px] font-bold text-white transition hover:bg-rose-500";
+        bSim.className = "rounded-lg px-2 py-1 text-[10px] font-bold text-slate-300 transition hover:text-white";
+        clearCustomGlb();
+        if (threeInited) loadBundledModel(STATE.currentGender);
+      } else {
+        bSim.className = "rounded-lg bg-sky-600 px-2 py-1 text-[10px] font-bold text-white transition hover:bg-sky-500";
+        bReal.className = "rounded-lg px-2 py-1 text-[10px] font-bold text-slate-300 transition hover:text-white";
+      }
+    }
+
+    function loadBundledModel(gender) {
+      if (bundledModels[gender] || bundledLoading[gender]) return;
+      if (typeof THREE === "undefined" || typeof THREE.GLTFLoader === "undefined") return;
+      bundledLoading[gender] = true;
+      const url = gender === "female" ? "./models/female.glb" : "./models/male.glb";
+      const label = gender === "female" ? "Kadın 3D Model" : "Erkek Anatomi 3D";
+      const statusEl = document.getElementById("glbStatusBadge");
+      statusEl.textContent = `Yükleniyor: ${label}...`;
+      statusEl.classList.remove("hidden");
+
+      const loader = new THREE.GLTFLoader();
+      loader.load(
+        url,
+        (gltf) => {
+          bundledLoading[gender] = false;
+          const mRoot = gltf.scene || gltf.scenes[0];
+          const box = new THREE.Box3().setFromObject(mRoot);
+          const size = new THREE.Vector3();
+          box.getSize(size);
+          const scale = 1.78 / Math.max(size.y, 0.001);
+          mRoot.scale.setScalar(scale);
+          mRoot.updateMatrixWorld(true);
+          const sb = new THREE.Box3().setFromObject(mRoot);
+          const sc = new THREE.Vector3();
+          sb.getCenter(sc);
+          mRoot.position.x -= sc.x;
+          mRoot.position.z -= sc.z;
+          mRoot.position.y -= sb.min.y;
+          mRoot.traverse((obj) => {
+            if (obj.isMesh) { obj.castShadow = true; obj.receiveShadow = true; }
+          });
+          mRoot.visible = (realModelMode && STATE.currentGender === gender && !customGlbRoot);
+          scene.add(mRoot);
+          bundledModels[gender] = mRoot;
+          statusEl.textContent = `✓ ${label} hazır`;
+          setTimeout(() => { if (statusEl.textContent.startsWith("✓")) statusEl.classList.add("hidden"); }, 2600);
+        },
+        (xhr) => {
+          if (xhr.total > 0) {
+            const pct = Math.min(99, Math.round((xhr.loaded / xhr.total) * 100));
+            statusEl.textContent = `Yükleniyor: ${label} (%${pct})`;
+          }
+        },
+        () => {
+          bundledLoading[gender] = false;
+          statusEl.textContent = "Gerçek model bulunamadı — Hareket Sim. aktif";
+          set3DRealMode(false);
+        }
+      );
+    }
+
+    // ==================== CUSTOM .GLB / .GLTF MODEL LOADER ====================
+    function clearCustomGlb() {
+      if (customMixer) { customMixer.stopAllAction(); customMixer = null; }
+      customAction = null;
+      customClips = [];
+      if (customGlbRoot && scene) {
+        scene.remove(customGlbRoot);
+        customGlbRoot.traverse((obj) => {
+          if (obj.geometry) obj.geometry.dispose();
+          if (obj.material) {
+            if (Array.isArray(obj.material)) obj.material.forEach(m => m.dispose());
+            else obj.material.dispose();
+          }
+        });
+      }
+      customGlbRoot = null;
+      if (customGlbUrl) { URL.revokeObjectURL(customGlbUrl); customGlbUrl = null; }
+      if (athlete.root) athlete.root.visible = true;
+      if (machineGroup) machineGroup.visible = true;
+      document.getElementById("glbAnimSelect").classList.add("hidden");
+      document.getElementById("glbAnimSelect").innerHTML = "";
+      document.getElementById("btnResetGlb").classList.add("hidden");
+      document.getElementById("glbStatusBadge").classList.add("hidden");
+    }
+
+    function playCustomClip(idx) {
+      if (!customMixer || !customClips[idx]) return;
+      if (customAction) customAction.fadeOut(0.2);
+      customAction = customMixer.clipAction(customClips[idx]);
+      customAction.reset().fadeIn(0.2).play();
+    }
+
+    document.getElementById("glbFileInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      setStageMode("3d");
+      initThree();
+      if (typeof THREE === "undefined" || typeof THREE.GLTFLoader === "undefined") {
+        showToast("3D yükleyici (GLTFLoader) yüklenemedi. İnternet bağlantınızı kontrol edin.");
+        return;
+      }
+      clearCustomGlb();
+      const statusEl = document.getElementById("glbStatusBadge");
+      statusEl.textContent = `Yükleniyor: ${file.name}`;
+      statusEl.classList.remove("hidden");
+
+      customGlbUrl = URL.createObjectURL(file);
+      const loader = new THREE.GLTFLoader();
+      loader.load(
+        customGlbUrl,
+        (gltf) => {
+          customGlbRoot = gltf.scene || gltf.scenes[0];
+          // Auto-normalize height to ~1.78m and plant feet cleanly on floor y=0
+          const box = new THREE.Box3().setFromObject(customGlbRoot);
+          const size = new THREE.Vector3();
+          const center = new THREE.Vector3();
+          box.getSize(size);
+          box.getCenter(center);
+          const maxDim = Math.max(size.y, 0.001);
+          const scale = 1.78 / maxDim;
+          customGlbRoot.scale.setScalar(scale);
+          customGlbRoot.updateMatrixWorld(true);
+          const scaledBox = new THREE.Box3().setFromObject(customGlbRoot);
+          const scaledCenter = new THREE.Vector3();
+          scaledBox.getCenter(scaledCenter);
+          customGlbRoot.position.x -= scaledCenter.x;
+          customGlbRoot.position.z -= scaledCenter.z;
+          customGlbRoot.position.y -= scaledBox.min.y;
+          customGlbRoot.traverse((obj) => {
+            if (obj.isMesh) { obj.castShadow = true; obj.receiveShadow = true; }
+          });
+          scene.add(customGlbRoot);
+          if (athlete.root) athlete.root.visible = false;
+          if (machineGroup) machineGroup.visible = false;
+
+          document.getElementById("btnResetGlb").classList.remove("hidden");
+          const sel = document.getElementById("glbAnimSelect");
+          if (gltf.animations && gltf.animations.length > 0) {
+            customClips = gltf.animations;
+            customMixer = new THREE.AnimationMixer(customGlbRoot);
+            sel.innerHTML = "";
+            customClips.forEach((clip, i) => {
+              const opt = document.createElement("option");
+              opt.value = i;
+              opt.textContent = clip.name || `Animasyon ${i + 1}`;
+              sel.appendChild(opt);
+            });
+            sel.classList.remove("hidden");
+            playCustomClip(0);
+            statusEl.textContent = `✓ ${file.name} • ${customClips.length} animasyon`;
+          } else {
+            sel.classList.add("hidden");
+            statusEl.textContent = `✓ ${file.name} (360° Statik)`;
+          }
+          orbitYaw = 0.55; orbitPitch = 0.18; orbitDist = 3.6;
+          showToast(`3D model yüklendi: ${file.name}`);
+        },
+        undefined,
+        () => {
+          statusEl.textContent = "Model okunamadı (.glb / .gltf seçin)";
+          showToast("Dosya yüklenemedi. Geçerli bir .glb veya .gltf modeli seçin.");
+        }
+      );
+      e.target.value = "";
+    });
+
+    document.getElementById("glbAnimSelect").addEventListener("change", (e) => {
+      playCustomClip(parseInt(e.target.value, 10) || 0);
+    });
+    document.getElementById("btnResetGlb").addEventListener("click", () => {
+      clearCustomGlb();
+      orbitYaw = 0.72; orbitPitch = 0.24; orbitDist = 5.4;
+      showToast("Varsayılan 3D modele dönüldü.");
+    });
+
+    document.getElementById("btnRealModelMode").addEventListener("click", () => set3DRealMode(true));
+    document.getElementById("btnMotionSimMode").addEventListener("click", () => set3DRealMode(false));
     document.getElementById("btnAutoOrbit").addEventListener("click", (e) => {
       autoOrbit = !autoOrbit;
       e.currentTarget.classList.toggle("bg-sky-500", autoOrbit);
