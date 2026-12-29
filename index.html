@@ -811,19 +811,68 @@
     let orbitYaw = 0.72, orbitPitch = 0.24, orbitDist = 5.4;
     let repCount = 1, prevRaw = 0, animTime = 0, lastFrame = 0;
 
-    const matSkin = new THREE.MeshStandardMaterial({ color: 0xb8967d, roughness: 0.52, metalness: 0.04 });
-    const matShorts = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.68, metalness: 0.08 });
-    const matShoe = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.55, metalness: 0.15 });
-    const matSole = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.7, metalness: 0.05 });
-    const matDark = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5, metalness: 0.5 });
-    const matSteel = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.25, metalness: 0.85 });
-    const matCable = new THREE.MeshBasicMaterial({ color: 0xf1f5f9 });
-    const matPad = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.82 });
-    const matPrimary = new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0xe11d48, emissiveIntensity: 0.65, roughness: 0.38 });
-    const matSecondary = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.45, roughness: 0.42 });
-    const matHair = new THREE.MeshStandardMaterial({ color: 0x1c1411, roughness: 0.82 });
+    // App-Icon-Inspired Procedural Striated Muscle Fiber PBR Textures
+    function createFiberTexture(baseHex, lineHex, accentHex) {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = baseHex;
+      ctx.fillRect(0, 0, 256, 256);
+      // Longitudinal striated muscle fiber bands
+      for (let i = 0; i < 64; i++) {
+        const y = i * 4;
+        ctx.strokeStyle = i % 3 === 0 ? lineHex : "rgba(0,0,0,0.35)";
+        ctx.lineWidth = i % 5 === 0 ? 2.2 : 1.1;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.bezierCurveTo(64, y + Math.sin(i * 0.4) * 5, 192, y - Math.sin(i * 0.4) * 5, 256, y);
+        ctx.stroke();
+      }
+      if (accentHex) {
+        ctx.strokeStyle = accentHex;
+        ctx.lineWidth = 1.6;
+        ctx.globalAlpha = 0.65;
+        ctx.beginPath();
+        ctx.moveTo(0, 68); ctx.bezierCurveTo(90, 92, 160, 48, 256, 84);
+        ctx.moveTo(0, 178); ctx.bezierCurveTo(80, 152, 170, 204, 256, 168);
+        ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
 
-    function makeLathe(pts, segs = 22, mat = matSkin) {
+    const texTitanium = createFiberTexture("#2a313d", "rgba(148,163,184,0.30)", null);
+    const texBump = createFiberTexture("#808080", "rgba(255,255,255,0.85)", null);
+    const texPrimary = createFiberTexture("#611020", "rgba(255,70,95,0.92)", "rgba(251,191,36,0.85)");
+    const texSecondary = createFiberTexture("#5c3a0d", "rgba(251,191,36,0.82)", "rgba(244,63,94,0.45)");
+
+    const matSkin = new THREE.MeshStandardMaterial({
+      color: 0xffffff, map: texTitanium, bumpMap: texBump, bumpScale: 0.018,
+      roughness: 0.34, metalness: 0.62
+    });
+    const matShorts = new THREE.MeshStandardMaterial({
+      color: 0x111827, roughness: 0.55, metalness: 0.40
+    });
+    const matShoe = new THREE.MeshStandardMaterial({ color: 0x0b1120, roughness: 0.42, metalness: 0.35 });
+    const matSole = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.6, metalness: 0.25 });
+    const matDark = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.65 });
+    const matSteel = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.22, metalness: 0.90 });
+    const matCable = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+    const matPad = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.85 });
+    const matPrimary = new THREE.MeshStandardMaterial({
+      color: 0xffffff, map: texPrimary, bumpMap: texBump, bumpScale: 0.025,
+      emissive: 0xe11d48, emissiveMap: texPrimary, emissiveIntensity: 0.95,
+      roughness: 0.28, metalness: 0.48
+    });
+    const matSecondary = new THREE.MeshStandardMaterial({
+      color: 0xffffff, map: texSecondary, bumpMap: texBump, bumpScale: 0.02,
+      emissive: 0xd97706, emissiveMap: texSecondary, emissiveIntensity: 0.72,
+      roughness: 0.32, metalness: 0.45
+    });
+    const matHair = new THREE.MeshStandardMaterial({ color: 0x0d1117, roughness: 0.65, metalness: 0.3 });
+
+    function makeLathe(pts, segs = 24, mat = matSkin) {
       const vecs = pts.map(([r, y]) => new THREE.Vector2(r, y));
       const g = new THREE.LatheGeometry(vecs, segs);
       const m = new THREE.Mesh(g, mat);
@@ -839,8 +888,8 @@
       const w = container.clientWidth || 640, h = container.clientHeight || 480;
 
       scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x09111f);
-      scene.fog = new THREE.Fog(0x09111f, 9, 22);
+      scene.background = new THREE.Color(0x050911);
+      scene.fog = new THREE.Fog(0x050911, 8.5, 21);
 
       camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 45);
       renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -848,27 +897,27 @@
       renderer.setSize(w, h);
       renderer.shadowMap.enabled = true;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.08;
+      renderer.toneMappingExposure = 1.18;
       container.innerHTML = "";
       container.appendChild(renderer.domElement);
 
-      // Studio 3-point + hemisphere lighting so human form looks crisp & natural
-      scene.add(new THREE.HemisphereLight(0xf1f5f9, 0x1e293b, 0.92));
-      const key = new THREE.DirectionalLight(0xfff7ed, 1.15);
-      key.position.set(3.8, 6.5, 4.8);
+      // Dramatic Obsidian + Cyan Rim Studio Lighting matching the app icon
+      scene.add(new THREE.HemisphereLight(0xcbd5e1, 0x090f1d, 0.72));
+      const key = new THREE.DirectionalLight(0xfff1f2, 1.35);
+      key.position.set(3.5, 6.2, 4.8);
       key.castShadow = true;
       scene.add(key);
-      const fill = new THREE.DirectionalLight(0xbae6fd, 0.55);
-      fill.position.set(-4.5, 3.2, 2.5);
-      scene.add(fill);
-      const rim = new THREE.DirectionalLight(0x38bdf8, 0.5);
-      rim.position.set(-2, 4, -5);
-      scene.add(rim);
+      const cyanRimL = new THREE.DirectionalLight(0x38bdf8, 0.95);
+      cyanRimL.position.set(-4.8, 3.6, -2.5);
+      scene.add(cyanRimL);
+      const amberRimR = new THREE.DirectionalLight(0xf59e0b, 0.52);
+      amberRimR.position.set(4.2, 2.2, -4.0);
+      scene.add(amberRimR);
 
-      // Gym Floor Grid & Mat
-      const grid = new THREE.GridHelper(14, 18, 0x1e3a8a, 0x0f172a);
+      // Minimal Dark Gym Floor
+      const grid = new THREE.GridHelper(14, 18, 0x1e293b, 0x0b1220);
       scene.add(grid);
-      const floor = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.MeshStandardMaterial({ color: 0x0a1220, roughness: 0.92 }));
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.MeshStandardMaterial({ color: 0x060a13, roughness: 0.92 }));
       floor.rotation.x = -Math.PI / 2;
       floor.position.y = -0.008;
       floor.receiveShadow = true;
@@ -890,13 +939,13 @@
         lx = e.clientX; ly = e.clientY;
       });
       window.addEventListener("pointerup", () => { drag3d = false; });
-      dom.addEventListener("wheel", (e) => { e.preventDefault(); orbitDist = Math.max(2.4, Math.min(8.5, orbitDist + e.deltaY * 0.003)); }, { passive: false });
+      dom.addEventListener("wheel", (e) => { e.preventDefault(); orbitDist = Math.max(2.3, Math.min(8.5, orbitDist + e.deltaY * 0.003)); }, { passive: false });
       dom.addEventListener("touchstart", (e) => { if (e.touches.length === 2) { pDist = Math.hypot(e.touches[1].clientX - e.touches[0].clientX, e.touches[1].clientY - e.touches[0].clientY); e.preventDefault(); } }, { passive: false });
       dom.addEventListener("touchmove", (e) => {
         if (e.touches.length === 2 && pDist) {
           e.preventDefault();
           const d = Math.hypot(e.touches[1].clientX - e.touches[0].clientX, e.touches[1].clientY - e.touches[0].clientY);
-          orbitDist = Math.max(2.4, Math.min(8.5, orbitDist * (pDist / d)));
+          orbitDist = Math.max(2.3, Math.min(8.5, orbitDist * (pDist / d)));
           pDist = d;
         }
       }, { passive: false });
@@ -1263,7 +1312,7 @@
         torso.rotation.x = -Math.PI / 2;
         legL.hp.rotation.x = -1.26; legL.kn.rotation.x = 1.26; legL.hp.rotation.z = -0.15;
         legR.hp.rotation.x = -1.26; legR.kn.rotation.x = 1.26; legR.hp.rotation.z = 0.15;
-        groundFeetToY(0);
+        legL.ankle.rotation.x = -(legL.hp.rotation.x + legL.kn.rotation.x); legR.ankle.rotation.x = -(legR.hp.rotation.x + legR.kn.rotation.x);
         armL.sh.rotation.set(-Math.PI / 2, 0, -0.35 + p * 0.28);
         armR.sh.rotation.set(-Math.PI / 2, 0, 0.35 - p * 0.28);
         armL.el.rotation.x = -1.35 + p * 1.25;
@@ -1281,7 +1330,7 @@
         torso.rotation.x = -0.95; // 35° reclined!
         legL.hp.rotation.x = -1.25; legL.kn.rotation.x = 1.25; legL.hp.rotation.z = -0.14;
         legR.hp.rotation.x = -1.25; legR.kn.rotation.x = 1.25; legR.hp.rotation.z = 0.14;
-        groundFeetToY(0);
+        legL.ankle.rotation.x = -(legL.hp.rotation.x + legL.kn.rotation.x); legR.ankle.rotation.x = -(legR.hp.rotation.x + legR.kn.rotation.x);
         armL.sh.rotation.set(-2.1 + p * 0.15, 0, -0.32 + p * 0.26);
         armR.sh.rotation.set(-2.1 + p * 0.15, 0, 0.32 - p * 0.26);
         armL.el.rotation.x = -1.35 + p * 1.25;
@@ -1298,7 +1347,7 @@
         torso.rotation.x = -Math.PI / 2;
         legL.hp.rotation.x = -1.26; legL.kn.rotation.x = 1.26; legL.hp.rotation.z = -0.15;
         legR.hp.rotation.x = -1.26; legR.kn.rotation.x = 1.26; legR.hp.rotation.z = 0.15;
-        groundFeetToY(0);
+        legL.ankle.rotation.x = -(legL.hp.rotation.x + legL.kn.rotation.x); legR.ankle.rotation.x = -(legR.hp.rotation.x + legR.kn.rotation.x);
         const spread = 1.25 - p * 1.05;
         armL.sh.rotation.set(-Math.PI / 2, 0, -spread);
         armR.sh.rotation.set(-Math.PI / 2, 0, spread);
@@ -1346,13 +1395,14 @@
         armR.el.rotation.x = -1.65 + p * 1.48;
 
       } else if (a === "pushup") {
-        // Floor Push-up (real plank line!)
-        hips.position.set(0, 0.34 + p * 0.22, -0.15);
-        hips.rotation.x = Math.PI / 2 - 0.14;
-        armL.sh.rotation.set(-1.35 + p * 0.12, 0, -0.24);
-        armR.sh.rotation.set(-1.35 + p * 0.12, 0, 0.24);
-        armL.el.rotation.x = -1.35 + p * 1.22;
-        armR.el.rotation.x = -1.35 + p * 1.22;
+        // Floor Push-up (toes planted on floor y=0, straight plank body)
+        addBox(0.95, 0.02, 1.85, 0, 0.01, -0.1, matPad);
+        hips.position.set(0, 0.28 + p * 0.22, -0.12);
+        hips.rotation.x = Math.PI / 2 - (0.04 + p * 0.18);
+        armL.sh.rotation.set(-1.38 + p * 0.14, 0, -0.28);
+        armR.sh.rotation.set(-1.38 + p * 0.14, 0, 0.28);
+        armL.el.rotation.x = -1.32 + p * 1.22;
+        armR.el.rotation.x = -1.32 + p * 1.22;
         legL.ankle.rotation.x = -Math.PI / 2;
         legR.ankle.rotation.x = -Math.PI / 2;
 
@@ -1378,19 +1428,23 @@
         addCable(0, 2.28, 0.12, 0, mid.y, mid.z);
 
       } else if (a === "pullup") {
-        // Overhead Pull-up / Chin-up Bar (body suspended)
-        addBox(0.08, 2.38, 0.08, -0.78, 1.19, 0, matSteel);
-        addBox(0.08, 2.38, 0.08, 0.78, 1.19, 0, matSteel);
-        addCyl(0.026, 1.62, 0, 2.32, 0, matDark, 0, Math.PI / 2);
-        hips.position.set(0, 1.05 + p * 0.44, 0);
-        legL.hp.rotation.x = -0.12; legL.kn.rotation.x = 0.85;
-        legR.hp.rotation.x = -0.12; legR.kn.rotation.x = 0.85;
-        torso.rotation.x = -0.06 - p * 0.10;
+        // Overhead Pull-up / Chin-up Bar — body shifts dynamically so hands stay LOCKED on the bar!
+        const barY = 2.28;
+        addBox(0.08, barY, 0.08, -0.78, barY / 2, 0, matSteel);
+        addBox(0.08, barY, 0.08, 0.78, barY / 2, 0, matSteel);
+        addCyl(0.026, 1.64, 0, barY, 0, matDark, 0, Math.PI / 2);
+        legL.hp.rotation.x = -0.14; legL.kn.rotation.x = 0.82;
+        legR.hp.rotation.x = -0.14; legR.kn.rotation.x = 0.82;
+        torso.rotation.x = -0.05 - p * 0.12;
         const narrow = ex.name.toLowerCase().includes("chin");
-        armL.sh.rotation.set(-3.0 + p * 1.35, 0, narrow ? -0.10 : -0.35 - p * 0.20);
-        armR.sh.rotation.set(-3.0 + p * 1.35, 0, narrow ? 0.10 : 0.35 + p * 0.20);
-        armL.el.rotation.x = -0.12 - p * 1.48;
-        armR.el.rotation.x = -0.12 - p * 1.48;
+        armL.sh.rotation.set(-3.02 + p * 1.32, 0, narrow ? -0.10 : -0.34 - p * 0.22);
+        armR.sh.rotation.set(-3.02 + p * 1.32, 0, narrow ? 0.10 : 0.34 + p * 0.22);
+        armL.el.rotation.x = -0.10 - p * 1.45;
+        armR.el.rotation.x = -0.10 - p * 1.45;
+        const mid = getHandMidpoint(_tmpMid);
+        hips.position.y += (barY - mid.y);
+        hips.position.z -= mid.z;
+        root.updateMatrixWorld(true);
 
       } else if (a === "bent_row") {
         // Barbell Bent-Over Row
@@ -1476,7 +1530,7 @@
         torso.rotation.x = -Math.PI / 2;
         legL.hp.rotation.x = -1.26; legL.kn.rotation.x = 1.26; legL.hp.rotation.z = -0.15;
         legR.hp.rotation.x = -1.26; legR.kn.rotation.x = 1.26; legR.hp.rotation.z = 0.15;
-        groundFeetToY(0);
+        legL.ankle.rotation.x = -(legL.hp.rotation.x + legL.kn.rotation.x); legR.ankle.rotation.x = -(legR.hp.rotation.x + legR.kn.rotation.x);
         armL.sh.rotation.set(-1.68, 0, -0.06);
         armR.sh.rotation.set(-1.68, 0, 0.06);
         armL.el.rotation.x = -1.85 + p * 1.72;
@@ -1506,15 +1560,19 @@
         addCable(0, 2.22, 0.48, 0, mid.y, mid.z);
 
       } else if (a === "leg_raise") {
-        // Hanging Leg Raise
-        addBox(0.08, 2.38, 0.08, -0.78, 1.19, 0, matSteel);
-        addBox(0.08, 2.38, 0.08, 0.78, 1.19, 0, matSteel);
-        addCyl(0.026, 1.62, 0, 2.32, 0, matDark, 0, Math.PI / 2);
-        hips.position.set(0, 1.25, 0);
+        // Hanging Leg Raise — hands locked accurately to pull-up bar
+        const barY = 2.28;
+        addBox(0.08, barY, 0.08, -0.78, barY / 2, 0, matSteel);
+        addBox(0.08, barY, 0.08, 0.78, barY / 2, 0, matSteel);
+        addCyl(0.026, 1.64, 0, barY, 0, matDark, 0, Math.PI / 2);
         armL.sh.rotation.set(-3.08, 0, -0.14);
         armR.sh.rotation.set(-3.08, 0, 0.14);
-        legL.hp.rotation.x = -0.05 - p * 1.62; legL.kn.rotation.x = 0.12;
-        legR.hp.rotation.x = -0.05 - p * 1.62; legR.kn.rotation.x = 0.12;
+        legL.hp.rotation.x = -0.05 - p * 1.58; legL.kn.rotation.x = 0.10;
+        legR.hp.rotation.x = -0.05 - p * 1.58; legR.kn.rotation.x = 0.10;
+        const mid = getHandMidpoint(_tmpMid);
+        hips.position.y += (barY - mid.y);
+        hips.position.z -= mid.z;
+        root.updateMatrixWorld(true);
 
       } else if (a === "plank") {
         // Forearm Static Core Plank
@@ -1621,10 +1679,10 @@
         } else {
           hips.position.set(0, 0.08 + p * 0.24, 0.08);
         }
-        torso.rotation.x = -1.42 + p * 0.28;
-        legL.hp.rotation.x = -0.65 - p * 0.48; legL.kn.rotation.x = 1.55;
-        legR.hp.rotation.x = -0.65 - p * 0.48; legR.kn.rotation.x = 1.55;
-        groundFeetToY(0);
+        torso.rotation.x = -1.42 + p * 0.34;
+        legL.hp.rotation.x = -0.78 - p * 0.44; legL.kn.rotation.x = 1.52;
+        legR.hp.rotation.x = -0.78 - p * 0.44; legR.kn.rotation.x = 1.52;
+        legL.ankle.rotation.x = -0.74 + p * 0.44; legR.ankle.rotation.x = -0.74 + p * 0.44;
         if (a === "hip_thrust") {
           addBarbell(hips.position.y + 0.12, hips.position.z + 0.04);
         }
