@@ -544,15 +544,15 @@
     const LIB_REGIONS = ["Tümü", "Göğüs", "Sırt", "Omuz", "Biceps", "Triceps", "Karın", "Bacak", "Kalça"];
     const EXERCISE_LIBRARY = {
       bench_press: { name: "Flat Barbell Bench Press", region: "Göğüs", anim: "bench", sets: "4 × 6-8", rest: "2.5 dk", view: "anterior", primary: ["pectoralis"], secondary: ["deltoid", "triceps", "serratus"], form: "Kürek kemiklerini sehpaya sıkıştırın, dirsekler 45° açıda göğse insin.", breath: "İndirirken alın, iterken verin.", mistake: "Barı göğüsten zıplatmak." },
-      incline_db_press: { name: "Incline Dumbbell Press", region: "Göğüs", anim: "bench", sets: "4 × 8-10", rest: "90 sn", view: "anterior", primary: ["pectoralis", "deltoid"], secondary: ["triceps"], form: "Sehpa 30°, üst göğsü hissederek kontrollü itin.", breath: "İterken verin.", mistake: "Sehpayı çok dikleştirip omuz press'e çevirmek." },
-      db_fly: { name: "Dumbbell Chest Fly", region: "Göğüs", anim: "bench", sets: "3 × 12", rest: "75 sn", view: "anterior", primary: ["pectoralis"], secondary: ["deltoid"], form: "Dirsekler hafif kırık; göğsü iyice esnetip ortada birleştirin.", breath: "Açarken alın, kapatırken verin.", mistake: "Kolları aşırı düz tutarak omuza yük bindirmek." },
-      cable_crossover: { name: "Cable Crossover (Makine)", region: "Göğüs", anim: "pushdown", sets: "3 × 12-15", rest: "60 sn", view: "anterior", primary: ["pectoralis"], secondary: ["deltoid", "serratus"], form: "Öne hafif eğilin ve elleri göğüs önünde kavuşturun.", breath: "Kapatırken verin.", mistake: "Ağırlığı omuzlarla savurmak." },
-      chest_dip: { name: "Weighted Chest Dips", region: "Göğüs", anim: "bench", sets: "3 × 10", rest: "90 sn", view: "anterior", primary: ["pectoralis", "triceps"], secondary: ["deltoid"], form: "Gövdeyi hafif öne eğip göğsü esneterek inip kalkın.", breath: "İterken verin.", mistake: "Omuzları kulaklara çekmek." },
-      pushup: { name: "Şınav (Push-up)", region: "Göğüs", anim: "bench", sets: "4 × Maks", rest: "60 sn", view: "anterior", primary: ["pectoralis", "triceps"], secondary: ["deltoid", "rectus_abd"], form: "Vücut baştan topuğa tek düz çizgi olsun.", breath: "İterken verin.", mistake: "Beli sarkıtmak." },
+      incline_db_press: { name: "Incline Dumbbell Press", region: "Göğüs", anim: "incline_bench", sets: "4 × 8-10", rest: "90 sn", view: "anterior", primary: ["pectoralis", "deltoid"], secondary: ["triceps"], form: "Sehpa 30°, üst göğsü hissederek kontrollü itin.", breath: "İterken verin.", mistake: "Sehpayı çok dikleştirip omuz press'e çevirmek." },
+      db_fly: { name: "Dumbbell Chest Fly", region: "Göğüs", anim: "db_fly", sets: "3 × 12", rest: "75 sn", view: "anterior", primary: ["pectoralis"], secondary: ["deltoid"], form: "Dirsekler hafif kırık; göğsü iyice esnetip ortada birleştirin.", breath: "Açarken alın, kapatırken verin.", mistake: "Kolları aşırı düz tutarak omuza yük bindirmek." },
+      cable_crossover: { name: "Cable Crossover (Makine)", region: "Göğüs", anim: "crossover", sets: "3 × 12-15", rest: "60 sn", view: "anterior", primary: ["pectoralis"], secondary: ["deltoid", "serratus"], form: "Öne hafif eğilin ve elleri göğüs önünde kavuşturun.", breath: "Kapatırken verin.", mistake: "Ağırlığı omuzlarla savurmak." },
+      chest_dip: { name: "Weighted Chest Dips", region: "Göğüs", anim: "dip", sets: "3 × 10", rest: "90 sn", view: "anterior", primary: ["pectoralis", "triceps"], secondary: ["deltoid"], form: "Gövdeyi hafif öne eğip göğsü esneterek inip kalkın.", breath: "İterken verin.", mistake: "Omuzları kulaklara çekmek." },
+      pushup: { name: "Şınav (Push-up)", region: "Göğüs", anim: "pushup", sets: "4 × Maks", rest: "60 sn", view: "anterior", primary: ["pectoralis", "triceps"], secondary: ["deltoid", "rectus_abd"], form: "Vücut baştan topuğa tek düz çizgi olsun.", breath: "İterken verin.", mistake: "Beli sarkıtmak." },
 
       lat_pulldown: { name: "Lat Pulldown (Makine)", region: "Sırt", anim: "pulldown", sets: "4 × 8-10", rest: "90 sn", view: "posterior", primary: ["latissimus", "teres"], secondary: ["biceps", "trapezius", "forearm_flex"], form: "Barı üst göğse çekin, dirsekleri yanlardan aşağı bastırın.", breath: "Çekerken verin, salarken alın.", mistake: "Gövdeyi aşırı geriye sallamak." },
-      pullup: { name: "Barfiks (Wide-Grip Pull-up)", region: "Sırt", anim: "pulldown", sets: "4 × 6-10", rest: "2 dk", view: "posterior", primary: ["latissimus", "teres"], secondary: ["biceps", "brachialis", "forearm_flex"], form: "Çeneyi bar hizasına çekin, tam asılarak esnetin.", breath: "Çekerken verin.", mistake: "Yarım tekrar ve bacak sallamak." },
-      barbell_row: { name: "Barbell Bent-Over Row", region: "Sırt", anim: "row", sets: "4 × 8", rest: "2 dk", view: "posterior", primary: ["latissimus", "trapezius"], secondary: ["erector", "biceps", "infraspinatus"], form: "Gövde 45° öne eğik, barı göbek deliğine çekin.", breath: "Çekerken verin.", mistake: "Beli kamburlaştırmak." },
+      pullup: { name: "Barfiks (Wide-Grip Pull-up)", region: "Sırt", anim: "pullup", sets: "4 × 6-10", rest: "2 dk", view: "posterior", primary: ["latissimus", "teres"], secondary: ["biceps", "brachialis", "forearm_flex"], form: "Çeneyi bar hizasına çekin, tam asılarak esnetin.", breath: "Çekerken verin.", mistake: "Yarım tekrar ve bacak sallamak." },
+      barbell_row: { name: "Barbell Bent-Over Row", region: "Sırt", anim: "bent_row", sets: "4 × 8", rest: "2 dk", view: "posterior", primary: ["latissimus", "trapezius"], secondary: ["erector", "biceps", "infraspinatus"], form: "Gövde 45° öne eğik, barı göbek deliğine çekin.", breath: "Çekerken verin.", mistake: "Beli kamburlaştırmak." },
       seated_cable_row: { name: "Seated Cable Row (Makine)", region: "Sırt", anim: "row", sets: "4 × 10", rest: "90 sn", view: "posterior", primary: ["latissimus", "trapezius"], secondary: ["biceps", "infraspinatus"], form: "Dik oturun, kürek kemiklerini geride 1 sn sıkın.", breath: "Çekerken verin.", mistake: "Öne-arkaya sallanmak." },
       deadlift: { name: "Barbell Deadlift", region: "Sırt", anim: "deadlift", sets: "4 × 5", rest: "3 dk", view: "posterior", primary: ["erector", "gluteus_max", "hamstrings"], secondary: ["latissimus", "trapezius", "forearm_flex"], form: "Bar kaval kemiğine yapışık olsun; omurgayı düz tutun.", breath: "Kaldırmadan önce diyafram nefesi alın.", mistake: "Belden bükülerek çekmek." },
       hyperext: { name: "Hyperextension (Back Ext.)", region: "Sırt", anim: "deadlift", sets: "3 × 15", rest: "60 sn", view: "posterior", primary: ["erector", "gluteus_max"], secondary: ["hamstrings"], form: "Düz çizgiye kadar yükselin, kalçayı sıkın.", breath: "Yükselirken verin.", mistake: "Beli aşırı geriye bükmek." },
@@ -560,35 +560,35 @@
       ohp: { name: "Overhead Barbell Press", region: "Omuz", anim: "ohp", sets: "4 × 6-8", rest: "2 dk", view: "anterior", primary: ["deltoid"], secondary: ["triceps", "trapezius", "rectus_abd"], form: "Karın ve kalçayı sıkıp barı düz yukarı itin.", breath: "Tepe kilitte verin.", mistake: "Beli geriye bükmek." },
       db_shoulder_press: { name: "Dumbbell Shoulder Press", region: "Omuz", anim: "ohp", sets: "4 × 10", rest: "90 sn", view: "anterior", primary: ["deltoid"], secondary: ["triceps", "trapezius"], form: "Dirsekleri hafif önde tutup omuzları sıkın.", breath: "İterken verin.", mistake: "Dambılları tepede sert çarpmak." },
       lateral_raise: { name: "Dumbbell Lateral Raise", region: "Omuz", anim: "lateral", sets: "4 × 15", rest: "60 sn", view: "anterior", primary: ["deltoid"], secondary: ["trapezius"], form: "Omuz hizasına kadar kontrollü açın.", breath: "Açarken verin.", mistake: "Vücuttan ivme alıp sallamak." },
-      face_pull: { name: "Cable Face Pull (Makine)", region: "Omuz", anim: "row", sets: "3 × 15", rest: "60 sn", view: "posterior", primary: ["infraspinatus", "deltoid"], secondary: ["trapezius"], form: "Halatı alın hizasına çekip dış rotasyon yapın.", breath: "Çekerken verin.", mistake: "Ağırlığı çok ağır seçmek." },
-      barbell_shrug: { name: "Barbell Shrug (Trapez)", region: "Omuz", anim: "deadlift", sets: "4 × 12", rest: "75 sn", view: "posterior", primary: ["trapezius"], secondary: ["forearm_flex"], form: "Omuzları dikey olarak kulaklara doğru kaldırıp 1 sn bekleyin.", breath: "Kaldırırken verin.", mistake: "Omuzları dairesel çevirmek." },
+      face_pull: { name: "Cable Face Pull (Makine)", region: "Omuz", anim: "face_pull", sets: "3 × 15", rest: "60 sn", view: "posterior", primary: ["infraspinatus", "deltoid"], secondary: ["trapezius"], form: "Halatı alın hizasına çekip dış rotasyon yapın.", breath: "Çekerken verin.", mistake: "Ağırlığı çok ağır seçmek." },
+      barbell_shrug: { name: "Barbell Shrug (Trapez)", region: "Omuz", anim: "shrug", sets: "4 × 12", rest: "75 sn", view: "posterior", primary: ["trapezius"], secondary: ["forearm_flex"], form: "Omuzları dikey olarak kulaklara doğru kaldırıp 1 sn bekleyin.", breath: "Kaldırırken verin.", mistake: "Omuzları dairesel çevirmek." },
 
       barbell_curl: { name: "Barbell Biceps Curl", region: "Biceps", anim: "curl", sets: "4 × 10", rest: "75 sn", view: "anterior", primary: ["biceps"], secondary: ["brachialis", "forearm_flex"], form: "Dirsekleri gövdeye sabit tutun.", breath: "Kaldırırken verin.", mistake: "Belden salınım yapmak." },
       hammer_curl: { name: "Dumbbell Hammer Curl", region: "Biceps", anim: "curl", sets: "3 × 12", rest: "60 sn", view: "anterior", primary: ["brachialis", "biceps"], secondary: ["forearm_flex", "forearm_ext"], form: "Avuç içleri birbirine bakacak şekilde kontrollü kaldırın.", breath: "Kaldırırken verin.", mistake: "Hızlı indirmek." },
-      chinup: { name: "Dar Tutuş Chin-up", region: "Biceps", anim: "pulldown", sets: "3 × 8", rest: "90 sn", view: "anterior", primary: ["biceps", "latissimus"], secondary: ["forearm_flex", "teres"], form: "Avuç içleri kendinize dönük, tam kontrolle çekin.", breath: "Çekerken verin.", mistake: "Yarım hareket yapmak." },
+      chinup: { name: "Dar Tutuş Chin-up", region: "Biceps", anim: "pullup", sets: "3 × 8", rest: "90 sn", view: "anterior", primary: ["biceps", "latissimus"], secondary: ["forearm_flex", "teres"], form: "Avuç içleri kendinize dönük, tam kontrolle çekin.", breath: "Çekerken verin.", mistake: "Yarım hareket yapmak." },
 
       triceps_pushdown: { name: "Cable Triceps Pushdown", region: "Triceps", anim: "pushdown", sets: "4 × 12", rest: "60 sn", view: "posterior", primary: ["triceps"], secondary: ["forearm_ext"], form: "Dirsekleri sabit tutarak yalnızca ön kolu açın.", breath: "Aşağı bastırırken verin.", mistake: "Gövdeyle üstüne abanmak." },
-      skull_crusher: { name: "EZ-Bar Skull Crusher", region: "Triceps", anim: "bench", sets: "3 × 10-12", rest: "75 sn", view: "posterior", primary: ["triceps"], secondary: ["deltoid"], form: "Dirsekleri dışa açmadan alına indirip itin.", breath: "İterken verin.", mistake: "Omuzdan çekmek." },
-      overhead_triceps: { name: "Overhead Triceps Extension", region: "Triceps", anim: "ohp", sets: "3 × 12", rest: "60 sn", view: "posterior", primary: ["triceps"], secondary: ["rectus_abd"], form: "Uzun başı esnetip yukarı kilitleyin.", breath: "İterken verin.", mistake: "Beli kavisli bırakmak." },
+      skull_crusher: { name: "EZ-Bar Skull Crusher", region: "Triceps", anim: "skull_crusher", sets: "3 × 10-12", rest: "75 sn", view: "posterior", primary: ["triceps"], secondary: ["deltoid"], form: "Dirsekleri dışa açmadan alına indirip itin.", breath: "İterken verin.", mistake: "Omuzdan çekmek." },
+      overhead_triceps: { name: "Overhead Triceps Extension", region: "Triceps", anim: "overhead_triceps", sets: "3 × 12", rest: "60 sn", view: "posterior", primary: ["triceps"], secondary: ["rectus_abd"], form: "Uzun başı esnetip yukarı kilitleyin.", breath: "İterken verin.", mistake: "Beli kavisli bırakmak." },
       close_grip_bench: { name: "Close-Grip Bench Press", region: "Triceps", anim: "bench", sets: "4 × 8", rest: "90 sn", view: "anterior", primary: ["triceps", "pectoralis"], secondary: ["deltoid"], form: "Eller omuz genişliğinde, dirsekler vücuda yakın.", breath: "İterken verin.", mistake: "Bilekleri çok dar tutup ağrıtmak." },
 
-      hanging_leg_raise: { name: "Hanging Leg Raise", region: "Karın", anim: "pulldown", sets: "4 × 12", rest: "60 sn", view: "anterior", primary: ["rectus_abd", "iliopsoas"], secondary: ["obliques", "forearm_flex"], form: "Bacakları sallamadan leğen kemiğini yukarı kıvırın.", breath: "Kaldırırken verin.", mistake: "Hızlı sallanarak ivme almak." },
-      plank: { name: "Plank (Statik Core)", region: "Karın", anim: "bench", sets: "3 × 60 sn", rest: "45 sn", view: "anterior", primary: ["rectus_abd", "obliques"], secondary: ["deltoid", "erector"], form: "Kalça ve karnı sıkıp düz bir çizgi koruyun.", breath: "Düzenli nefes alın.", mistake: "Beli aşağı düşürmek." },
-      russian_twist: { name: "Russian Twist", region: "Karın", anim: "row", sets: "3 × 20", rest: "45 sn", view: "anterior", primary: ["obliques", "rectus_abd"], secondary: ["iliopsoas"], form: "Gövdeyle beraber omuzları da sağa-sola döndürün.", breath: "Dönüşte verin.", mistake: "Sadece kolları oynatmak." },
-      mountain_climber: { name: "Mountain Climber", region: "Karın", anim: "squat", sets: "4 × 40 sn", rest: "20 sn", view: "anterior", primary: ["rectus_abd", "iliopsoas"], secondary: ["quadriceps", "deltoid"], form: "Kalçayı zıplatmadan dizleri hızla göğse çekin.", breath: "Ritmik nefes verin.", mistake: "Kalçayı çok yukarı kaldırmak." },
+      hanging_leg_raise: { name: "Hanging Leg Raise", region: "Karın", anim: "leg_raise", sets: "4 × 12", rest: "60 sn", view: "anterior", primary: ["rectus_abd", "iliopsoas"], secondary: ["obliques", "forearm_flex"], form: "Bacakları sallamadan leğen kemiğini yukarı kıvırın.", breath: "Kaldırırken verin.", mistake: "Hızlı sallanarak ivme almak." },
+      plank: { name: "Plank (Statik Core)", region: "Karın", anim: "plank", sets: "3 × 60 sn", rest: "45 sn", view: "anterior", primary: ["rectus_abd", "obliques"], secondary: ["deltoid", "erector"], form: "Kalça ve karnı sıkıp düz bir çizgi koruyun.", breath: "Düzenli nefes alın.", mistake: "Beli aşağı düşürmek." },
+      russian_twist: { name: "Russian Twist", region: "Karın", anim: "russian_twist", sets: "3 × 20", rest: "45 sn", view: "anterior", primary: ["obliques", "rectus_abd"], secondary: ["iliopsoas"], form: "Gövdeyle beraber omuzları da sağa-sola döndürün.", breath: "Dönüşte verin.", mistake: "Sadece kolları oynatmak." },
+      mountain_climber: { name: "Mountain Climber", region: "Karın", anim: "mountain_climber", sets: "4 × 40 sn", rest: "20 sn", view: "anterior", primary: ["rectus_abd", "iliopsoas"], secondary: ["quadriceps", "deltoid"], form: "Kalçayı zıplatmadan dizleri hızla göğse çekin.", breath: "Ritmik nefes verin.", mistake: "Kalçayı çok yukarı kaldırmak." },
 
       back_squat: { name: "Barbell Back Squat", region: "Bacak", anim: "squat", sets: "4 × 6-8", rest: "2.5 dk", view: "anterior", primary: ["quadriceps", "gluteus_max"], secondary: ["hamstrings", "adductors", "erector"], form: "Dizler ayak ucu hizasında, sırt düz inin.", breath: "İnerken alıp karında tutun, kalkarken verin.", mistake: "Dizlerin içe çökmesi." },
       front_squat: { name: "Barbell Front Squat", region: "Bacak", anim: "squat", sets: "4 × 8", rest: "2 dk", view: "anterior", primary: ["quadriceps"], secondary: ["gluteus_max", "rectus_abd", "erector"], form: "Dirsekleri yüksek tutup gövdeyi dik koruyun.", breath: "Kalkarken verin.", mistake: "Dirsekleri düşürüp barı öne kaçırmak." },
-      leg_press: { name: "Leg Press (Makine)", region: "Bacak", anim: "legcurl", sets: "4 × 10-12", rest: "2 dk", view: "anterior", primary: ["quadriceps", "gluteus_max"], secondary: ["adductors", "hamstrings"], form: "Sırtınız koltuktan ayrılmadan derin itin.", breath: "İterken verin.", mistake: "Tepede dizleri tam kilitlemek." },
+      leg_press: { name: "Leg Press (Makine)", region: "Bacak", anim: "leg_press", sets: "4 × 10-12", rest: "2 dk", view: "anterior", primary: ["quadriceps", "gluteus_max"], secondary: ["adductors", "hamstrings"], form: "Sırtınız koltuktan ayrılmadan derin itin.", breath: "İterken verin.", mistake: "Tepede dizleri tam kilitlemek." },
       rdl: { name: "Romanian Deadlift (RDL)", region: "Bacak", anim: "deadlift", sets: "4 × 8-10", rest: "2 dk", view: "posterior", primary: ["hamstrings", "gluteus_max"], secondary: ["erector", "forearm_flex"], form: "Dizler hafif kırık, kalçayı geriye menteşe gibi itin.", breath: "Kalkarken verin.", mistake: "Sırtı yuvarlamak." },
       seated_leg_curl: { name: "Seated Leg Curl (Makine)", region: "Bacak", anim: "legcurl", sets: "4 × 12", rest: "75 sn", view: "posterior", primary: ["hamstrings"], secondary: ["gastrocnemius"], form: "Uyluk pedini kilitleyin, tam büküp kontrollü açın.", breath: "Bükerken verin.", mistake: "Kalçayı koltuktan kaldırmak." },
-      walking_lunge: { name: "Walking Lunge", region: "Bacak", anim: "squat", sets: "3 × 12/bacak", rest: "90 sn", view: "anterior", primary: ["quadriceps", "gluteus_max"], secondary: ["gluteus_med", "hamstrings"], form: "Gövde dik, ön diz parmak ucunu aşırı geçmesin.", breath: "İtişte verin.", mistake: "Dar adım atıp denge kaybetmek." },
+      walking_lunge: { name: "Walking Lunge", region: "Bacak", anim: "lunge", sets: "3 × 12/bacak", rest: "90 sn", view: "anterior", primary: ["quadriceps", "gluteus_max"], secondary: ["gluteus_med", "hamstrings"], form: "Gövde dik, ön diz parmak ucunu aşırı geçmesin.", breath: "İtişte verin.", mistake: "Dar adım atıp denge kaybetmek." },
       standing_calf: { name: "Standing Calf Raise", region: "Bacak", anim: "calf", sets: "4 × 15", rest: "60 sn", view: "posterior", primary: ["gastrocnemius"], secondary: ["soleus"], form: "Tepede 2 sn sıkıştırın, altta topukları esnetin.", breath: "Yükselirken verin.", mistake: "Yaylanarak hızlı zıplamak." },
 
-      hip_thrust: { name: "Barbell Hip Thrust", region: "Kalça", anim: "deadlift", sets: "4 × 8-10", rest: "2 dk", view: "posterior", primary: ["gluteus_max"], secondary: ["hamstrings", "gluteus_med"], form: "Çeneyi göğse yakın tutup tepe noktada kalçayı tam sıkın.", breath: "Yukarı iterken verin.", mistake: "Beli aşırı kavisli bırakmak." },
+      hip_thrust: { name: "Barbell Hip Thrust", region: "Kalça", anim: "hip_thrust", sets: "4 × 8-10", rest: "2 dk", view: "posterior", primary: ["gluteus_max"], secondary: ["hamstrings", "gluteus_med"], form: "Çeneyi göğse yakın tutup tepe noktada kalçayı tam sıkın.", breath: "Yukarı iterken verin.", mistake: "Beli aşırı kavisli bırakmak." },
       sumo_squat: { name: "Sumo Squat", region: "Kalça", anim: "squat", sets: "4 × 10", rest: "90 sn", view: "anterior", primary: ["gluteus_max", "adductors"], secondary: ["quadriceps"], form: "Geniş duruş ve dışa dönük ayak uçlarıyla inin.", breath: "Kalkarken verin.", mistake: "Dizleri içe düşürmek." },
       kettlebell_swing: { name: "Kettlebell Swing", region: "Kalça", anim: "swing", sets: "4 × 20", rest: "45 sn", view: "posterior", primary: ["gluteus_max", "hamstrings"], secondary: ["erector", "deltoid", "rectus_abd"], form: "Kollarla değil patlayıcı kalça itişiyle savurun.", breath: "İtişte güçlüce verin.", mistake: "Squat gibi çömelip omuzla çekmek." },
-      glute_bridge: { name: "Glute Bridge", region: "Kalça", anim: "deadlift", sets: "3 × 15", rest: "60 sn", view: "posterior", primary: ["gluteus_max"], secondary: ["hamstrings"], form: "Topuklardan yere bastırarak kalçayı tepeye kaldırın.", breath: "Kaldırırken verin.", mistake: "Belden aşırı yükseltmek." }
+      glute_bridge: { name: "Glute Bridge", region: "Kalça", anim: "glute_bridge", sets: "3 × 15", rest: "60 sn", view: "posterior", primary: ["gluteus_max"], secondary: ["hamstrings"], form: "Topuklardan yere bastırarak kalçayı tepeye kaldırın.", breath: "Kaldırırken verin.", mistake: "Belden aşırı yükseltmek." }
     };
 
     const BUILTIN_PROGRAMS = {
@@ -811,19 +811,24 @@
     let orbitYaw = 0.72, orbitPitch = 0.24, orbitDist = 5.4;
     let repCount = 1, prevRaw = 0, animTime = 0, lastFrame = 0;
 
-    const matSkin = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.42, metalness: 0.12 });
-    const matDark = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.55, metalness: 0.45 });
-    const matSteel = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.28, metalness: 0.85 });
-    const matCable = new THREE.MeshBasicMaterial({ color: 0xe2e8f0 });
-    const matPad = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.8 });
-    const matPrimary = new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0xe11d48, emissiveIntensity: 0.75, roughness: 0.35 });
-    const matSecondary = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.55, roughness: 0.4 });
-    const matHair = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.85 });
+    const matSkin = new THREE.MeshStandardMaterial({ color: 0xb8967d, roughness: 0.52, metalness: 0.04 });
+    const matShorts = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.68, metalness: 0.08 });
+    const matShoe = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.55, metalness: 0.15 });
+    const matSole = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.7, metalness: 0.05 });
+    const matDark = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5, metalness: 0.5 });
+    const matSteel = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.25, metalness: 0.85 });
+    const matCable = new THREE.MeshBasicMaterial({ color: 0xf1f5f9 });
+    const matPad = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.82 });
+    const matPrimary = new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0xe11d48, emissiveIntensity: 0.65, roughness: 0.38 });
+    const matSecondary = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.45, roughness: 0.42 });
+    const matHair = new THREE.MeshStandardMaterial({ color: 0x1c1411, roughness: 0.82 });
 
-    function makeLimbMesh(rTop, rBot, h) {
-      const g = new THREE.CylinderGeometry(rTop, rBot, h, 18);
-      const m = new THREE.Mesh(g, matSkin.clone());
+    function makeLathe(pts, segs = 22, mat = matSkin) {
+      const vecs = pts.map(([r, y]) => new THREE.Vector2(r, y));
+      const g = new THREE.LatheGeometry(vecs, segs);
+      const m = new THREE.Mesh(g, mat);
       m.castShadow = true;
+      m.receiveShadow = true;
       return m;
     }
 
@@ -834,33 +839,38 @@
       const w = container.clientWidth || 640, h = container.clientHeight || 480;
 
       scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x060b16);
-      scene.fog = new THREE.Fog(0x060b16, 9, 20);
+      scene.background = new THREE.Color(0x09111f);
+      scene.fog = new THREE.Fog(0x09111f, 9, 22);
 
-      camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 40);
+      camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 45);
       renderer = new THREE.WebGLRenderer({ antialias: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(w, h);
       renderer.shadowMap.enabled = true;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.08;
       container.innerHTML = "";
       container.appendChild(renderer.domElement);
 
-      // Lights
-      scene.add(new THREE.AmbientLight(0xdbeafe, 0.65));
-      const key = new THREE.DirectionalLight(0xffffff, 1.05);
-      key.position.set(4, 7, 5);
+      // Studio 3-point + hemisphere lighting so human form looks crisp & natural
+      scene.add(new THREE.HemisphereLight(0xf1f5f9, 0x1e293b, 0.92));
+      const key = new THREE.DirectionalLight(0xfff7ed, 1.15);
+      key.position.set(3.8, 6.5, 4.8);
       key.castShadow = true;
       scene.add(key);
-      const rim = new THREE.DirectionalLight(0x38bdf8, 0.55);
-      rim.position.set(-5, 3, -4);
+      const fill = new THREE.DirectionalLight(0xbae6fd, 0.55);
+      fill.position.set(-4.5, 3.2, 2.5);
+      scene.add(fill);
+      const rim = new THREE.DirectionalLight(0x38bdf8, 0.5);
+      rim.position.set(-2, 4, -5);
       scene.add(rim);
 
-      // Gym Floor Grid
+      // Gym Floor Grid & Mat
       const grid = new THREE.GridHelper(14, 18, 0x1e3a8a, 0x0f172a);
       scene.add(grid);
-      const floor = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.MeshStandardMaterial({ color: 0x070c18, roughness: 0.9 }));
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.MeshStandardMaterial({ color: 0x0a1220, roughness: 0.92 }));
       floor.rotation.x = -Math.PI / 2;
-      floor.position.y = -0.01;
+      floor.position.y = -0.008;
       floor.receiveShadow = true;
       scene.add(floor);
 
@@ -876,17 +886,17 @@
       window.addEventListener("pointermove", (e) => {
         if (!drag3d) return;
         orbitYaw -= (e.clientX - lx) * 0.011;
-        orbitPitch = Math.max(-0.25, Math.min(1.05, orbitPitch + (e.clientY - ly) * 0.008));
+        orbitPitch = Math.max(-0.22, Math.min(1.05, orbitPitch + (e.clientY - ly) * 0.008));
         lx = e.clientX; ly = e.clientY;
       });
       window.addEventListener("pointerup", () => { drag3d = false; });
-      dom.addEventListener("wheel", (e) => { e.preventDefault(); orbitDist = Math.max(2.6, Math.min(8.5, orbitDist + e.deltaY * 0.003)); }, { passive: false });
+      dom.addEventListener("wheel", (e) => { e.preventDefault(); orbitDist = Math.max(2.4, Math.min(8.5, orbitDist + e.deltaY * 0.003)); }, { passive: false });
       dom.addEventListener("touchstart", (e) => { if (e.touches.length === 2) { pDist = Math.hypot(e.touches[1].clientX - e.touches[0].clientX, e.touches[1].clientY - e.touches[0].clientY); e.preventDefault(); } }, { passive: false });
       dom.addEventListener("touchmove", (e) => {
         if (e.touches.length === 2 && pDist) {
           e.preventDefault();
           const d = Math.hypot(e.touches[1].clientX - e.touches[0].clientX, e.touches[1].clientY - e.touches[0].clientY);
-          orbitDist = Math.max(2.6, Math.min(8.5, orbitDist * (pDist / d)));
+          orbitDist = Math.max(2.4, Math.min(8.5, orbitDist * (pDist / d)));
           pDist = d;
         }
       }, { passive: false });
@@ -912,136 +922,263 @@
       const isF = STATE.currentGender === "female";
       const root = new THREE.Group();
 
-      // Pelvis / Hips pivot (standing height = 0.04 + 0.46 + 0.46 + 0.06 = 1.02m)
+      // Pelvis / Athletic Shorts + dual sculpted glutes
       const hips = new THREE.Group();
-      hips.position.y = 1.02;
+      hips.position.y = 0.98;
       root.add(hips);
-      const hipMesh = new THREE.Mesh(new THREE.SphereGeometry(isF ? 0.185 : 0.158, 18, 14), matSkin.clone());
-      hipMesh.scale.set(isF ? 1.24 : 1.08, 0.72, isF ? 0.94 : 0.85);
-      hips.add(hipMesh);
 
-      // Torso pivot
+      const pelvis = makeLathe([
+        [0.01, -0.10],
+        [isF ? 0.165 : 0.15, -0.07],
+        [isF ? 0.175 : 0.152, 0.0],
+        [isF ? 0.145 : 0.142, 0.085],
+        [0.01, 0.10]
+      ], 20, matShorts);
+      pelvis.scale.set(1.06, 1.0, 0.78);
+      hips.add(pelvis);
+
+      // Left & right sculpted gluteus maximus
+      const gluteGeo = new THREE.SphereGeometry(isF ? 0.095 : 0.082, 16, 14);
+      const gluteL = new THREE.Mesh(gluteGeo, matShorts);
+      gluteL.scale.set(0.95, 1.02, 1.08);
+      gluteL.position.set(isF ? -0.078 : -0.07, -0.015, -0.075);
+      const gluteR = gluteL.clone();
+      gluteR.position.x = isF ? 0.078 : 0.07;
+      hips.add(gluteL, gluteR);
+
+      // Sculpted Torso (real V-taper for male, athletic hourglass for female)
       const torso = new THREE.Group();
-      torso.position.y = 0.08;
+      torso.position.y = 0.06;
       hips.add(torso);
-      const chest = makeLimbMesh(isF ? 0.185 : 0.225, isF ? 0.135 : 0.165, 0.56);
-      chest.position.y = 0.29;
-      chest.scale.z = 0.68;
-      torso.add(chest);
 
-      // Back / Lat Sculpt
-      const lats = makeLimbMesh(isF ? 0.175 : 0.215, isF ? 0.118 : 0.145, 0.38);
-      lats.position.set(0, 0.36, -0.055);
-      lats.scale.z = 0.45;
-      torso.add(lats);
+      const torsoMesh = makeLathe([
+        [isF ? 0.138 : 0.142, 0.0],
+        [isF ? 0.118 : 0.140, 0.12],
+        [isF ? 0.132 : 0.162, 0.24],
+        [isF ? 0.162 : 0.205, 0.40],
+        [isF ? 0.168 : 0.212, 0.49],
+        [isF ? 0.095 : 0.125, 0.56],
+        [0.055, 0.59]
+      ], 24, matSkin);
+      torsoMesh.scale.set(1.08, 1.0, 0.68);
+      torso.add(torsoMesh);
 
-      // Pectorals
-      const pec = new THREE.Mesh(new THREE.SphereGeometry(isF ? 0.11 : 0.102, 16, 12), matSkin.clone());
-      pec.scale.set(1.52, 0.72, 0.62);
-      pec.position.set(0, 0.43, 0.105);
-      torso.add(pec);
+      // Separate sculpted Left & Right Pectorals
+      const pecGeo = new THREE.SphereGeometry(isF ? 0.082 : 0.088, 16, 14);
+      const pecL = new THREE.Mesh(pecGeo, matSkin);
+      pecL.scale.set(1.12, 0.72, 0.68);
+      pecL.position.set(isF ? -0.074 : -0.086, 0.415, 0.105);
+      const pecR = pecL.clone();
+      pecR.position.x = isF ? 0.074 : 0.086;
+      torso.add(pecL, pecR);
 
-      // Head & Hair
+      // Subtle sculpted 6-pack abs cluster
+      const absGroup = new THREE.Group();
+      for (let row = 0; row < 3; row++) {
+        for (const side of [-1, 1]) {
+          const ab = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 8), matSkin);
+          ab.scale.set(1.08, 0.85, 0.45);
+          ab.position.set(side * 0.036, 0.14 + row * 0.07, 0.102 - row * 0.004);
+          absGroup.add(ab);
+        }
+      }
+      torso.add(absGroup);
+
+      // Sculpted Left & Right Lats + Trapezius slope on back
+      const latGeo = new THREE.SphereGeometry(isF ? 0.09 : 0.11, 14, 12);
+      const latL = new THREE.Mesh(latGeo, matSkin);
+      latL.scale.set(0.85, 1.45, 0.52);
+      latL.position.set(isF ? -0.105 : -0.125, 0.34, -0.072);
+      latL.rotation.z = 0.24;
+      const latR = latL.clone();
+      latR.position.x = isF ? 0.105 : 0.125;
+      latR.rotation.z = -0.24;
+      torso.add(latL, latR);
+
+      // Female sports bra top band for clear human athletic look
+      if (isF) {
+        const bra = makeLathe([[0.135, 0.33], [0.165, 0.43], [0.155, 0.49]], 22, matShorts);
+        bra.scale.set(1.09, 1.0, 0.72);
+        torso.add(bra);
+      }
+
+      // Neck column & sculpted head (cranium + jaw + nose + ears + hair)
+      const neck = makeLathe([[0.068, 0.0], [0.056, 0.06], [0.054, 0.12]], 16, matSkin);
+      neck.position.set(0, 0.54, 0.008);
+      torso.add(neck);
+
       const head = new THREE.Group();
-      head.position.set(0, 0.70, 0);
+      head.position.set(0, 0.715, 0.012);
       torso.add(head);
-      head.add(new THREE.Mesh(new THREE.SphereGeometry(0.112, 18, 16), matSkin));
-      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.115, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.58), matHair);
-      hair.position.set(0, 0.015, -0.015);
+
+      const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.102, 22, 18), matSkin);
+      cranium.scale.set(0.88, 1.12, 0.98);
+      head.add(cranium);
+
+      const jaw = new THREE.Mesh(new THREE.SphereGeometry(0.072, 16, 12), matSkin);
+      jaw.scale.set(0.88, 0.92, 0.92);
+      jaw.position.set(0, -0.055, 0.028);
+      head.add(jaw);
+
+      const nose = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.048, 8), matSkin);
+      nose.rotation.x = Math.PI / 2;
+      nose.position.set(0, -0.012, 0.102);
+      head.add(nose);
+
+      // Subtle sculpted ears
+      const earGeo = new THREE.SphereGeometry(0.022, 8, 8);
+      const earL = new THREE.Mesh(earGeo, matSkin); earL.scale.set(0.45, 1.0, 0.7); earL.position.set(-0.088, -0.005, -0.005);
+      const earR = earL.clone(); earR.position.x = 0.088;
+      head.add(earL, earR);
+
+      // Hair cap
+      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.106, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.57), matHair);
+      hair.scale.set(0.91, 1.10, 1.01);
+      hair.position.set(0, 0.012, -0.008);
       head.add(hair);
       if (isF) {
-        const pony = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.052, 0.21, 10), matHair);
-        pony.position.set(0, -0.05, -0.135);
-        pony.rotation.x = 0.38;
+        const pony = makeLathe([[0.024, 0.0], [0.042, -0.09], [0.032, -0.20], [0.01, -0.24]], 12, matHair);
+        pony.position.set(0, 0.01, -0.10);
+        pony.rotation.x = -0.35;
         head.add(pony);
       }
 
-      // Arms with exact hand anchors for gripping bars / dumbbells / cables
-      const sx = isF ? 0.225 : 0.265;
+      // Sculpted Anatomical Arms (deltoid cap -> biceps/triceps belly -> elbow -> tapered forearm -> sculpted hand)
+      const sx = isF ? 0.205 : 0.248;
       function makeArm(side) {
         const sh = new THREE.Group();
         sh.rotation.order = "XYZ";
-        sh.position.set(side * sx, 0.51, 0);
+        sh.position.set(side * sx, 0.495, 0);
         torso.add(sh);
-        const delt = new THREE.Mesh(new THREE.SphereGeometry(isF ? 0.064 : 0.076, 14, 12), matSkin.clone());
+
+        const delt = new THREE.Mesh(new THREE.SphereGeometry(isF ? 0.062 : 0.074, 16, 14), matSkin);
+        delt.scale.set(0.96, 1.12, 0.96);
         sh.add(delt);
-        const upper = makeLimbMesh(isF ? 0.05 : 0.06, isF ? 0.043 : 0.05, 0.31);
-        upper.position.y = -0.155;
+
+        const upper = makeLathe([
+          [0.01, 0.0],
+          [isF ? 0.047 : 0.056, -0.04],
+          [isF ? 0.050 : 0.061, -0.14],
+          [isF ? 0.042 : 0.049, -0.25],
+          [isF ? 0.038 : 0.044, -0.30]
+        ], 16, matSkin);
         sh.add(upper);
+
         const el = new THREE.Group();
         el.rotation.order = "XYZ";
-        el.position.y = -0.31;
+        el.position.y = -0.30;
         sh.add(el);
-        const elbowCap = new THREE.Mesh(new THREE.SphereGeometry(isF ? 0.043 : 0.049, 10, 8), matSkin);
-        el.add(elbowCap);
-        const fore = makeLimbMesh(isF ? 0.043 : 0.048, 0.033, 0.27);
-        fore.position.y = -0.135;
+
+        const fore = makeLathe([
+          [isF ? 0.038 : 0.044, 0.0],
+          [isF ? 0.041 : 0.047, -0.06],
+          [isF ? 0.034 : 0.038, -0.17],
+          [0.025, -0.26]
+        ], 14, matSkin);
         el.add(fore);
-        const hand = new THREE.Mesh(new THREE.SphereGeometry(0.038, 10, 8), matDark);
-        hand.position.set(0, -0.27, 0);
+
+        const hand = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.078, 0.032), matSkin);
+        hand.position.set(0, -0.295, 0);
         el.add(hand);
+
         return { sh, delt, upper, el, fore, hand };
       }
       const armL = makeArm(-1), armR = makeArm(1);
 
-      // Legs with proper ankle pivot so feet stay FLAT on the floor
-      const hx = isF ? 0.125 : 0.11;
+      // Sculpted Anatomical Legs (athletic quad/hamstring -> knee -> diamond calf -> ankle -> sneaker)
+      const hx = isF ? 0.112 : 0.102;
       function makeLeg(side) {
         const hp = new THREE.Group();
         hp.rotation.order = "XYZ";
         hp.position.set(side * hx, -0.04, 0);
         hips.add(hp);
-        const hipCap = new THREE.Mesh(new THREE.SphereGeometry(isF ? 0.075 : 0.072, 10, 8), matSkin);
-        hp.add(hipCap);
-        const thigh = makeLimbMesh(isF ? 0.09 : 0.088, 0.065, 0.46);
-        thigh.position.y = -0.23;
+
+        const thigh = makeLathe([
+          [isF ? 0.088 : 0.085, 0.0],
+          [isF ? 0.094 : 0.092, -0.10],
+          [isF ? 0.082 : 0.080, -0.24],
+          [isF ? 0.060 : 0.062, -0.40],
+          [0.052, -0.44]
+        ], 18, matSkin);
         hp.add(thigh);
+
+        // Athletic compression short cuff covering upper thigh
+        const cuff = makeLathe([
+          [isF ? 0.091 : 0.088, 0.0],
+          [isF ? 0.096 : 0.094, -0.10],
+          [isF ? 0.087 : 0.085, -0.17]
+        ], 18, matShorts);
+        hp.add(cuff);
+
         const kn = new THREE.Group();
         kn.rotation.order = "XYZ";
-        kn.position.y = -0.46;
+        kn.position.y = -0.44;
         hp.add(kn);
-        const kneeCap = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), matSkin);
-        kn.add(kneeCap);
-        const calf = makeLimbMesh(isF ? 0.062 : 0.065, 0.04, 0.46);
-        calf.position.y = -0.23;
+
+        const patella = new THREE.Mesh(new THREE.SphereGeometry(0.048, 12, 10), matSkin);
+        patella.position.set(0, 0, 0.015);
+        kn.add(patella);
+
+        const calf = makeLathe([
+          [0.050, 0.0],
+          [isF ? 0.058 : 0.063, -0.11],
+          [isF ? 0.053 : 0.057, -0.20],
+          [0.036, -0.36],
+          [0.032, -0.44]
+        ], 16, matSkin);
         kn.add(calf);
+
         const ankle = new THREE.Group();
         ankle.rotation.order = "XYZ";
-        ankle.position.y = -0.46;
+        ankle.position.y = -0.44;
         kn.add(ankle);
-        const foot = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.056, 0.21), matDark);
-        foot.position.set(0, -0.028, 0.062);
-        ankle.add(foot);
-        return { hp, thigh, kn, calf, ankle, foot };
+
+        // Sculpted athletic sneaker
+        const foot = new THREE.Mesh(new THREE.BoxGeometry(0.088, 0.052, 0.215), matShoe);
+        foot.position.set(0, -0.026, 0.062);
+        const sole = new THREE.Mesh(new THREE.BoxGeometry(0.094, 0.018, 0.225), matSole);
+        sole.position.set(0, -0.052, 0.062);
+        ankle.add(foot, sole);
+
+        return { hp, thigh, kn, calf, ankle, foot, sole };
       }
       const legL = makeLeg(-1), legR = makeLeg(1);
 
       scene.add(root);
-      athlete = { root, hips, torso, chest, lats, pec, hipMesh, head, armL, armR, legL, legR };
+      athlete = { root, hips, torso, torsoMesh, pecL, pecR, absGroup, latL, latR, gluteL, gluteR, head, armL, armR, legL, legR };
     }
 
     function applyMuscleHighlights3D(ex, intensity) {
       const pSet = new Set(ex.primary || []);
       const sSet = new Set(ex.secondary || []);
-      const tint = (mesh, keys) => {
-        const isP = keys.some(k => pSet.has(k));
-        const isS = keys.some(k => sSet.has(k));
-        if (isP) { mesh.material = matPrimary; matPrimary.emissiveIntensity = 0.45 + 0.65 * intensity; }
-        else if (isS) { mesh.material = matSecondary; matSecondary.emissiveIntensity = 0.35 + 0.45 * intensity; }
-        else { mesh.material = matSkin; }
+      const pickMat = (keys, fallback) => {
+        if (keys.some(k => pSet.has(k))) { matPrimary.emissiveIntensity = 0.42 + 0.58 * intensity; return matPrimary; }
+        if (keys.some(k => sSet.has(k))) { matSecondary.emissiveIntensity = 0.30 + 0.40 * intensity; return matSecondary; }
+        return fallback;
       };
-      tint(athlete.pec, ["pectoralis"]);
-      tint(athlete.lats, ["latissimus", "trapezius", "teres", "infraspinatus"]);
-      tint(athlete.chest, ["rectus_abd", "obliques", "erector"]);
-      tint(athlete.hipMesh, ["gluteus_max", "gluteus_med"]);
+      const pecMat = pickMat(["pectoralis"], matSkin);
+      athlete.pecL.material = pecMat; athlete.pecR.material = pecMat;
+
+      const latMat = pickMat(["latissimus", "trapezius", "teres", "infraspinatus"], matSkin);
+      athlete.latL.material = latMat; athlete.latR.material = latMat;
+
+      const abMat = pickMat(["rectus_abd", "obliques"], matSkin);
+      athlete.absGroup.children.forEach(c => { c.material = abMat; });
+
+      const erectorMat = pickMat(["erector"], matSkin);
+      athlete.torsoMesh.material = (erectorMat === matPrimary) ? matPrimary : matSkin;
+
+      const gluteMat = pickMat(["gluteus_max", "gluteus_med"], matShorts);
+      athlete.gluteL.material = gluteMat; athlete.gluteR.material = gluteMat;
+
       [athlete.armL, athlete.armR].forEach(a => {
-        tint(a.delt, ["deltoid"]);
-        tint(a.upper, ["biceps", "triceps", "brachialis"]);
-        tint(a.fore, ["forearm_flex", "forearm_ext"]);
+        a.delt.material = pickMat(["deltoid"], matSkin);
+        a.upper.material = pickMat(["biceps", "triceps", "brachialis"], matSkin);
+        a.fore.material = pickMat(["forearm_flex", "forearm_ext"], matSkin);
       });
       [athlete.legL, athlete.legR].forEach(l => {
-        tint(l.thigh, ["quadriceps", "hamstrings", "adductors"]);
-        tint(l.calf, ["gastrocnemius", "soleus", "tibialis"]);
+        l.thigh.material = pickMat(["quadriceps", "hamstrings", "adductors"], matSkin);
+        l.calf.material = pickMat(["gastrocnemius", "soleus", "tibialis"], matSkin);
       });
     }
 
@@ -1055,13 +1192,12 @@
 
     function groundFeetToY(targetFloorY, extraAnklePitch = 0) {
       const { root, hips, legL, legR } = athlete;
-      // Keep feet level with floor regardless of hip/knee flexion
       legL.ankle.rotation.x = -(hips.rotation.x + legL.hp.rotation.x + legL.kn.rotation.x) + extraAnklePitch;
       legR.ankle.rotation.x = -(hips.rotation.x + legR.hp.rotation.x + legR.kn.rotation.x) + extraAnklePitch;
       root.updateMatrixWorld(true);
-      legL.foot.getWorldPosition(_tmpV1);
-      legR.foot.getWorldPosition(_tmpV2);
-      const minSoleY = Math.min(_tmpV1.y, _tmpV2.y) - 0.028;
+      legL.sole.getWorldPosition(_tmpV1);
+      legR.sole.getWorldPosition(_tmpV2);
+      const minSoleY = Math.min(_tmpV1.y, _tmpV2.y) - 0.009;
       hips.position.y += (targetFloorY - minSoleY);
       root.updateMatrixWorld(true);
     }
@@ -1079,14 +1215,14 @@
 
       // Full joint reset every frame
       root.position.set(0, 0, 0); root.rotation.set(0, 0, 0);
-      hips.position.set(0, 1.02, 0); hips.rotation.set(0, 0, 0);
+      hips.position.set(0, 0.98, 0); hips.rotation.set(0, 0, 0);
       torso.rotation.set(0, 0, 0);
       [armL, armR].forEach(a => { a.sh.rotation.set(0, 0, 0); a.el.rotation.set(0, 0, 0); });
       [legL, legR].forEach(l => { l.hp.rotation.set(0, 0, 0); l.kn.rotation.set(0, 0, 0); l.ankle.rotation.set(0, 0, 0); });
 
-      const addBox = (w, h, d, x, y, z, mat) => {
+      const addBox = (w, h, d, x, y, z, mat, rx = 0, ry = 0, rz = 0) => {
         const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-        m.position.set(x, y, z); machineGroup.add(m); return m;
+        m.position.set(x, y, z); m.rotation.set(rx, ry, rz); machineGroup.add(m); return m;
       };
       const addCyl = (r, h, x, y, z, mat, rx = 0, rz = 0) => {
         const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 16), mat);
@@ -1103,190 +1239,402 @@
         machineGroup.add(m);
       };
       const addBarbell = (y, z) => {
-        addCyl(0.022, 1.9, 0, y, z, matSteel, 0, Math.PI / 2);
-        addCyl(0.22, 0.06, -0.78, y, z, matDark, 0, Math.PI / 2);
-        addCyl(0.22, 0.06, 0.78, y, z, matDark, 0, Math.PI / 2);
-        addCyl(0.18, 0.05, -0.86, y, z, matPrimary, 0, Math.PI / 2);
-        addCyl(0.18, 0.05, 0.86, y, z, matPrimary, 0, Math.PI / 2);
+        addCyl(0.02, 1.85, 0, y, z, matSteel, 0, Math.PI / 2);
+        addCyl(0.20, 0.055, -0.76, y, z, matDark, 0, Math.PI / 2);
+        addCyl(0.20, 0.055, 0.76, y, z, matDark, 0, Math.PI / 2);
+        addCyl(0.16, 0.045, -0.84, y, z, matPrimary, 0, Math.PI / 2);
+        addCyl(0.16, 0.045, 0.84, y, z, matPrimary, 0, Math.PI / 2);
       };
-      const addHandDumbbell = (handMesh, rotX = 0, rotZ = Math.PI / 2) => {
+      const addHandDumbbell = (handMesh, rx = 0, rz = Math.PI / 2) => {
         root.updateMatrixWorld(true);
         handMesh.getWorldPosition(_tmpV1);
-        const g = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.16, 12), matDark);
-        g.position.copy(_tmpV1);
-        g.rotation.set(rotX, 0, rotZ);
-        machineGroup.add(g);
+        addCyl(0.048, 0.16, _tmpV1.x, _tmpV1.y, _tmpV1.z, matDark, rx, rz);
       };
 
-      if (ex.anim === "pulldown") {
-        // Seated Lat Pulldown Machine Tower + Moving Weight Stack
-        addBox(0.12, 2.35, 0.12, 0, 1.175, 1.12, matSteel);
-        addBox(0.12, 0.12, 1.25, 0, 2.32, 0.55, matSteel);
-        const stackLift = p * 0.42;
-        for (let i = 0; i < 6; i++) {
-          addBox(0.42, 0.08, 0.24, 0, 0.34 + i * 0.11 + stackLift, 1.12, i > 3 ? matPrimary : matDark);
-        }
-        // Seat & thigh pad
-        addBox(0.48, 0.08, 0.44, 0, 0.50, 0.0, matPad);
-        addBox(0.1, 0.48, 0.1, 0, 0.24, 0.0, matSteel);
-        addCyl(0.068, 0.56, 0, 0.64, 0.34, matPad, 0, Math.PI / 2);
-
-        // Athlete seated cleanly with feet flat on floor
-        hips.position.set(0, 0.56, 0);
-        legL.hp.rotation.x = -1.52; legL.kn.rotation.x = 1.52;
-        legR.hp.rotation.x = -1.52; legR.kn.rotation.x = 1.52;
-        groundFeetToY(0);
-
-        torso.rotation.x = -0.06 - p * 0.16;
-        // Wide overhead grip pulling down to upper chest
-        armL.sh.rotation.set(-2.95 + p * 1.45, 0, -0.32 - p * 0.28);
-        armR.sh.rotation.set(-2.95 + p * 1.45, 0, 0.32 + p * 0.28);
-        armL.el.rotation.x = -0.15 - p * 1.32;
-        armR.el.rotation.x = -0.15 - p * 1.32;
-
-        // Snap pulldown bar & cable straight to the hands!
-        const mid = getHandMidpoint(_tmpMid);
-        addCyl(0.02, 1.15, 0, mid.y, mid.z, matSteel, 0, Math.PI / 2);
-        addCable(0, 2.28, 0.12, 0, mid.y, mid.z);
-
-      } else if (ex.anim === "bench") {
-        // Flat Bench Press Station
-        addBox(0.36, 0.08, 1.36, 0, 0.46, 0, matPad);
-        addBox(0.08, 0.46, 0.08, 0, 0.23, -0.5, matSteel);
-        addBox(0.08, 0.46, 0.08, 0, 0.23, 0.5, matSteel);
-        addBox(0.08, 1.18, 0.08, -0.56, 0.59, -0.42, matSteel);
-        addBox(0.08, 1.18, 0.08, 0.56, 0.59, -0.42, matSteel);
-
-        // Athlete supine on bench (head at -Z, feet on floor at +Z)
-        hips.position.set(0, 0.56, 0.28);
+      const a = ex.anim;
+      if (a === "bench") {
+        // Flat Barbell Bench Press
+        addBox(0.34, 0.08, 1.32, 0, 0.45, 0, matPad);
+        addBox(0.07, 0.45, 0.07, 0, 0.225, -0.48, matSteel);
+        addBox(0.07, 0.45, 0.07, 0, 0.225, 0.48, matSteel);
+        addBox(0.07, 1.15, 0.07, -0.54, 0.575, -0.42, matSteel);
+        addBox(0.07, 1.15, 0.07, 0.54, 0.575, -0.42, matSteel);
+        hips.position.set(0, 0.55, 0.26);
         torso.rotation.x = -Math.PI / 2;
-        // FIXED: forward thighs (-1.28) + downward calves (+1.28), feet flat on floor!
-        legL.hp.rotation.x = -1.28; legL.kn.rotation.x = 1.28;
-        legR.hp.rotation.x = -1.28; legR.kn.rotation.x = 1.28;
-        legL.hp.rotation.z = -0.14; legR.hp.rotation.z = 0.14;
+        legL.hp.rotation.x = -1.26; legL.kn.rotation.x = 1.26; legL.hp.rotation.z = -0.15;
+        legR.hp.rotation.x = -1.26; legR.kn.rotation.x = 1.26; legR.hp.rotation.z = 0.15;
         groundFeetToY(0);
-
-        // Arms press vertically UP (+Y in world = -PI/2 in supine torso local)
         armL.sh.rotation.set(-Math.PI / 2, 0, -0.35 + p * 0.28);
         armR.sh.rotation.set(-Math.PI / 2, 0, 0.35 - p * 0.28);
         armL.el.rotation.x = -1.35 + p * 1.25;
         armR.el.rotation.x = -1.35 + p * 1.25;
-
-        // Snap barbell directly to hands midpoint
         const mid = getHandMidpoint(_tmpMid);
         addBarbell(mid.y, mid.z);
 
-      } else if (ex.anim === "squat") {
-        // Power Rack + Back Squat
-        addBox(0.09, 2.25, 0.09, -0.72, 1.125, -0.36, matSteel);
-        addBox(0.09, 2.25, 0.09, 0.72, 1.125, -0.36, matSteel);
-        addBox(1.52, 0.09, 0.09, 0, 2.22, -0.36, matSteel);
-
-        const d = 1 - p; // 0 = standing, 1 = bottom squat
-        torso.rotation.x = d * 0.42;
-        legL.hp.rotation.x = -d * 1.28; legL.kn.rotation.x = d * 1.42;
-        legR.hp.rotation.x = -d * 1.28; legR.kn.rotation.x = d * 1.42;
-        legL.hp.rotation.z = -0.06; legR.hp.rotation.z = 0.06;
+      } else if (a === "incline_bench") {
+        // 30° Incline Dumbbell Press
+        addBox(0.34, 0.08, 0.52, 0, 0.44, 0.25, matPad);
+        addBox(0.34, 0.08, 0.85, 0, 0.68, -0.25, matPad, -0.55);
+        addBox(0.07, 0.44, 0.07, 0, 0.22, 0.35, matSteel);
+        addBox(0.07, 0.72, 0.07, 0, 0.36, -0.45, matSteel);
+        hips.position.set(0, 0.54, 0.20);
+        torso.rotation.x = -0.95; // 35° reclined!
+        legL.hp.rotation.x = -1.25; legL.kn.rotation.x = 1.25; legL.hp.rotation.z = -0.14;
+        legR.hp.rotation.x = -1.25; legR.kn.rotation.x = 1.25; legR.hp.rotation.z = 0.14;
         groundFeetToY(0);
+        armL.sh.rotation.set(-2.1 + p * 0.15, 0, -0.32 + p * 0.26);
+        armR.sh.rotation.set(-2.1 + p * 0.15, 0, 0.32 - p * 0.26);
+        armL.el.rotation.x = -1.35 + p * 1.25;
+        armR.el.rotation.x = -1.35 + p * 1.25;
+        addHandDumbbell(armL.hand);
+        addHandDumbbell(armR.hand);
 
-        // Hands tucked up holding bar across upper back
-        armL.sh.rotation.set(-0.9, 0, -0.65);
-        armR.sh.rotation.set(-0.9, 0, 0.65);
-        armL.el.rotation.x = -1.75;
-        armR.el.rotation.x = -1.75;
+      } else if (a === "db_fly") {
+        // Dumbbell Chest Fly (wide hugging arc)
+        addBox(0.34, 0.08, 1.32, 0, 0.45, 0, matPad);
+        addBox(0.07, 0.45, 0.07, 0, 0.225, -0.48, matSteel);
+        addBox(0.07, 0.45, 0.07, 0, 0.225, 0.48, matSteel);
+        hips.position.set(0, 0.55, 0.26);
+        torso.rotation.x = -Math.PI / 2;
+        legL.hp.rotation.x = -1.26; legL.kn.rotation.x = 1.26; legL.hp.rotation.z = -0.15;
+        legR.hp.rotation.x = -1.26; legR.kn.rotation.x = 1.26; legR.hp.rotation.z = 0.15;
+        groundFeetToY(0);
+        const spread = 1.25 - p * 1.05;
+        armL.sh.rotation.set(-Math.PI / 2, 0, -spread);
+        armR.sh.rotation.set(-Math.PI / 2, 0, spread);
+        armL.el.rotation.x = -0.25;
+        armR.el.rotation.x = -0.25;
+        addHandDumbbell(armL.hand, Math.PI / 2, 0);
+        addHandDumbbell(armR.hand, Math.PI / 2, 0);
 
-        // Attach barbell cleanly behind shoulders
+      } else if (a === "crossover") {
+        // Dual High-Pulley Cable Crossover
+        addBox(0.12, 2.3, 0.12, -1.25, 1.15, -0.22, matSteel);
+        addBox(0.12, 2.3, 0.12, 1.25, 1.15, -0.22, matSteel);
+        addBox(2.6, 0.10, 0.10, 0, 2.26, -0.22, matSteel);
+        for (let i = 0; i < 5; i++) {
+          addBox(0.28, 0.07, 0.18, -1.25, 0.35 + i * 0.11 + p * 0.28, -0.22, i > 2 ? matPrimary : matDark);
+          addBox(0.28, 0.07, 0.18, 1.25, 0.35 + i * 0.11 + p * 0.28, -0.22, i > 2 ? matPrimary : matDark);
+        }
+        groundFeetToY(0);
+        torso.rotation.x = 0.22;
+        legL.hp.rotation.x = -0.18; legL.kn.rotation.x = 0.22;
+        legR.hp.rotation.x = 0.12; legR.kn.rotation.x = 0.08;
+        groundFeetToY(0);
+        armL.sh.rotation.set(-0.95 - p * 0.15, 0, -1.15 + p * 1.10);
+        armR.sh.rotation.set(-0.95 - p * 0.15, 0, 1.15 - p * 1.10);
+        armL.el.rotation.x = -0.25; armR.el.rotation.x = -0.25;
         root.updateMatrixWorld(true);
-        _tmpV1.set(0, 0.56, -0.10);
-        torso.localToWorld(_tmpV1);
-        addBarbell(_tmpV1.y, _tmpV1.z);
+        armL.hand.getWorldPosition(_tmpV1);
+        armR.hand.getWorldPosition(_tmpV2);
+        addCable(-1.20, 2.05, -0.20, _tmpV1.x, _tmpV1.y, _tmpV1.z);
+        addCable(1.20, 2.05, -0.20, _tmpV2.x, _tmpV2.y, _tmpV2.z);
 
-      } else if (ex.anim === "deadlift" || ex.anim === "swing") {
-        const d = 1 - p;
-        torso.rotation.x = d * 0.90;
-        legL.hp.rotation.x = -d * 0.70; legL.kn.rotation.x = d * 0.36;
-        legR.hp.rotation.x = -d * 0.70; legR.kn.rotation.x = d * 0.36;
+      } else if (a === "dip") {
+        // Parallel Dip Bars
+        addBox(0.06, 1.22, 0.06, -0.34, 0.61, 0.28, matSteel);
+        addBox(0.06, 1.22, 0.06, 0.34, 0.61, 0.28, matSteel);
+        addCyl(0.028, 0.72, -0.34, 1.22, 0, matDark, Math.PI / 2);
+        addCyl(0.028, 0.72, 0.34, 1.22, 0, matDark, Math.PI / 2);
+        hips.position.set(0, 0.92 + p * 0.30, 0);
+        torso.rotation.x = 0.26;
+        legL.hp.rotation.x = -0.15; legL.kn.rotation.x = 1.25;
+        legR.hp.rotation.x = -0.15; legR.kn.rotation.x = 1.25;
+        armL.sh.rotation.set(0.35 - p * 0.42, 0, -0.28);
+        armR.sh.rotation.set(0.35 - p * 0.42, 0, 0.28);
+        armL.el.rotation.x = -1.65 + p * 1.48;
+        armR.el.rotation.x = -1.65 + p * 1.48;
+
+      } else if (a === "pushup") {
+        // Floor Push-up (real plank line!)
+        hips.position.set(0, 0.34 + p * 0.22, -0.15);
+        hips.rotation.x = Math.PI / 2 - 0.14;
+        armL.sh.rotation.set(-1.35 + p * 0.12, 0, -0.24);
+        armR.sh.rotation.set(-1.35 + p * 0.12, 0, 0.24);
+        armL.el.rotation.x = -1.35 + p * 1.22;
+        armR.el.rotation.x = -1.35 + p * 1.22;
+        legL.ankle.rotation.x = -Math.PI / 2;
+        legR.ankle.rotation.x = -Math.PI / 2;
+
+      } else if (a === "pulldown") {
+        // Seated Lat Pulldown Machine
+        addBox(0.12, 2.35, 0.12, 0, 1.175, 1.12, matSteel);
+        addBox(0.12, 0.12, 1.25, 0, 2.32, 0.55, matSteel);
+        for (let i = 0; i < 6; i++) addBox(0.42, 0.08, 0.24, 0, 0.34 + i * 0.11 + p * 0.40, 1.12, i > 3 ? matPrimary : matDark);
+        addBox(0.46, 0.08, 0.44, 0, 0.48, 0, matPad);
+        addBox(0.1, 0.48, 0.1, 0, 0.24, 0, matSteel);
+        addCyl(0.064, 0.54, 0, 0.62, 0.34, matPad, 0, Math.PI / 2);
+        hips.position.set(0, 0.54, 0);
+        legL.hp.rotation.x = -1.52; legL.kn.rotation.x = 1.52;
+        legR.hp.rotation.x = -1.52; legR.kn.rotation.x = 1.52;
         groundFeetToY(0);
+        torso.rotation.x = -0.05 - p * 0.16;
+        armL.sh.rotation.set(-2.92 + p * 1.42, 0, -0.32 - p * 0.26);
+        armR.sh.rotation.set(-2.92 + p * 1.42, 0, 0.32 + p * 0.26);
+        armL.el.rotation.x = -0.15 - p * 1.32;
+        armR.el.rotation.x = -0.15 - p * 1.32;
+        const mid = getHandMidpoint(_tmpMid);
+        addCyl(0.02, 1.15, 0, mid.y, mid.z, matSteel, 0, Math.PI / 2);
+        addCable(0, 2.28, 0.12, 0, mid.y, mid.z);
 
-        if (ex.anim === "swing") {
+      } else if (a === "pullup") {
+        // Overhead Pull-up / Chin-up Bar (body suspended)
+        addBox(0.08, 2.38, 0.08, -0.78, 1.19, 0, matSteel);
+        addBox(0.08, 2.38, 0.08, 0.78, 1.19, 0, matSteel);
+        addCyl(0.026, 1.62, 0, 2.32, 0, matDark, 0, Math.PI / 2);
+        hips.position.set(0, 1.05 + p * 0.44, 0);
+        legL.hp.rotation.x = -0.12; legL.kn.rotation.x = 0.85;
+        legR.hp.rotation.x = -0.12; legR.kn.rotation.x = 0.85;
+        torso.rotation.x = -0.06 - p * 0.10;
+        const narrow = ex.name.toLowerCase().includes("chin");
+        armL.sh.rotation.set(-3.0 + p * 1.35, 0, narrow ? -0.10 : -0.35 - p * 0.20);
+        armR.sh.rotation.set(-3.0 + p * 1.35, 0, narrow ? 0.10 : 0.35 + p * 0.20);
+        armL.el.rotation.x = -0.12 - p * 1.48;
+        armR.el.rotation.x = -0.12 - p * 1.48;
+
+      } else if (a === "bent_row") {
+        // Barbell Bent-Over Row
+        torso.rotation.x = 0.78;
+        legL.hp.rotation.x = -0.45; legL.kn.rotation.x = 0.42;
+        legR.hp.rotation.x = -0.45; legR.kn.rotation.x = 0.42;
+        groundFeetToY(0);
+        armL.sh.rotation.set(-0.78 + p * 0.85, 0, -0.16);
+        armR.sh.rotation.set(-0.78 + p * 0.85, 0, 0.16);
+        armL.el.rotation.x = -0.12 - p * 1.35;
+        armR.el.rotation.x = -0.12 - p * 1.35;
+        const mid = getHandMidpoint(_tmpMid);
+        addBarbell(mid.y, mid.z);
+
+      } else if (a === "row") {
+        // Seated Cable Row Machine
+        addBox(0.12, 1.72, 0.12, 0, 0.86, 1.38, matSteel);
+        for (let i = 0; i < 6; i++) addBox(0.38, 0.08, 0.22, 0, 0.30 + i * 0.11 + p * 0.36, 1.38, i > 3 ? matPrimary : matDark);
+        addBox(0.45, 0.08, 0.88, 0, 0.36, -0.05, matPad);
+        addBox(0.1, 0.36, 0.1, 0, 0.18, -0.25, matSteel);
+        hips.position.set(0, 0.44, -0.22);
+        legL.hp.rotation.x = -1.48; legL.kn.rotation.x = 0.52;
+        legR.hp.rotation.x = -1.48; legR.kn.rotation.x = 0.52;
+        groundFeetToY(0);
+        torso.rotation.x = 0.16 - p * 0.24;
+        armL.sh.rotation.set(-1.35 + p * 0.92, 0, -0.16);
+        armR.sh.rotation.set(-1.35 + p * 0.92, 0, 0.16);
+        armL.el.rotation.x = -0.15 - p * 1.15;
+        armR.el.rotation.x = -0.15 - p * 1.15;
+        const mid = getHandMidpoint(_tmpMid);
+        addCyl(0.02, 0.32, 0, mid.y, mid.z, matSteel, 0, Math.PI / 2);
+        addCable(0, 0.86, 1.30, 0, mid.y, mid.z);
+
+      } else if (a === "face_pull") {
+        // High Cable Face Pull
+        addBox(0.12, 2.2, 0.12, 0, 1.1, 1.05, matSteel);
+        for (let i = 0; i < 5; i++) addBox(0.36, 0.07, 0.2, 0, 0.3 + i * 0.11 + p * 0.32, 1.05, i > 2 ? matPrimary : matDark);
+        groundFeetToY(0);
+        torso.rotation.x = -0.08 * p;
+        armL.sh.rotation.set(-1.55, 0, -0.20 - p * 0.75);
+        armR.sh.rotation.set(-1.55, 0, 0.20 + p * 0.75);
+        armL.el.rotation.x = -0.15 - p * 1.45;
+        armR.el.rotation.x = -0.15 - p * 1.45;
+        const mid = getHandMidpoint(_tmpMid);
+        addCable(0, 1.62, 1.0, 0, mid.y, mid.z);
+
+      } else if (a === "deadlift" || a === "swing") {
+        const d = 1 - p;
+        torso.rotation.x = d * 0.88;
+        legL.hp.rotation.x = -d * 0.68; legL.kn.rotation.x = d * 0.34;
+        legR.hp.rotation.x = -d * 0.68; legR.kn.rotation.x = d * 0.34;
+        groundFeetToY(0);
+        if (a === "swing") {
           armL.sh.rotation.x = -torso.rotation.x - p * 1.35;
           armR.sh.rotation.x = -torso.rotation.x - p * 1.35;
           const mid = getHandMidpoint(_tmpMid);
-          const kb = new THREE.Mesh(new THREE.SphereGeometry(0.125, 16, 14), matSecondary);
-          kb.position.set(0, mid.y - 0.05, mid.z + 0.04);
+          const kb = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 14), matSecondary);
+          kb.position.set(0, mid.y - 0.04, mid.z + 0.04);
           machineGroup.add(kb);
         } else {
-          // Arms hang vertically downward in world space
           armL.sh.rotation.x = -torso.rotation.x;
           armR.sh.rotation.x = -torso.rotation.x;
           const mid = getHandMidpoint(_tmpMid);
           addBarbell(mid.y, mid.z);
         }
 
-      } else if (ex.anim === "row") {
-        // Seated Cable Row Machine
-        addBox(0.12, 1.72, 0.12, 0, 0.86, 1.38, matSteel);
-        for (let i = 0; i < 6; i++) {
-          addBox(0.38, 0.08, 0.22, 0, 0.30 + i * 0.11 + p * 0.36, 1.38, i > 3 ? matPrimary : matDark);
-        }
-        addBox(0.45, 0.08, 0.88, 0, 0.36, -0.05, matPad);
-        addBox(0.1, 0.36, 0.1, 0, 0.18, -0.25, matSteel);
-
-        hips.position.set(0, 0.44, -0.22);
-        legL.hp.rotation.x = -1.48; legL.kn.rotation.x = 0.52;
-        legR.hp.rotation.x = -1.48; legR.kn.rotation.x = 0.52;
+      } else if (a === "shrug") {
+        // Vertical Barbell Shrug
         groundFeetToY(0);
-
-        torso.rotation.x = 0.16 - p * 0.24;
-        armL.sh.rotation.set(-1.35 + p * 0.92, 0, -0.16);
-        armR.sh.rotation.set(-1.35 + p * 0.92, 0, 0.16);
-        armL.el.rotation.x = -0.15 - p * 1.15;
-        armR.el.rotation.x = -0.15 - p * 1.15;
-
+        armL.sh.position.y = 0.495 + p * 0.065;
+        armR.sh.position.y = 0.495 + p * 0.065;
         const mid = getHandMidpoint(_tmpMid);
-        addCyl(0.02, 0.32, 0, mid.y, mid.z, matSteel, 0, Math.PI / 2);
-        addCable(0, 0.86, 1.30, 0, mid.y, mid.z);
+        addBarbell(mid.y, mid.z);
+        armL.sh.position.y = 0.495;
+        armR.sh.position.y = 0.495;
 
-      } else if (ex.anim === "pushdown") {
-        // Cable Triceps Pushdown Tower
+      } else if (a === "skull_crusher") {
+        // Lying EZ-Bar Skull Crusher
+        addBox(0.34, 0.08, 1.32, 0, 0.45, 0, matPad);
+        addBox(0.07, 0.45, 0.07, 0, 0.225, -0.48, matSteel);
+        addBox(0.07, 0.45, 0.07, 0, 0.225, 0.48, matSteel);
+        hips.position.set(0, 0.55, 0.26);
+        torso.rotation.x = -Math.PI / 2;
+        legL.hp.rotation.x = -1.26; legL.kn.rotation.x = 1.26; legL.hp.rotation.z = -0.15;
+        legR.hp.rotation.x = -1.26; legR.kn.rotation.x = 1.26; legR.hp.rotation.z = 0.15;
+        groundFeetToY(0);
+        armL.sh.rotation.set(-1.68, 0, -0.06);
+        armR.sh.rotation.set(-1.68, 0, 0.06);
+        armL.el.rotation.x = -1.85 + p * 1.72;
+        armR.el.rotation.x = -1.85 + p * 1.72;
+        const mid = getHandMidpoint(_tmpMid);
+        addBarbell(mid.y, mid.z);
+
+      } else if (a === "overhead_triceps") {
+        groundFeetToY(0);
+        armL.sh.rotation.set(-3.02, 0, -0.06);
+        armR.sh.rotation.set(-3.02, 0, 0.06);
+        armL.el.rotation.x = -1.85 + p * 1.72;
+        armR.el.rotation.x = -1.85 + p * 1.72;
+        const mid = getHandMidpoint(_tmpMid);
+        addCyl(0.06, 0.24, 0, mid.y, mid.z, matDark, 0, Math.PI / 2);
+
+      } else if (a === "pushdown") {
+        // Standing Cable Triceps Pushdown
         addBox(0.12, 2.25, 0.12, 0, 1.125, 0.88, matSteel);
-        for (let i = 0; i < 6; i++) {
-          addBox(0.38, 0.08, 0.22, 0, 0.30 + i * 0.11 + p * 0.34, 0.88, i > 3 ? matPrimary : matDark);
-        }
+        for (let i = 0; i < 6; i++) addBox(0.38, 0.08, 0.22, 0, 0.30 + i * 0.11 + p * 0.34, 0.88, i > 3 ? matPrimary : matDark);
         groundFeetToY(0);
         torso.rotation.x = 0.08;
         armL.sh.rotation.x = -0.16; armR.sh.rotation.x = -0.16;
         armL.el.rotation.x = -2.05 + p * 1.82; armR.el.rotation.x = -2.05 + p * 1.82;
-
         const mid = getHandMidpoint(_tmpMid);
         addCyl(0.02, 0.38, 0, mid.y, mid.z, matSteel, 0, Math.PI / 2);
         addCable(0, 2.22, 0.48, 0, mid.y, mid.z);
 
-      } else if (ex.anim === "legcurl") {
+      } else if (a === "leg_raise") {
+        // Hanging Leg Raise
+        addBox(0.08, 2.38, 0.08, -0.78, 1.19, 0, matSteel);
+        addBox(0.08, 2.38, 0.08, 0.78, 1.19, 0, matSteel);
+        addCyl(0.026, 1.62, 0, 2.32, 0, matDark, 0, Math.PI / 2);
+        hips.position.set(0, 1.25, 0);
+        armL.sh.rotation.set(-3.08, 0, -0.14);
+        armR.sh.rotation.set(-3.08, 0, 0.14);
+        legL.hp.rotation.x = -0.05 - p * 1.62; legL.kn.rotation.x = 0.12;
+        legR.hp.rotation.x = -0.05 - p * 1.62; legR.kn.rotation.x = 0.12;
+
+      } else if (a === "plank") {
+        // Forearm Static Core Plank
+        hips.position.set(0, 0.33, -0.10);
+        hips.rotation.x = Math.PI / 2 - 0.10;
+        armL.sh.rotation.set(-1.38, 0, -0.16);
+        armR.sh.rotation.set(-1.38, 0, 0.16);
+        armL.el.rotation.x = -1.55;
+        armR.el.rotation.x = -1.55;
+        legL.ankle.rotation.x = -Math.PI / 2;
+        legR.ankle.rotation.x = -Math.PI / 2;
+
+      } else if (a === "russian_twist") {
+        // Seated V-Sit Russian Twist
+        addBox(0.9, 0.03, 1.2, 0, 0.015, 0, matPad);
+        hips.position.set(0, 0.14, 0);
+        torso.rotation.x = -0.58;
+        torso.rotation.y = Math.sin(p * Math.PI * 2) * 0.72;
+        legL.hp.rotation.x = -1.15; legL.kn.rotation.x = 0.95;
+        legR.hp.rotation.x = -1.15; legR.kn.rotation.x = 0.95;
+        armL.sh.rotation.set(-0.95, 0, -0.16);
+        armR.sh.rotation.set(-0.95, 0, 0.16);
+        armL.el.rotation.x = -1.1; armR.el.rotation.x = -1.1;
+        const mid = getHandMidpoint(_tmpMid);
+        addCyl(0.14, 0.04, mid.x, mid.y, mid.z, matPrimary, Math.PI / 2);
+
+      } else if (a === "mountain_climber") {
+        // High Plank Alternating Mountain Climber
+        hips.position.set(0, 0.48, -0.10);
+        hips.rotation.x = Math.PI / 2 - 0.18;
+        armL.sh.rotation.set(-1.42, 0, -0.15);
+        armR.sh.rotation.set(-1.42, 0, 0.15);
+        legL.hp.rotation.x = -p * 1.45; legL.kn.rotation.x = p * 1.35;
+        legR.hp.rotation.x = -(1 - p) * 1.45; legR.kn.rotation.x = (1 - p) * 1.35;
+
+      } else if (a === "squat") {
+        // Power Rack Back / Front / Sumo Squat
+        addBox(0.09, 2.25, 0.09, -0.72, 1.125, -0.36, matSteel);
+        addBox(0.09, 2.25, 0.09, 0.72, 1.125, -0.36, matSteel);
+        addBox(1.52, 0.09, 0.09, 0, 2.22, -0.36, matSteel);
+        const d = 1 - p;
+        const sumo = ex.name.toLowerCase().includes("sumo");
+        torso.rotation.x = d * 0.40;
+        legL.hp.rotation.x = -d * 1.26; legL.kn.rotation.x = d * 1.40;
+        legR.hp.rotation.x = -d * 1.26; legR.kn.rotation.x = d * 1.40;
+        legL.hp.rotation.z = sumo ? -0.26 : -0.06;
+        legR.hp.rotation.z = sumo ? 0.26 : 0.06;
+        groundFeetToY(0);
+        armL.sh.rotation.set(-0.9, 0, -0.62); armR.sh.rotation.set(-0.9, 0, 0.62);
+        armL.el.rotation.x = -1.72; armR.el.rotation.x = -1.72;
+        root.updateMatrixWorld(true);
+        _tmpV1.set(0, 0.52, ex.name.toLowerCase().includes("front") ? 0.14 : -0.10);
+        torso.localToWorld(_tmpV1);
+        addBarbell(_tmpV1.y, _tmpV1.z);
+
+      } else if (a === "leg_press") {
+        // 45° Inclined Leg Press Machine
+        addBox(0.46, 0.08, 0.46, 0, 0.36, -0.30, matPad);
+        addBox(0.46, 0.68, 0.08, 0, 0.64, -0.58, matPad, -0.6);
+        addBox(0.08, 1.55, 0.08, -0.45, 0.92, 0.52, matSteel, 0.65);
+        addBox(0.08, 1.55, 0.08, 0.45, 0.92, 0.52, matSteel, 0.65);
+        hips.position.set(0, 0.44, -0.28);
+        torso.rotation.x = -0.62;
+        legL.hp.rotation.x = -1.42 - p * 0.45; legL.kn.rotation.x = 1.48 - p * 1.32;
+        legR.hp.rotation.x = -1.42 - p * 0.45; legR.kn.rotation.x = 1.48 - p * 1.32;
+        root.updateMatrixWorld(true);
+        legL.sole.getWorldPosition(_tmpV1);
+        legR.sole.getWorldPosition(_tmpV2);
+        _tmpMid.copy(_tmpV1).add(_tmpV2).multiplyScalar(0.5);
+        addBox(0.68, 0.48, 0.07, 0, _tmpMid.y + 0.04, _tmpMid.z + 0.12, matDark, -0.62);
+        addCyl(0.18, 0.05, -0.40, _tmpMid.y + 0.04, _tmpMid.z + 0.12, matPrimary, 0, Math.PI / 2);
+        addCyl(0.18, 0.05, 0.40, _tmpMid.y + 0.04, _tmpMid.z + 0.12, matPrimary, 0, Math.PI / 2);
+
+      } else if (a === "legcurl") {
         // Seated Leg Curl Machine
-        addBox(0.46, 0.08, 0.50, 0, 0.58, -0.15, matPad);
-        addBox(0.46, 0.65, 0.10, 0, 0.92, -0.42, matPad);
-        addBox(0.1, 0.58, 0.1, 0, 0.29, -0.22, matSteel);
-        hips.position.set(0, 0.65, -0.14);
+        addBox(0.46, 0.08, 0.50, 0, 0.56, -0.15, matPad);
+        addBox(0.46, 0.65, 0.10, 0, 0.90, -0.42, matPad);
+        addBox(0.1, 0.56, 0.1, 0, 0.28, -0.22, matSteel);
+        hips.position.set(0, 0.63, -0.14);
         legL.hp.rotation.x = -Math.PI / 2; legR.hp.rotation.x = -Math.PI / 2;
         legL.kn.rotation.x = 0.15 + p * 1.38; legR.kn.rotation.x = 0.15 + p * 1.38;
         armL.sh.rotation.x = -0.42; armR.sh.rotation.x = -0.42;
         armL.el.rotation.x = -0.5; armR.el.rotation.x = -0.5;
-
-        // Roller pad snapped cleanly to lower shins/ankles
         root.updateMatrixWorld(true);
         legL.ankle.getWorldPosition(_tmpV1);
         legR.ankle.getWorldPosition(_tmpV2);
         _tmpMid.copy(_tmpV1).add(_tmpV2).multiplyScalar(0.5);
-        addCyl(0.062, 0.52, 0, _tmpMid.y, _tmpMid.z, matPrimary, 0, Math.PI / 2);
+        addCyl(0.06, 0.50, 0, _tmpMid.y, _tmpMid.z, matPrimary, 0, Math.PI / 2);
 
-      } else if (ex.anim === "calf") {
-        // Standing Calf Raise on Step with real ankle flexion
+      } else if (a === "lunge") {
+        // Deep Split-Stance Lunge
+        const d = 1 - p;
+        legL.hp.rotation.x = -0.28 - d * 1.05; legL.kn.rotation.x = 0.25 + d * 1.15;
+        legR.hp.rotation.x = 0.28 + d * 0.48; legR.kn.rotation.x = 0.22 + d * 1.25;
+        groundFeetToY(0);
+        addHandDumbbell(armL.hand, Math.PI / 2, 0);
+        addHandDumbbell(armR.hand, Math.PI / 2, 0);
+
+      } else if (a === "hip_thrust" || a === "glute_bridge") {
+        // Barbell Hip Thrust / Glute Bridge
+        if (a === "hip_thrust") {
+          addBox(0.58, 0.36, 0.36, 0, 0.18, -0.46, matPad);
+          hips.position.set(0, 0.16 + p * 0.30, 0.08);
+        } else {
+          hips.position.set(0, 0.08 + p * 0.24, 0.08);
+        }
+        torso.rotation.x = -1.42 + p * 0.28;
+        legL.hp.rotation.x = -0.65 - p * 0.48; legL.kn.rotation.x = 1.55;
+        legR.hp.rotation.x = -0.65 - p * 0.48; legR.kn.rotation.x = 1.55;
+        groundFeetToY(0);
+        if (a === "hip_thrust") {
+          addBarbell(hips.position.y + 0.12, hips.position.z + 0.04);
+        }
+
+      } else if (a === "calf") {
         addBox(0.58, 0.12, 0.34, 0, 0.06, 0.06, matDark);
         groundFeetToY(0.12, p * 0.42);
         hips.position.y += p * 0.06;
 
-      } else if (ex.anim === "lateral") {
+      } else if (a === "lateral") {
         groundFeetToY(0);
         armL.sh.rotation.z = -0.12 - p * 1.40;
         armR.sh.rotation.z = 0.12 + p * 1.40;
@@ -1294,23 +1642,33 @@
         addHandDumbbell(armL.hand, Math.PI / 2, 0);
         addHandDumbbell(armR.hand, Math.PI / 2, 0);
 
-      } else if (ex.anim === "curl") {
+      } else if (a === "curl") {
         groundFeetToY(0);
-        armL.sh.rotation.x = -0.08; armR.sh.rotation.x = -0.08;
-        armL.el.rotation.x = -0.16 - p * 2.12;
-        armR.el.rotation.x = -0.16 - p * 2.12;
-        addHandDumbbell(armL.hand, 0, Math.PI / 2);
-        addHandDumbbell(armR.hand, 0, Math.PI / 2);
+        armL.sh.rotation.x = -0.06; armR.sh.rotation.x = -0.06;
+        armL.el.rotation.x = -0.14 - p * 2.12;
+        armR.el.rotation.x = -0.14 - p * 2.12;
+        if (ex.name.toLowerCase().includes("barbell")) {
+          const mid = getHandMidpoint(_tmpMid);
+          addBarbell(mid.y, mid.z);
+        } else {
+          addHandDumbbell(armL.hand, 0, Math.PI / 2);
+          addHandDumbbell(armR.hand, 0, Math.PI / 2);
+        }
 
       } else {
-        // Overhead Barbell Press
+        // Overhead Press (barbell or dumbbells)
         groundFeetToY(0);
         armL.sh.rotation.set(-1.75 - p * 1.32, 0, -0.28);
         armR.sh.rotation.set(-1.75 - p * 1.32, 0, 0.28);
         armL.el.rotation.x = -1.25 + p * 1.15;
         armR.el.rotation.x = -1.25 + p * 1.15;
-        const mid = getHandMidpoint(_tmpMid);
-        addBarbell(mid.y, mid.z);
+        if (ex.name.toLowerCase().includes("dumbbell")) {
+          addHandDumbbell(armL.hand);
+          addHandDumbbell(armR.hand);
+        } else {
+          const mid = getHandMidpoint(_tmpMid);
+          addBarbell(mid.y, mid.z);
+        }
       }
 
       applyMuscleHighlights3D(ex, p);
@@ -1597,6 +1955,9 @@
     function clearWorkoutInterval() { if (STATE.workoutTimer) { clearInterval(STATE.workoutTimer); STATE.workoutTimer = null; } }
     function activateWorkoutExercise(index, autoAdvance) {
       if (STATE.quizMode) toggleQuizMode(false);
+      STATE.overrideExId = null;
+      animTime = 0;
+      repCount = 1;
       const prog = getCurrentProgram();
       if (!prog || !prog.ids.length) return;
       STATE.workoutSimActive = true;
@@ -1622,7 +1983,7 @@
       document.getElementById("btnHudPlay").textContent = "⏸ Duraklat";
       STATE.workoutTimer = setInterval(() => { activateWorkoutExercise(STATE.workoutExIndex + 1, false); }, 7000);
     }
-    function stopWorkoutSim() { clearWorkoutInterval(); STATE.workoutSimActive = false; STATE.workoutPlaying = false; elWorkoutHud.classList.add("hidden"); updateHighlights(); if (STATE.activeTab === "workouts") renderExercises(); }
+    function stopWorkoutSim() { clearWorkoutInterval(); STATE.overrideExId = null; STATE.workoutSimActive = false; STATE.workoutPlaying = false; elWorkoutHud.classList.add("hidden"); updateHighlights(); if (STATE.activeTab === "workouts") renderExercises(); }
 
     function toggleSimulation() {
       STATE.simRunning = !STATE.simRunning;
