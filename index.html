@@ -1002,8 +1002,62 @@
       </div>
 
       <div class="surface-card rounded-3xl p-4 text-center space-y-1">
-        <p class="text-sm font-bold text-white">Kas Atlası Pro • v17</p>
+        <p class="text-sm font-bold text-white">Kas Atlası Pro • v18</p>
         <p class="text-xs text-slate-400">Ultra hafif • Çevrimdışı hazır • iPhone & Samsung cihazlara tam uyumlu</p>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 5: YAPAY ZEKA ASİSTANI ==================== -->
+    <section id="pageAssistant" class="app-page space-y-4">
+      <div class="surface-card rounded-3xl p-4 space-y-3">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500/30 via-fuchsia-500/20 to-sky-500/25 border border-violet-400/30 text-violet-200">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+                <path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/>
+              </svg>
+            </div>
+            <div>
+              <h2 class="text-base font-extrabold text-white">Kas Atlası Asistanı</h2>
+              <p id="aiModeBadge" class="text-[11px] font-semibold text-emerald-400">Çevrimdışı Bilgi Motoru • Gizli &amp; Ücretsiz</p>
+            </div>
+          </div>
+          <button id="btnAiClear" type="button" class="shrink-0 rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-[11px] font-bold text-slate-300 transition hover:border-rose-500/50 hover:text-rose-300">Temizle</button>
+        </div>
+
+        <!-- Quick prompt chips -->
+        <div class="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5">
+          <button type="button" class="ai-chip shrink-0 rounded-full border border-slate-700 bg-slate-900/80 px-3 py-1.5 text-[11px] font-semibold text-slate-200 transition hover:border-violet-400/60 hover:text-violet-200">Bugün ne çalışmalıyım?</button>
+          <button type="button" class="ai-chip shrink-0 rounded-full border border-slate-700 bg-slate-900/80 px-3 py-1.5 text-[11px] font-semibold text-slate-200 transition hover:border-violet-400/60 hover:text-violet-200">Bench press hangi kasları çalıştırır?</button>
+          <button type="button" class="ai-chip shrink-0 rounded-full border border-slate-700 bg-slate-900/80 px-3 py-1.5 text-[11px] font-semibold text-slate-200 transition hover:border-violet-400/60 hover:text-violet-200">Tip I ve Tip II lif farkı?</button>
+          <button type="button" class="ai-chip shrink-0 rounded-full border border-slate-700 bg-slate-900/80 px-3 py-1.5 text-[11px] font-semibold text-slate-200 transition hover:border-violet-400/60 hover:text-violet-200">LISS mi HIIT mi?</button>
+          <button type="button" class="ai-chip shrink-0 rounded-full border border-slate-700 bg-slate-900/80 px-3 py-1.5 text-[11px] font-semibold text-slate-200 transition hover:border-violet-400/60 hover:text-violet-200">Protein ne kadar almalıyım?</button>
+          <button type="button" class="ai-chip shrink-0 rounded-full border border-slate-700 bg-slate-900/80 px-3 py-1.5 text-[11px] font-semibold text-slate-200 transition hover:border-violet-400/60 hover:text-violet-200">Adım ve kalori durumum?</button>
+        </div>
+
+        <!-- Messages -->
+        <div id="aiMessages" class="max-h-[52vh] min-h-[240px] space-y-3 overflow-y-auto rounded-2xl border border-slate-800/80 bg-slate-950/60 p-3"></div>
+
+        <!-- Input Bar -->
+        <form id="aiForm" class="flex items-end gap-2">
+          <textarea id="aiInput" rows="1" placeholder="Kas, egzersiz, program, lif tipi veya beslenme sor..." class="max-h-28 min-h-[44px] flex-1 resize-none rounded-2xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-violet-400"></textarea>
+          <button id="btnAiSend" type="submit" aria-label="Gönder" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-violet-500 text-white transition hover:bg-violet-400 disabled:opacity-40">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+          </button>
+        </form>
+
+        <!-- Optional Live Gemini API Key (user-owned, device-only) -->
+        <details class="rounded-2xl border border-slate-800 bg-slate-950/40 px-3 py-2 text-xs text-slate-400">
+          <summary class="cursor-pointer font-semibold text-slate-300">İsteğe bağlı: Canlı Yapay Zeka (kendi API anahtarınla)</summary>
+          <div class="mt-2.5 space-y-2">
+            <p class="text-[11px] leading-relaxed text-slate-400">Varsayılan mod tamamen <b>ücretsiz ve çevrimdışı</b> çalışır; 29 kas, 48 egzersiz, 32 program ve spor bilimi rehberini sıfır veri paylaşımıyla yanıtlar. İstersen kendi Gemini API anahtarını girerek serbest sohbet açabilirsin (yalnızca bu cihazda saklanır).</p>
+            <div class="flex gap-2">
+              <input id="aiApiKeyInput" type="password" placeholder="Gemini API anahtarı (isteğe bağlı)" class="flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-violet-400" />
+              <button id="btnAiSaveKey" type="button" class="rounded-xl bg-slate-800 px-3 py-2 text-[11px] font-bold text-white transition hover:bg-slate-700">Kaydet</button>
+            </div>
+          </div>
+        </details>
       </div>
     </section>
 
@@ -1013,7 +1067,7 @@
 
   <!-- FIXED MOBILE BOTTOM NAV -->
   <nav class="nav-safe fixed bottom-0 left-0 right-0 z-40 border-t border-slate-800/90 backdrop-blur-xl">
-    <div class="mx-auto grid max-w-5xl grid-cols-4 gap-1 px-2 pt-1.5">
+    <div class="mx-auto grid max-w-5xl grid-cols-5 gap-0.5 px-1.5 pt-1.5">
       <button data-nav="home" type="button" class="nav-btn flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-rose-400">
         <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z"/></svg>
         <span class="text-[11px] font-bold">Ana Sayfa</span>
@@ -1025,6 +1079,10 @@
       <button data-nav="programs" type="button" class="nav-btn flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-slate-400">
         <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12"/></svg>
         <span class="text-[11px] font-bold">Programlar</span>
+      </button>
+      <button data-nav="assistant" type="button" class="nav-btn flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-slate-400">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></svg>
+        <span class="text-[11px] font-bold">Asistan</span>
       </button>
       <button data-nav="settings" type="button" class="nav-btn flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-slate-400">
         <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -1299,7 +1357,7 @@
     }
 
     // ==================== NAVIGATION ====================
-    const PAGE_TITLES = { home: "Ana Sayfa", anatomy: "Anatomi & Biyoloji", programs: "Programlar & Kas Haritası", settings: "Gelişmiş Ayarlar" };
+    const PAGE_TITLES = { home: "Ana Sayfa", anatomy: "Anatomi & Biyoloji", programs: "Programlar & Kas Haritası", assistant: "Yapay Zeka Asistanı", settings: "Gelişmiş Ayarlar" };
     const navHistory = ["home"];
     let navCursor = 0;
     function updateNavButtons() {
@@ -1317,11 +1375,12 @@
       updateNavButtons();
       STATE.page = page;
       document.querySelectorAll(".app-page").forEach(p => p.classList.remove("active"));
-      document.getElementById({ home: "pageHome", anatomy: "pageAnatomy", programs: "pagePrograms", settings: "pageSettings" }[page]).classList.add("active");
+      document.getElementById({ home: "pageHome", anatomy: "pageAnatomy", programs: "pagePrograms", assistant: "pageAssistant", settings: "pageSettings" }[page]).classList.add("active");
       document.getElementById("headerSubtitle").textContent = PAGE_TITLES[page] || "Kas Atlası Pro";
       document.querySelectorAll(".nav-btn").forEach(b => {
-        b.className = b.dataset.nav === page
-          ? "nav-btn flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-rose-400"
+        const isAct = b.dataset.nav === page;
+        b.className = isAct
+          ? `nav-btn flex flex-col items-center gap-0.5 rounded-xl py-1.5 ${page === "assistant" ? "text-violet-400" : "text-rose-400"}`
           : "nav-btn flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-slate-400";
       });
       window.scrollTo({ top: 0, behavior: "instant" });
@@ -2282,6 +2341,368 @@
         }
       }, { passive: true });
     })();
+
+    // ==================== v18: SMART AI ASSISTANT ENGINE ====================
+    const AI_CHAT_KEY = "kas_atlasi_ai_chat_v1";
+    const AI_KEY_STORAGE = "kas_atlasi_gemini_key_v1";
+
+    function normTr(s) {
+      return String(s || "").toLowerCase()
+        .replace(/ı/g, "i").replace(/İ/g, "i").replace(/ş/g, "s").replace(/ğ/g, "g")
+        .replace(/ü/g, "u").replace(/ö/g, "o").replace(/ç/g, "c")
+        .replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+    }
+
+    const AI_KNOWLEDGE = [
+      {
+        keys: ["tip 1", "tip 2", "tip i", "tip ii", "kas lifi", "lif tipi", "yavas kasilan", "hizli kasilan", "fibril"],
+        title: "Tip I ve Tip II Kas Lifleri",
+        text: "İskelet kasları temel olarak iki ana lif tipinden oluşur:\n• Tip I (yavaş kasılan, kırmızı lifler): Mitokondri ve miyoglobin zengini, aerobik enerjiye dayanıklı; uzun yürüyüş, postür ve LISS kardiyoda baskındır.\n• Tip II (hızlı kasılan, beyaz lifler): IIa (karma dayanıklılık-güç) ve IIx (patlayıcı güç) olarak ayrılır. Ağır kuvvet setleri, sprint ve hipertrofide en büyük büyüme potansiyeline sahiptir.\n\nHerhangi bir kasa tıklayarak Anatomi sayfasında o kasın gerçek Tip I / Tip II oranını görebilirsin."
+      },
+      {
+        keys: ["protein", "beslenme", "yemek", "makro", "karbonhidrat", "su", "hidrasyon"],
+        title: "Protein ve Temel Spor Beslenmesi",
+        text: "Genel spor bilimi kılavuzlarına göre:\n• Günlük protein: Vücut ağırlığının kg'ı başına yaklaşık 1.6 – 2.2 g kaliteli protein kas onarımını ve gelişimini destekler.\n• İdman sonrası: İlk 2 saat içinde 20–35 g protein ve dengeli karbonhidrat almak glikojen depolarını yeniler.\n• Su: Gün boyu yeterli hidrasyon (idman günlerinde daha fazla) eklem ve performans sağlığı için kritiktir.\n\nÖzel bir sağlık durumun veya böbrek/metabolik rahatsızlığın varsa miktarı bir beslenme uzmanıyla kişiselleştirmen gerekir."
+      },
+      {
+        keys: ["liss", "hiit", "kardiyo", "yag yakimi", "kilo verme", "zayiflama", "nabiz"],
+        title: "Yağ Yakımı: LISS mi HIIT mi?",
+        text: "İkisi de yağ yakımını destekler; seçim hedefine ve toparlanmana bağlıdır:\n• LISS (Düşük darbeli, uzun süreli): Eğimli yürüyüş, eliptik veya bisikletle %60–70 nabızda 30–45 dk. Eklem dostudur, kas yıkım riski çok düşüktür ve ağırlık idmanlarıyla çok iyi birleşir.\n• HIIT (Yüksek yoğunluklu aralıklı): Kısa sprint/burpee/ip atlama patlamalarıyla 15–20 dk. Zaman kazandırır ve kondisyonu hızla artırır; haftada 1–2 kez yeterlidir."
+      },
+      {
+        keys: ["hipertrofi", "kas buyutme", "hacim", "tekrar", "set", "dinlenme", "kuvvet", "guc farki"],
+        title: "Hipertrofi (Kas Büyümesi) vs Maksimal Kuvvet",
+        text: "• Maksimal kuvvet: 3–6 tekrar, yüksek ağırlık, 2.5–4 dk dinlenme (sinir sistemi adaptasyonu öne çıkar).\n• Hipertrofi (hacim): 6–15 tekrar, kontrollü tempo (özellikle indirirken 2–3 sn), 1–2 dk dinlenme ve seti tükenişe yakın (1–2 tekrar kala) bitirmek.\n• Gelişimin anahtarı: Progressive overload — haftalar içinde küçük ağırlık, tekrar veya kontrol artışı."
+      },
+      {
+        keys: ["uyku", "toparlanma", "dinlenme", "agri", "hamlik", "doms", "overtraining"],
+        title: "Toparlanma, Uyku ve Kas Ağrısı (DOMS)",
+        text: "Kas salonda değil, dinlenirken büyür:\n• Uyku: 7–8 saat düzenli uyku, onarım hormonları ve merkezi sinir sistemi yenilenmesi için vazgeçilmezdir.\n• DOMS (gecikmiş kas ağrısı): Yeni veya eksantrik ağırlıklı hareketlerden 24–48 saat sonra normaldir; hafif yürüyüş, su ve esneme dolaşımı hızlandırır.\n• Dikkat: Eklem içinde keskin, batıcı veya tek taraflı sinir yayılımlı ağrı varsa hareketi bırakıp bir uzmana görün."
+      },
+      {
+        keys: ["isinma", "esneme", "mobilite", "sakatlik", "bel agrisi", "diz agrisi", "omuz agrisi"],
+        title: "Isınma, Mobilite ve Sakatlık Önleme",
+        text: "• Antrenman öncesi: 5 dk hafif nabız yükseltme + dinamik esneme + ana harekette 2 hafif ısınma seti eklemleri hazırlar.\n• Antrenman sonrası: Statik esneme ve kontrollü nefes toparlanmaya yardımcı olur.\n• Ağrı kuralı: Bel, diz veya omuzda keskin ağrı hissedersen ağırlığı düşür, formu kontrol et veya alternatif eklem dostu bir harekete geç; süren ağrılarda fizyoterapist/doktor değerlendirmesi al."
+      },
+      {
+        keys: ["kreatin", "supplement", "takviye", "bcaa", "whey"],
+        title: "Bilimsel Olarak En Çok Desteklenen Takviyeler",
+        text: "• Kreatin monohidrat: Güç, kısa süreli yüksek yoğunluklu performans ve kas hacmi için en çok araştırılan takviyedir (yaygın kullanım günde 3–5 g ve bol su).\n• Whey / Protein tozu: Sadece günlük protein hedefine yiyecekle ulaşmakta zorlandığında pratik bir tamamlayıcıdır.\n• Unutma: Uyku, düzenli antrenman ve gerçek beslenme olmadan hiçbir takviye mucize yaratmaz. Kronik hastalığın veya ilaç kullanımın varsa doktora danış."
+      },
+      {
+        keys: ["sarkomer", "aktin", "miyozin", "kasilma", "kayma filaman"],
+        title: "Kas Kasılması (Sarkomer & Kayan Filamanlar)",
+        text: "Bir kas kasıldığında motor sinirden gelen uyarı kas lifinde kalsiyum (Ca²⁺) salınımını tetikler. Kalsiyum troponine bağlanarak aktin üzerindeki aktif bölgeleri açar; ATP enerjisiyle miyozin başları aktine tutunup onu merkeze (M çizgisine) doğru çeker. Buna 'kayan filamanlar teorisi' denir ve tüm hareketlerimizin mikroskobik temelidir."
+      },
+      {
+        keys: ["kadin", "erkek", "fark", "kalca", "glute", "ince bel"],
+        title: "Kadın ve Erkek Antrenman Farkları",
+        text: "Temel biyolojik mekanizma aynıdır; kaslar her iki cinsiyette de dirençle güçlenir ve şekillenir. Kadınlarda kalça/arka bacak odaklı hacim, üst vücut postür dengesi ve düşük darbeli toparlanma genelde ön planda tutulur; erkeklerde ise üst gövde V-form, göğüs/sırt/omuz ve ağır bileşik kuvvet sık tercih edilir.\nProgramlar sayfasındaki Erkek/Kadın ve seviye seçiciyle sana özel listeyi anında görebilirsin."
+      },
+      {
+        keys: ["merhaba", "selam", "nasilsin", "ne yapabilirsin", "yardim", "kimsin"],
+        title: "Merhaba! Ben Kas Atlası Asistanı",
+        text: "Bana şunları sorabilirsin:\n• Herhangi bir kas (ör. 'gluteus maximus siniri ve lif oranı?')\n• Herhangi bir egzersiz (ör. 'hip thrust nereyi çalıştırır?')\n• Bugünkü program önerisi veya günlük adım/kalori durumun\n• Spor bilimi ve biyoloji (protein, Tip I/II lif, LISS vs HIIT, uyku, sarkomer)"
+      }
+    ];
+
+    function buildOfflineReply(rawQ) {
+      const q = normTr(rawQ);
+      if (!q) return { text: "Bir soru yazarsan hemen yardımcı olayım!", actions: [] };
+
+      // 1. Check activity / daily status intent
+      if (/(adim|kalori|durumum|halka|idman surem|bugun kac|ilerlemem)/.test(q)) {
+        const act = getTodayActivity();
+        const sPct = Math.round(Math.min(100, (act.steps / GOALS.steps) * 100));
+        const cPct = Math.round(Math.min(100, (act.cal / GOALS.cal) * 100));
+        const wPct = Math.round(Math.min(100, (act.workout / GOALS.workout) * 100));
+        const tip = act.steps < 3000
+          ? "Adım hedefin henüz düşük; 20–25 dk tempolu yürüyüşle halkayı hızla büyütebilirsin."
+          : act.workout >= GOALS.workout
+            ? "Bugünkü idman hedefini tamamlamışsın! Su, protein ve uyku ile toparlanmaya odaklan."
+            : "Güzel ilerliyorsun; kısa bir odaklanmış seansla bugünkü halkaları tamamlayabilirsin.";
+        return {
+          text: `Bugünkü aktivite özetin:
+• Adım: ${act.steps.toLocaleString("tr-TR")} / 8.000 (%${sPct})
+• Kalori: ${act.cal} / 500 kcal (%${cPct})
+• İdman: ${act.workout} / 45 dk (%${wPct})
+
+${tip}`,
+          actions: [{ label: "Aktivite Detayını Aç →", type: "activity" }]
+        };
+      }
+
+      // 2. Check "bugün ne çalışmalıyım" / recommendation intent
+      if (/(bugun ne|hangi program|ne calis|oneri|program oner|idman oner)/.test(q)) {
+        const act = getTodayActivity();
+        const rec = getDailyRecommendation(act);
+        const gLabel = STATE.currentGender === "female" ? "Kadın" : "Erkek";
+        const lvLabel = LEVEL_LABELS[STATE.level] || "Orta";
+        return {
+          text: `${gLabel} • ${lvLabel} profiline ve bugünkü aktivite durumuna göre önerim:
+
+**${rec.title}**
+${rec.text}
+
+${rec.tip}`,
+          actions: [{ label: `${rec.title} Programını Aç →`, type: "program", cat: rec.cat, progId: rec.progId }]
+        };
+      }
+
+      // 3. Check Quiz stats intent
+      if (/(quiz|sinav|test|skor|puan)/.test(q)) {
+        const st = loadJSON(STATS_KEY, { taken: 0, bestPct: 0 });
+        return {
+          text: st.taken
+            ? `Şimdiye kadar **${st.taken} test** tamamladın ve en yüksek başarın **%${st.bestPct}**. Yanlışlarını açıklamalarıyla görmek için Ana Sayfa'daki Bilgi Testi'ni açabilirsin.`
+            : "Henüz bir bilgi testi tamamlamadın. Anatomi bilginizi test etmek ve yanlışların açıklamalarını görmek için Ana Sayfa'daki Bilgi Testi'ne dokunabilirsin.",
+          actions: [{ label: "Ana Sayfa'ya Git →", type: "page", page: "home" }]
+        };
+      }
+
+      // 4. Match Exercise Library (all 48 exercises)
+      let bestEx = null, bestExScore = 0;
+      for (const [eid, ex] of Object.entries(EXERCISE_LIBRARY)) {
+        const nName = normTr(ex.name);
+        const nKey = eid.replace(/_/g, " ");
+        let score = 0;
+        if (q.includes(nKey) && nKey.length >= 4) score += 10;
+        if (q.includes(nName)) score += 14;
+        const words = nName.split(" ").filter(w => w.length >= 4);
+        words.forEach(w => { if (q.includes(w)) score += 3; });
+        if (score > bestExScore) { bestExScore = score; bestEx = [eid, ex]; }
+      }
+      if (bestEx && bestExScore >= 6) {
+        const [eid, ex] = bestEx;
+        const prim = (ex.primary || []).map(k => MUSCLES[k]?.name || k).join(", ");
+        const sec = (ex.secondary || []).map(k => MUSCLES[k]?.name || k).join(", ") || "—";
+        return {
+          text: `**${ex.name}** (${ex.region})
+• Birincil kaslar: ${prim}
+• İkincil kaslar: ${sec}
+• Set & Dinlenme: ${ex.sets} • ${ex.rest}
+• Doğru form: ${ex.form}
+• Nefes: ${ex.breath}
+• Sık hata: ${ex.mistake}`,
+          actions: [{ label: "Haritada Göster →", type: "exercise", exId: eid }]
+        };
+      }
+
+      // 5. Match Muscles + Deep Biology (all 29 muscles)
+      let bestMu = null, bestMuScore = 0;
+      for (const [mid, m] of Object.entries(MUSCLES)) {
+        const nName = normTr(m.name);
+        const nLatin = normTr(m.latin || "");
+        let score = 0;
+        if (q.includes(mid.replace(/_/g, " ")) && mid.length >= 4) score += 10;
+        if (nName && q.includes(nName)) score += 14;
+        if (nLatin && q.includes(nLatin)) score += 14;
+        nName.split(" ").filter(w => w.length >= 4).forEach(w => { if (q.includes(w)) score += 3; });
+        nLatin.split(" ").filter(w => w.length >= 4).forEach(w => { if (q.includes(w)) score += 3; });
+        if (score > bestMuScore) { bestMuScore = score; bestMu = [mid, m]; }
+      }
+      if (bestMu && bestMuScore >= 6) {
+        const [mid, m] = bestMu;
+        const bio = MUSCLE_BIO[mid];
+        const lines = [
+          `**${m.name}** (${m.latin || m.regionLabel})`,
+          `• Bölge: ${m.regionLabel} • ${m.viewLabel}`,
+          m.location ? `• Konum: ${m.location}` : "",
+          m.function ? `• Görev: ${m.function}` : ""
+        ].filter(Boolean);
+        if (bio) {
+          lines.push(`• Sinir: ${bio.nerve}`);
+          lines.push(`• Damar: ${bio.artery}`);
+          lines.push(`• Lif oranı: Tip I %${bio.t1} / Tip II %${bio.t2} (${bio.arch})`);
+          lines.push(`• Biyolojik not: ${bio.sub}`);
+        }
+        return {
+          text: lines.join("\n"),
+          actions: [{ label: "Anatomide Aç →", type: "muscle", muscleId: mid }]
+        };
+      }
+
+      // 6. Match Curated Sports Science & Biology Q&A
+      let bestK = null, bestKScore = 0;
+      for (const item of AI_KNOWLEDGE) {
+        let s = 0;
+        item.keys.forEach(k => { if (q.includes(normTr(k))) s += k.length; });
+        if (s > bestKScore) { bestKScore = s; bestK = item; }
+      }
+      if (bestK && bestKScore > 0) {
+        return { text: `**${bestK.title}**
+
+${bestK.text}`, actions: [] };
+      }
+
+      // 7. Helpful fallback pointing to real app capabilities
+      return {
+        text: "Bu soruyu çevrimdışı bilgi motorumda tam eşleştiremedim. Bana doğrudan bir **kas adı** (ör. *pektoralis, gluteus, biceps*), bir **egzersiz** (ör. *squat, RDL, hip thrust*), **'bugün ne çalışmalıyım?'**, **'durumum nasıl?'** veya spor bilimi konusu (*protein, LISS/HIIT, Tip I/II lif, uyku, kreatin*) sorabilirsin.\n\nDaha geniş serbest sohbet istersen aşağıdaki **Canlı Yapay Zeka** bölümüne kendi Gemini API anahtarını ekleyebilirsin.",
+        actions: []
+      };
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+    function formatAiText(s) {
+      return escapeHtml(s)
+        .replace(/\*\*([^*]+)\*\*/g, "<strong class='text-white font-bold'>$1</strong>")
+        .replace(/\n/g, "<br>");
+    }
+
+    function loadAiChat() {
+      const saved = loadJSON(AI_CHAT_KEY, null);
+      if (Array.isArray(saved) && saved.length) return saved;
+      return [{
+        role: "assistant",
+        text: "Merhaba! Ben **Kas Atlası Asistanı**. Uygulamadaki **29 kas**, **48 egzersiz**, **32 program** ve spor bilimi konularını çevrimdışı ve gizli şekilde yanıtlıyorum.\n\nÜstteki hazır sorulardan birine dokunabilir veya merak ettiğini yazabilirsin.",
+        actions: []
+      }];
+    }
+    function saveAiChat(msgs) {
+      saveJSON(AI_CHAT_KEY, msgs.slice(-30));
+    }
+
+    function updateAiModeBadge() {
+      const badge = document.getElementById("aiModeBadge");
+      const key = localStorage.getItem(AI_KEY_STORAGE) || "";
+      if (!badge) return;
+      if (key) {
+        badge.textContent = "Canlı Gemini + Yerel Bilgi Motoru Aktif";
+        badge.className = "text-[11px] font-semibold text-violet-300";
+      } else {
+        badge.textContent = "Çevrimdışı Bilgi Motoru • Gizli & Ücretsiz";
+        badge.className = "text-[11px] font-semibold text-emerald-400";
+      }
+    }
+
+    function renderAiChat() {
+      const box = document.getElementById("aiMessages");
+      if (!box) return;
+      const msgs = loadAiChat();
+      box.innerHTML = "";
+      msgs.forEach(m => {
+        const wrap = document.createElement("div");
+        wrap.className = m.role === "user" ? "flex justify-end" : "flex justify-start";
+        const bubble = document.createElement("div");
+        bubble.className = m.role === "user"
+          ? "max-w-[85%] rounded-2xl rounded-br-sm bg-violet-600 px-3.5 py-2.5 text-xs leading-relaxed text-white"
+          : "max-w-[92%] rounded-2xl rounded-bl-sm border border-slate-800 bg-slate-900 px-3.5 py-2.5 text-xs leading-relaxed text-slate-200 space-y-2";
+        bubble.innerHTML = `<div>${formatAiText(m.text)}</div>`;
+        if (m.actions && m.actions.length) {
+          const row = document.createElement("div");
+          row.className = "flex flex-wrap gap-1.5 pt-1";
+          m.actions.forEach(a => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "rounded-xl border border-violet-500/40 bg-violet-500/15 px-2.5 py-1.5 text-[11px] font-bold text-violet-200 transition hover:bg-violet-500/25";
+            btn.textContent = a.label;
+            btn.addEventListener("click", () => {
+              if (a.type === "exercise") showExerciseOnMap(a.exId, "Asistan", 0);
+              else if (a.type === "muscle") { navigate("anatomy"); selectMuscle(a.muscleId, true); }
+              else if (a.type === "program") { STATE.workoutCat = a.cat; STATE.workoutProgramId = a.progId; navigate("programs"); switchProgTab("list"); }
+              else if (a.type === "activity") { navigate("home"); document.getElementById("btnOpenActivityDetail")?.click(); }
+              else if (a.type === "page") navigate(a.page);
+            });
+            row.appendChild(btn);
+          });
+          bubble.appendChild(row);
+        }
+        wrap.appendChild(bubble);
+        box.appendChild(wrap);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function askAiAssistant(question) {
+      const q = question.trim();
+      if (!q) return;
+      const msgs = loadAiChat();
+      msgs.push({ role: "user", text: q, actions: [] });
+      saveAiChat(msgs);
+      renderAiChat();
+
+      const key = (localStorage.getItem(AI_KEY_STORAGE) || "").trim();
+      const offline = buildOfflineReply(q);
+
+      if (!key) {
+        setTimeout(() => {
+          const updated = loadAiChat();
+          updated.push({ role: "assistant", text: offline.text, actions: offline.actions || [] });
+          saveAiChat(updated);
+          renderAiChat();
+        }, 180);
+        return;
+      }
+
+      // Live Gemini API call (only when user supplies their own key)
+      const sendBtn = document.getElementById("btnAiSend");
+      if (sendBtn) sendBtn.disabled = true;
+      try {
+        const act = getTodayActivity();
+        const sysPrompt = `Sen Kas Atlası Pro uygulamasının Türkçe spor bilimi ve anatomi asistanısın. Kısa, net, bilimsel ve güvenli cevap ver. Kullanıcı profili: ${STATE.currentGender === "female" ? "Kadın" : "Erkek"}, seviye: ${LEVEL_LABELS[STATE.level]}. Bugünkü aktivite: ${act.steps} adım, ${act.cal} kcal, ${act.workout} dk idman. Tıbbi teşhis koyma; ağrı/hastalık sorularında uzman yönlendirmesi ekle.`;
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: sysPrompt }] },
+            contents: [{ role: "user", parts: [{ text: q }] }]
+          })
+        });
+        const data = await res.json();
+        const replyText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        const updated = loadAiChat();
+        if (replyText) {
+          updated.push({ role: "assistant", text: replyText.trim(), actions: offline.actions || [] });
+        } else {
+          updated.push({ role: "assistant", text: offline.text + "\n\n(Not: Canlı API yanıtı alınamadı, yerel bilgi motoru kullanıldı.)", actions: offline.actions || [] });
+        }
+        saveAiChat(updated);
+      } catch {
+        const updated = loadAiChat();
+        updated.push({ role: "assistant", text: offline.text + "\n\n(Not: Bağlantı kurulamadı, çevrimdışı yanıt verildi.)", actions: offline.actions || [] });
+        saveAiChat(updated);
+      } finally {
+        if (sendBtn) sendBtn.disabled = false;
+        renderAiChat();
+      }
+    }
+
+    document.getElementById("aiForm")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("aiInput");
+      if (!inp) return;
+      const val = inp.value;
+      inp.value = "";
+      askAiAssistant(val);
+    });
+    document.getElementById("aiInput")?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        document.getElementById("aiForm")?.requestSubmit();
+      }
+    });
+    document.querySelectorAll(".ai-chip").forEach(chip => {
+      chip.addEventListener("click", () => askAiAssistant(chip.textContent));
+    });
+    document.getElementById("btnAiClear")?.addEventListener("click", () => {
+      localStorage.removeItem(AI_CHAT_KEY);
+      renderAiChat();
+      showToast("Sohbet temizlendi");
+    });
+    document.getElementById("btnAiSaveKey")?.addEventListener("click", () => {
+      const inp = document.getElementById("aiApiKeyInput");
+      const val = (inp?.value || "").trim();
+      if (val) localStorage.setItem(AI_KEY_STORAGE, val);
+      else localStorage.removeItem(AI_KEY_STORAGE);
+      updateAiModeBadge();
+      showToast(val ? "API anahtarı yalnızca bu cihaza kaydedildi" : "API anahtarı temizlendi, çevrimdışı moda dönüldü");
+    });
+    const savedKeyEl = document.getElementById("aiApiKeyInput");
+    if (savedKeyEl) savedKeyEl.value = localStorage.getItem(AI_KEY_STORAGE) || "";
+    updateAiModeBadge();
+    renderAiChat();
 
     // INIT
     applyAppearance();
