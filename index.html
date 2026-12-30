@@ -225,7 +225,7 @@
               İnteraktif Kas &amp; Biyoloji Atlası
             </span>
             <h2 class="text-2xl font-black leading-tight text-white sm:text-3xl">Hangi Hareket,<br/>Hangi Kası Çalıştırır?</h2>
-            <p class="max-w-md text-xs leading-relaxed text-slate-300 sm:text-sm">29 kas grubunu sinir, arter, lif tipi ve sarkomer düzeyinde inceleyin; programlardaki hareketlerin hedef kaslarını harita üzerinde canlı görün.</p>
+            <p class="max-w-md text-xs leading-relaxed text-slate-300 sm:text-sm">34 kas grubunu sinir, arter, lif tipi ve sarkomer düzeyinde inceleyin; programlardaki hareketlerin hedef kaslarını harita üzerinde canlı görün.</p>
           </div>
           <div class="flex flex-wrap gap-2 sm:min-w-[185px] sm:flex-col">
             <button id="homeBtnAnatomy" type="button" class="flex-1 rounded-2xl bg-rose-600 px-4 py-3 text-xs font-extrabold text-white shadow-lg transition hover:bg-rose-500 sm:text-sm">Anatomi Haritası</button>
@@ -783,7 +783,7 @@
           <div class="surface-card rounded-3xl p-4 space-y-3">
             <div class="flex items-center justify-between">
               <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Kas Listesi</h3>
-              <span id="muscleCountBadge" class="text-[11px] font-semibold text-sky-400">29 Kas</span>
+              <span id="muscleCountBadge" class="text-[11px] font-semibold text-sky-400">34 Kas</span>
             </div>
             <input id="searchInput" type="search" placeholder="Kas veya Latince ad ara..." class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-xs text-white placeholder-slate-500 outline-none focus:border-sky-500" />
             <div id="muscleList" class="grid max-h-[260px] grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2"></div>
@@ -868,7 +868,10 @@
               <h3 id="activeProgTitle" class="text-base font-extrabold text-white">Temel Kuvvet A</h3>
               <p id="activeProgDesc" class="mt-0.5 text-xs text-slate-400"></p>
             </div>
-            <button id="btnDeleteCustomProg" type="button" class="hidden rounded-xl border border-rose-500/40 bg-rose-500/15 px-3 py-2 text-xs font-bold text-rose-300">Sil</button>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="btnDownloadProgWord" type="button" class="rounded-xl border border-sky-500/40 bg-sky-500/15 px-3 py-2 text-xs font-bold text-sky-300 transition hover:bg-sky-500/25">📄 Word İndir</button>
+              <button id="btnDeleteCustomProg" type="button" class="hidden rounded-xl border border-rose-500/40 bg-rose-500/15 px-3 py-2 text-xs font-bold text-rose-300">Sil</button>
+            </div>
           </div>
           <p class="text-[11px] text-slate-400">Bir harekete dokunun → çalıştırdığı <b>birincil (kırmızı)</b> ve <b>ikincil (kehribar)</b> kaslar anatomi haritasında canlı gösterilir.</p>
           <div id="programExerciseList" class="space-y-2"></div>
@@ -885,7 +888,10 @@
             <span id="draftCountBadge" class="text-xs font-bold text-emerald-400">0 hareket</span>
           </div>
           <div id="draftList" class="space-y-1.5"></div>
-          <button id="btnSaveProgram" type="button" class="w-full rounded-2xl bg-emerald-600 py-3 text-sm font-extrabold text-white shadow">💾 Programı Kaydet</button>
+          <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <button id="btnSaveProgram" type="button" class="w-full rounded-2xl bg-emerald-600 py-3 text-sm font-extrabold text-white shadow transition hover:bg-emerald-500">💾 Programı Kaydet</button>
+            <button id="btnSaveAndWord" type="button" class="w-full rounded-2xl border border-sky-500/50 bg-sky-600/20 py-3 text-sm font-extrabold text-sky-200 transition hover:bg-sky-600/30">📄 Kaydet &amp; Word İndir</button>
+          </div>
         </div>
 
         <div class="surface-card rounded-3xl p-4 space-y-3">
@@ -1002,7 +1008,7 @@
       </div>
 
       <div class="surface-card rounded-3xl p-4 text-center space-y-1">
-        <p class="text-sm font-bold text-white">Kas Atlası Pro • v22</p>
+        <p class="text-sm font-bold text-white">Kas Atlası Pro • v23</p>
         <p class="text-xs text-slate-400">Ultra hafif • Çevrimdışı hazır • iPhone & Samsung cihazlara tam uyumlu</p>
       </div>
     </section>
@@ -1020,7 +1026,7 @@
             </div>
             <div>
               <h2 class="text-base font-extrabold text-white">Kas Atlası Asistanı</h2>
-              <p id="aiModeBadge" class="text-[11px] font-semibold text-emerald-400">Canlı Genel Yapay Zeka • Hazır</p>
+              <p id="aiModeBadge" class="text-[11px] font-semibold text-emerald-400">Anında yanıt • Spor, sağlık ve genel sorular</p>
             </div>
           </div>
           <button id="btnAiClear" type="button" class="shrink-0 rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-[11px] font-bold text-slate-300 transition hover:border-rose-500/50 hover:text-rose-300">Temizle</button>
@@ -1047,7 +1053,7 @@
         </form>
 
         <!-- Live AI Backend Connection (Cloudflare Worker proxy URL or optional personal key) -->
-        <details class="rounded-2xl border border-slate-800 bg-slate-950/40 px-3 py-2 text-xs text-slate-400">
+        <details id="aiAdminDetails" class="hidden rounded-2xl border border-slate-800 bg-slate-950/40 px-3 py-2 text-xs text-slate-400">
           <summary class="cursor-pointer font-semibold text-slate-400">Gelişmiş: Bağlantı Ayarları (Yönetici)</summary>
           <div class="mt-2.5 space-y-2">
             <p class="text-[11px] leading-relaxed text-slate-400">Tüm kullanıcıların anahtar girmeden canlı ve genel sorular sorabilmesi için zip içindeki <b>cloudflare-worker/worker.js</b> dosyasını ücretsiz Cloudflare Workers'a yükleyip aldığın adresi aşağıya (veya koddaki <code>AI_PROXY_URL</code> satırına) yapıştır. İstersen yalnızca bu cihaz için kendi Gemini API anahtarını da girebilirsin.</p>
@@ -1124,11 +1130,16 @@
       gluteus_max: { name: "Büyük Kalça", latin: "Gluteus Maximus", region: "legs", regionLabel: "Bacak & Kalça", view: "posterior", viewLabel: "Arka Yüz", location: "Kalçanın en kalın kasıdır.", function: "Kalça ekstansiyonu (itiş).", origin: "İlium & Sakrum", insertion: "Femur", related: [{ id: "hamstrings", role: "Sinerjist" }], vectors: [{ view: "posterior", x1: 174, y1: 400, x2: 186, y2: 350 }, { view: "posterior", x1: 246, y1: 400, x2: 234, y2: 350 }] },
       hamstrings: { name: "Arka Uyluk", latin: "Hamstrings", region: "legs", regionLabel: "Bacak & Kalça", view: "posterior", viewLabel: "Arka Yüz", location: "Uyluk arka yüzündedir.", function: "Dizi büker ve kalçayı geriye iter.", origin: "İskium", insertion: "Tibia/Fibula", related: [{ id: "quadriceps", role: "Antagonist" }], vectors: [{ view: "posterior", x1: 176, y1: 520, x2: 176, y2: 416 }, { view: "posterior", x1: 244, y1: 520, x2: 244, y2: 416 }] },
       gastrocnemius: { name: "Baldır (Kalf)", latin: "Gastrocnemius", region: "legs", regionLabel: "Bacak & Kalça", view: "posterior", viewLabel: "Arka Yüz", location: "Alt bacak arkasındadır.", function: "Parmak ucuna yükseltir.", origin: "Femur", insertion: "Topuk (Aşil)", related: [{ id: "tibialis", role: "Antagonist" }], vectors: [] },
-      soleus: { name: "Yassı Baldır", latin: "Soleus", region: "legs", regionLabel: "Bacak & Kalça", view: "posterior", viewLabel: "Arka Yüz", location: "Gastrocnemius derinindedir.", function: "Dayanıklılık itişi sağlar.", origin: "Tibia/Fibula", insertion: "Topuk", related: [{ id: "gastrocnemius", role: "Sinerjist" }], vectors: [] }
+      soleus: { name: "Yassı Baldır", latin: "Soleus", region: "legs", regionLabel: "Bacak & Kalça", view: "posterior", viewLabel: "Arka Yüz", location: "Gastrocnemius derinindedir.", function: "Dayanıklılık itişi sağlar.", origin: "Tibia/Fibula", insertion: "Topuk", related: [{ id: "gastrocnemius", role: "Sinerjist" }], vectors: [] },
+      rhomboids: { name: "Rhomboid Kasları", latin: "Rhomboideus major & minor", region: "back", regionLabel: "Sırt", view: "posterior", viewLabel: "Arka Yüz (Derin Katman)", location: "Omurga ile kürek kemiği iç kenarı arası", function: "Kürek kemiklerini birbirine yaklaştırır ve dik duruşu sağlar.", exercises: ["barbell_row", "seated_cable_row", "face_pull"] },
+      supraspinatus: { name: "Supraspinatus", latin: "M. supraspinatus", region: "shoulder", regionLabel: "Omuz", view: "posterior", viewLabel: "Arka Yüz (Derin Katman)", location: "Kürek kemiğinin üst çukuru (rotator manşet)", function: "Kolun yana açılmasının (abduksiyon) ilk 15°'sini başlatır ve omuzu stabilize eder.", exercises: ["lateral_raise", "cable_lateral_raise", "face_pull"] },
+      transversus_abd: { name: "Derin Karın Kası", latin: "Transversus abdominis", region: "core", regionLabel: "Karın & Core", view: "anterior", viewLabel: "Ön Yüz (Derin Katman)", location: "En derin karın tabakası (doğal korse)", function: "Karın içi basıncı artırır, beli ve omurgayı korur.", exercises: ["plank", "dead_bug", "side_plank"] },
+      piriformis: { name: "Piriformis", latin: "M. piriformis", region: "glute", regionLabel: "Kalça", view: "posterior", viewLabel: "Arka Yüz (Derin Katman)", location: "Derin kalça bölgesi (sakrumdan femura)", function: "Kalça dış rotasyonu ve pelvik stabilizasyon; siyatik sinirle yakın komşuluk taşır.", exercises: ["hip_thrust", "bulgarian_split_squat", "hip_flexor_stretch"] },
+      popliteus: { name: "Popliteus (Diz Arkası)", latin: "M. popliteus", region: "leg", regionLabel: "Bacak", view: "posterior", viewLabel: "Arka Yüz (Derin Katman)", location: "Diz çukurunun derin tabakası", function: "Dizin tam kilitlenmesini çözer ve kaval kemiğini stabilize eder.", exercises: ["seated_leg_curl", "rdl", "walking_lunge"] }
     };
 
     // ==================== FULL REGIONAL EXERCISE LIBRARY (40+ REAL EXERCISES) ====================
-    const LIB_REGIONS = ["Tümü", "Göğüs", "Sırt", "Omuz", "Biceps", "Triceps", "Karın", "Bacak", "Kalça", "Kardiyo"];
+    const LIB_REGIONS = ["Tümü", "Göğüs", "Sırt", "Omuz", "Biceps", "Triceps", "Ön Kol", "Karın", "Bacak", "Kalça", "Kardiyo", "Mobilite"];
     const EXERCISE_LIBRARY = {
       bench_press: { name: "Flat Barbell Bench Press", region: "Göğüs", anim: "bench", sets: "4 × 6-8", rest: "2.5 dk", view: "anterior", primary: ["pectoralis"], secondary: ["deltoid", "triceps", "serratus"], form: "Kürek kemiklerini sehpaya sıkıştırın, dirsekler 45° açıda göğse insin.", breath: "İndirirken alın, iterken verin.", mistake: "Barı göğüsten zıplatmak." },
       incline_db_press: { name: "Incline Dumbbell Press", region: "Göğüs", anim: "incline_bench", sets: "4 × 8-10", rest: "90 sn", view: "anterior", primary: ["pectoralis", "deltoid"], secondary: ["triceps"], form: "Sehpa 30°, üst göğsü hissederek kontrollü itin.", breath: "İterken verin.", mistake: "Sehpayı çok dikleştirip omuz press'e çevirmek." },
@@ -1184,6 +1195,30 @@
       cardio_burpee: { name: "Burpee (Tüm Vücut Kardiyo)", region: "Kardiyo", anim: "pushup", sets: "4 × 12–15", rest: "45 sn", view: "anterior", primary: ["quadriceps", "pectoralis", "deltoid"], secondary: ["triceps", "rectus_abd", "gluteus_max", "gastrocnemius"], form: "Plank hattını bozmadan şınav çekip patlayıcı kalkın.", breath: "Zıplarken nefes verin.", mistake: "Yorgunlukta beli çukurlaştırmak." },
       cardio_jj: { name: "Jumping Jack", region: "Kardiyo", anim: "lateral", sets: "4 × 45 sn", rest: "20 sn", view: "anterior", primary: ["gastrocnemius", "deltoid"], secondary: ["adductors", "gluteus_med", "quadriceps", "rectus_abd"], form: "Yumuşak dizlerle inin, kolları baş üstünde birleştirin.", breath: "Açılırken alın, kapanırken verin.", mistake: "Sert topuk vuruşuyla eklemlere darbe bindirmek." },
       cardio_elliptical: { name: "Eliptik Bisiklet", region: "Kardiyo", anim: "lunge", sets: "25–35 dk", rest: "Orta Tempo", view: "anterior", primary: ["quadriceps", "gluteus_max", "hamstrings"], secondary: ["gastrocnemius", "deltoid", "rectus_abd"], form: "Dik duruşu koruyun, kolları aktif itip çekin.", breath: "Düzenli aerobik tempo.", mistake: "Göğsü konsola dayayıp yükü azaltmak." },
+      decline_bench: { name: "Decline Barbell Bench Press", region: "Göğüs", anim: "bench", sets: "3 × 8-10", rest: "2 dk", view: "anterior", primary: ["pectoralis"], secondary: ["triceps", "deltoid"], form: "Aşağı eğimli sehpada barı alt göğse kontrollü indirin.", breath: "İndirirken alın, iterken verin.", mistake: "Ağırlığı çok hızlı bırakıp sekmek." },
+      pec_deck: { name: "Pec Deck (Butterfly Makine)", region: "Göğüs", anim: "fly", sets: "3 × 12-15", rest: "60 sn", view: "anterior", primary: ["pectoralis"], secondary: ["deltoid"], form: "Dirsekler hafif bükülü, göğüs ortasında 1 sn sıkıştırın.", breath: "Açarken alın, kapatırken verin.", mistake: "Omuzları öne yuvarlamak." },
+      incline_pushup: { name: "Incline Push-up (Eğimli Şınav)", region: "Göğüs", anim: "pushup", sets: "3 × 12-15", rest: "60 sn", view: "anterior", primary: ["pectoralis"], secondary: ["triceps", "deltoid", "rectus_abd"], form: "Eller yüksek sehpada, gövde düz çizgi halinde insin.", breath: "İnerken alın, iterken verin.", mistake: "Belin aşağı çökmesi." },
+      t_bar_row: { name: "T-Bar Row", region: "Sırt", anim: "row", sets: "4 × 8-10", rest: "2 dk", view: "posterior", primary: ["latissimus", "trapezius"], secondary: ["erector", "biceps", "teres"], form: "Gövde sabit 45° eğimde, dirsekleri geriye çekip kürek kemiklerini birleştirin.", breath: "İndirirken alın, çekerken verin.", mistake: "Gövdeyi sallayarak ivme almak." },
+      single_arm_db_row: { name: "Single-Arm Dumbbell Row", region: "Sırt", anim: "row", sets: "3 × 10-12", rest: "90 sn", view: "posterior", primary: ["latissimus"], secondary: ["biceps", "teres", "trapezius"], form: "Bir el/diz sehpada sabit, dambılı kalça hizasına doğru çekin.", breath: "İndirirken alın, çekerken verin.", mistake: "Sırtı döndürerek ağırlığı kaldırmak." },
+      straight_arm_pulldown: { name: "Straight-Arm Pulldown", region: "Sırt", anim: "pulldown", sets: "3 × 12-15", rest: "60 sn", view: "posterior", primary: ["latissimus"], secondary: ["triceps", "teres", "serratus"], form: "Kollar neredeyse düz, barı uyluğa kadar yay çizerek çekin.", breath: "Yukarıda alın, bastırırken verin.", mistake: "Dirsekleri büküp tricepse yüklemek." },
+      arnold_press: { name: "Arnold Press", region: "Omuz", anim: "press", sets: "3 × 10-12", rest: "90 sn", view: "anterior", primary: ["deltoid"], secondary: ["triceps", "trapezius"], form: "Avuç içleri yüze dönük başlayıp yukarı iterken dışa çevirin.", breath: "İndirirken alın, iterken verin.", mistake: "Belde aşırı kavis oluşturmak." },
+      rear_delt_fly: { name: "Rear Delt Dumbbell Fly", region: "Omuz", anim: "fly", sets: "3 × 12-15", rest: "60 sn", view: "posterior", primary: ["deltoid", "infraspinatus"], secondary: ["trapezius", "teres"], form: "Öne eğilip dambılları dirsekler hafif bükülü yana açın.", breath: "Kapatırken alın, açarken verin.", mistake: "Ağırlığı trapezle silkmek." },
+      cable_lateral_raise: { name: "Cable Lateral Raise", region: "Omuz", anim: "raise", sets: "3 × 12-15", rest: "60 sn", view: "anterior", primary: ["deltoid"], secondary: ["trapezius"], form: "Kabloyu düşük noktadan omuz hizasına kontrollü kaldırın.", breath: "İndirirken alın, kaldırırken verin.", mistake: "Omuz hizasını çok geçip boynu kasmak." },
+      preacher_curl: { name: "Preacher Curl (Sehpa Biceps)", region: "Biceps", anim: "curl", sets: "3 × 10-12", rest: "75 sn", view: "anterior", primary: ["biceps", "brachialis"], secondary: ["forearm_flex"], form: "Üst kollar pede tam yapışık, alt noktada kontrollü uzatın.", breath: "İndirirken alın, kaldırırken verin.", mistake: "Dirsekleri sehpaya çarptırmak veya tam kilit açmak." },
+      incline_db_curl: { name: "Incline Dumbbell Curl", region: "Biceps", anim: "curl", sets: "3 × 10-12", rest: "75 sn", view: "anterior", primary: ["biceps"], secondary: ["brachialis", "forearm_flex"], form: "45° eğimli sehpada kollar geride, omuz sabitken kıvırın.", breath: "İndirirken alın, kaldırırken verin.", mistake: "Dirsekleri öne savurmak." },
+      dip_triceps: { name: "Bench / Parallel Triceps Dip", region: "Triceps", anim: "dip", sets: "3 × 10-12", rest: "90 sn", view: "posterior", primary: ["triceps"], secondary: ["pectoralis", "deltoid"], form: "Gövdeyi dik tutup dirsekleri geriye doğru bükün.", breath: "İnerken alın, iterken verin.", mistake: "Omuzları kulaklara çekmek." },
+      rope_pushdown: { name: "Rope Triceps Pushdown", region: "Triceps", anim: "pushdown", sets: "3 × 12-15", rest: "60 sn", view: "posterior", primary: ["triceps"], secondary: ["forearm_flex"], form: "Halatı alt noktada iki yana açıp 1 sn sıkıştırın.", breath: "Yukarıda alın, iterken verin.", mistake: "Üst kolları öne-arkaya oynatmak." },
+      wrist_curl: { name: "Wrist Curl (Bilek Bükme)", region: "Ön Kol", anim: "curl", sets: "3 × 15-20", rest: "45 sn", view: "anterior", primary: ["forearm_flex"], secondary: ["biceps"], form: "Ön kollar dizde veya sehpada sabit, sadece bilekten kıvırın.", breath: "İndirirken alın, kaldırırken verin.", mistake: "Çok ağır kiloyla hızlı sarsmak." },
+      reverse_wrist_curl: { name: "Reverse Wrist Curl", region: "Ön Kol", anim: "curl", sets: "3 × 15-20", rest: "45 sn", view: "posterior", primary: ["forearm_ext"], secondary: ["brachialis"], form: "Avuç içleri aşağı dönük, bileği yukarı kontrollü kaldırın.", breath: "İndirirken alın, kaldırırken verin.", mistake: "Ön kolu sehpadan kaldırmak." },
+      farmers_walk: { name: "Farmer's Walk (Ağırlık Taşıma)", region: "Ön Kol", anim: "walk", sets: "3 × 40 sn", rest: "75 sn", view: "anterior", primary: ["forearm_flex", "trapezius"], secondary: ["rectus_abd", "obliques", "erector"], form: "Ağır dambılları göğüs dik, omuzlar geride kontrollü taşıyın.", breath: "Ritmik ve kesintisiz nefes alın.", mistake: "Belde yana eğilme yapmak." },
+      cable_crunch: { name: "Cable Crunch (Dizde Karın)", region: "Karın", anim: "crunch", sets: "3 × 12-15", rest: "60 sn", view: "anterior", primary: ["rectus_abd"], secondary: ["obliques", "iliopsoas"], form: "Kalçayı sabit tutup göğsü dizlere doğru omurgadan kıvırın.", breath: "Yukarıda alın, kıvrılırken verin.", mistake: "Kollarla çekerek kalçayı geri itmek." },
+      side_plank: { name: "Side Plank (Yan Plank)", region: "Karın", anim: "plank", sets: "3 × 35-45 sn / yön", rest: "45 sn", view: "anterior", primary: ["obliques"], secondary: ["rectus_abd", "gluteus_med", "deltoid"], form: "Baş, gövde ve bacaklar düz çizgide, kalça düşmeden sabit tutun.", breath: "Sığ ve düzenli nefes almaya devam edin.", mistake: "Kalçanın yere yaklaşması." },
+      dead_bug: { name: "Dead Bug (Core Stabilizasyon)", region: "Karın", anim: "core", sets: "3 × 10 / yön", rest: "45 sn", view: "anterior", primary: ["rectus_abd"], secondary: ["obliques", "iliopsoas"], form: "Beli yere yapıştırıp zıt kol ve bacağı yavaşça uzatın.", breath: "Uzatırken verin, dönerken alın.", mistake: "Belin yerden kalkması." },
+      bulgarian_split_squat: { name: "Bulgarian Split Squat", region: "Bacak", anim: "squat", sets: "3 × 8-12 / bacak", rest: "90 sn", view: "anterior", primary: ["quadriceps", "gluteus_max"], secondary: ["hamstrings", "gluteus_med", "adductors"], form: "Arka ayak sehpada, ön diz ayak ucunu takip ederek dikey inin.", breath: "İnerken alın, kalkarken verin.", mistake: "Ön dizin içe çökmesi." },
+      leg_extension: { name: "Leg Extension (Makine)", region: "Bacak", anim: "squat", sets: "3 × 12-15", rest: "60 sn", view: "anterior", primary: ["quadriceps"], secondary: [], form: "Sırt pede tam yapışık, tepede 1 sn sıkıştırıp yavaşça indirin.", breath: "İndirirken alın, kaldırırken verin.", mistake: "Ağırlığı fırlatarak kaldırmak." },
+      glute_kickback: { name: "Cable Glute Kickback", region: "Kalça", anim: "lunge", sets: "3 × 12-15 / bacak", rest: "60 sn", view: "posterior", primary: ["gluteus_max"], secondary: ["hamstrings", "gluteus_med"], form: "Beli bükmeden bacağı geriye ve hafif yukarı kontrollü itin.", breath: "Dönerken alın, iterken verin.", mistake: "Belde aşırı kavis oluşturmak." },
+      cat_cow: { name: "Cat-Cow (Omurga Mobilite)", region: "Mobilite", anim: "stretch", sets: "2 × 10 tekrar", rest: "30 sn", view: "posterior", primary: ["erector"], secondary: ["rectus_abd", "trapezius"], form: "Dört ayak üstünde omurgayı nefesle yavaşça çukurlaştırıp kamburlaştırın.", breath: "Çukurlaşırken alın, kamburlaşırken verin.", mistake: "Boynu çok hızlı zorlamak." },
+      hip_flexor_stretch: { name: "Hip Flexor Esneme", region: "Mobilite", anim: "stretch", sets: "2 × 40 sn / yön", rest: "20 sn", view: "anterior", primary: ["iliopsoas"], secondary: ["quadriceps", "gluteus_max"], form: "Yarım diz çöküşte kalçayı hafif öne iterek ön kasık gerilimini hissedin.", breath: "Derin ve sakin burun nefesi alın.", mistake: "Beli gereğinden fazla bükmek." },
       glute_bridge: { name: "Glute Bridge", region: "Kalça", anim: "glute_bridge", sets: "3 × 15", rest: "60 sn", view: "posterior", primary: ["gluteus_max"], secondary: ["hamstrings"], form: "Topuklardan yere bastırarak kalçayı tepeye kaldırın.", breath: "Kaldırırken verin.", mistake: "Belden aşırı yükseltmek." }
     };
 
@@ -1199,7 +1234,9 @@
         { id: "f_str_beg", badge: "Kadın • Başlangıç", title: "Alt Vücut & Kalça Başlangıç", desc: "Eklem dostu hareketlerle kalça aktivasyonu ve temel bacak kuvveti.", genders: ["female"], levels: ["beginner"], levelLabel: "Başlangıç", ids: ["glute_bridge", "sumo_squat", "walking_lunge", "leg_press", "plank"] },
         { id: "f_str_full", badge: "Kadın • Tüm Vücut", title: "Tüm Vücut Sıkılaşma", desc: "Dengeli alt-üst oran, postür ve sıkılaşma odaklı kuvvet günü.", genders: ["female"], levels: ["beginner", "intermediate"], levelLabel: "Başlangıç • Orta", ids: ["sumo_squat", "pushup", "seated_cable_row", "db_shoulder_press", "glute_bridge", "plank"] },
         { id: "f_str_glute", badge: "Kadın • Glute & Ham", title: "Kalça & Arka Bacak Güç", desc: "Yüksek dirençli hip thrust, RDL ve derin squat ile şekillendirme.", genders: ["female"], levels: ["intermediate", "advanced"], levelLabel: "Orta • İleri", ids: ["hip_thrust", "rdl", "back_squat", "walking_lunge", "seated_leg_curl", "standing_calf"] },
-        { id: "f_str_upper", badge: "Kadın • Duruş & Kol", title: "Üst Vücut Duruş & Tonlama", desc: "Sırt postürü, zarif omuz başları ve kol sıkılığı için dengeli program.", genders: ["female"], levels: ["intermediate", "advanced"], levelLabel: "Orta • İleri", ids: ["incline_db_press", "lat_pulldown", "seated_cable_row", "db_shoulder_press", "face_pull", "lateral_raise", "triceps_pushdown"] }
+        { id: "f_str_upper", badge: "Kadın • Duruş & Kol", title: "Üst Vücut Duruş & Tonlama", desc: "Sırt postürü, zarif omuz başları ve kol sıkılığı için dengeli program.", genders: ["female"], levels: ["intermediate", "advanced"], levelLabel: "Orta • İleri", ids: ["incline_db_press", "lat_pulldown", "seated_cable_row", "db_shoulder_press", "face_pull", "lateral_raise", "triceps_pushdown"] },
+        { id: "m_str_vtaper", badge: "Erkek • V-Taper", title: "V-Taper Omuz & Sırt", desc: "Geniş omuz, kanat sırtı ve ince bel oranı için üst gövde odaklı güç günü.", genders: ["male"], levels: ["intermediate", "advanced"], levelLabel: "Orta • İleri", ids: ["pullup", "t_bar_row", "ohp", "cable_lateral_raise", "rear_delt_fly", "straight_arm_pulldown"] },
+        { id: "f_str_bulg", badge: "Kadın • Alt Güç Pro", title: "Tek Bacak & Kalça Gücü", desc: "Denge, simetri ve derin kalça aktivasyonu için Bulgarian split squat odaklı program.", genders: ["female"], levels: ["advanced"], levelLabel: "İleri", ids: ["hip_thrust", "bulgarian_split_squat", "rdl", "glute_kickback", "leg_extension", "standing_calf"] }
       ],
       ppl: [
         // ERKEK
@@ -1209,7 +1246,9 @@
         // KADIN
         { id: "f_ppl_push", badge: "Kadın PPL • Push", title: "İtiş • Duruş & Kol Tonlama", desc: "Göğüs üst hattı, omuz başları ve arka kol sıkılaştırma.", genders: ["female"], levels: ["beginner", "intermediate", "advanced"], levelLabel: "Tüm Seviyeler", ids: ["pushup", "incline_db_press", "db_shoulder_press", "lateral_raise", "triceps_pushdown", "overhead_triceps"] },
         { id: "f_ppl_pull", badge: "Kadın PPL • Pull", title: "Çekiş • Sırt & Postür", desc: "Dik duruş, omuz arkası dengesi ve bel desteği için çekiş günü.", genders: ["female"], levels: ["beginner", "intermediate", "advanced"], levelLabel: "Tüm Seviyeler", ids: ["lat_pulldown", "seated_cable_row", "face_pull", "hyperext", "hammer_curl"] },
-        { id: "f_ppl_legs", badge: "Kadın PPL • Legs", title: "Legs & Glute Focus", desc: "Kalça, arka bacak ve iç bacak odaklı şekillendirme günü.", genders: ["female"], levels: ["beginner", "intermediate", "advanced"], levelLabel: "Tüm Seviyeler", ids: ["hip_thrust", "sumo_squat", "rdl", "walking_lunge", "glute_bridge", "standing_calf"] }
+        { id: "f_ppl_legs", badge: "Kadın PPL • Legs", title: "Legs & Glute Focus", desc: "Kalça, arka bacak ve iç bacak odaklı şekillendirme günü.", genders: ["female"], levels: ["beginner", "intermediate", "advanced"], levelLabel: "Tüm Seviyeler", ids: ["hip_thrust", "sumo_squat", "rdl", "walking_lunge", "glute_bridge", "standing_calf"] },
+        { id: "m_ppl_push2", badge: "PPL • Push B", title: "Push B (Üst Göğüs • Yan Omuz)", desc: "Decline/incline açılarla eksiksiz göğüs ve yuvarlak omuz günü.", genders: ["male"], levels: ["intermediate", "advanced"], levelLabel: "Orta • İleri", ids: ["incline_db_press", "decline_bench", "pec_deck", "arnold_press", "cable_lateral_raise", "rope_pushdown", "dip_triceps"] },
+        { id: "f_ppl_glute2", badge: "Kadın PPL • Glute B", title: "Glute & Arka Zincir B", desc: "Kablo kickback ve tek bacak odakla kalça simetrisi.", genders: ["female"], levels: ["intermediate", "advanced"], levelLabel: "Orta • İleri", ids: ["bulgarian_split_squat", "glute_kickback", "hip_thrust", "rdl", "seated_leg_curl", "side_plank"] }
       ],
       bbsplit: [
         // ERKEK
@@ -1221,20 +1260,26 @@
         { id: "f_bb_glute", badge: "Kadın Split • 1", title: "Kalça & Ön Bacak", desc: "Alt vücut hacim ve kalça hattı şekillendirme odaklı ana gün.", genders: ["female"], levels: ["beginner", "intermediate", "advanced"], levelLabel: "Tüm Seviyeler", ids: ["hip_thrust", "sumo_squat", "leg_press", "walking_lunge", "standing_calf"] },
         { id: "f_bb_back_shld", badge: "Kadın Split • 2", title: "Sırt, Omuz & Postür", desc: "İnce görünümü destekleyen sırt/omuz V-dengesi ve zarif kollar.", genders: ["female"], levels: ["intermediate", "advanced"], levelLabel: "Orta • İleri", ids: ["lat_pulldown", "seated_cable_row", "face_pull", "db_shoulder_press", "lateral_raise", "hammer_curl"] },
         { id: "f_bb_ham_glute", badge: "Kadın Split • 3", title: "Arka Bacak & Glute İzolasyon", desc: "Selülit görünümünü azaltmaya yardımcı arka zincir ve glute odağı.", genders: ["female"], levels: ["intermediate", "advanced"], levelLabel: "Orta • İleri", ids: ["rdl", "glute_bridge", "seated_leg_curl", "hip_thrust", "hyperext"] },
-        { id: "f_bb_core_arms", badge: "Kadın Split • 4", title: "İnce Bel, Core & Kollar", desc: "Core sıkılaştırma, yan oblik kontrolü ve arka kol tonlama.", genders: ["female"], levels: ["beginner", "intermediate", "advanced"], levelLabel: "Tüm Seviyeler", ids: ["plank", "hanging_leg_raise", "russian_twist", "triceps_pushdown", "barbell_curl", "mountain_climber"] }
+        { id: "f_bb_core_arms", badge: "Kadın Split • 4", title: "İnce Bel, Core & Kollar", desc: "Core sıkılaştırma, yan oblik kontrolü ve arka kol tonlama.", genders: ["female"], levels: ["beginner", "intermediate", "advanced"], levelLabel: "Tüm Seviyeler", ids: ["plank", "hanging_leg_raise", "russian_twist", "triceps_pushdown", "barbell_curl", "mountain_climber"] },
+        { id: "m_bb_arms_fore", badge: "BB Split • 5", title: "Kol & Ön Kol Hipertrofi", desc: "Biceps zirve, triceps hacim ve kaya gibi kavrama/ön kol gücü.", genders: ["male"], levels: ["beginner", "intermediate", "advanced"], levelLabel: "Tüm Seviyeler", ids: ["preacher_curl", "incline_db_curl", "hammer_curl", "rope_pushdown", "dip_triceps", "wrist_curl", "reverse_wrist_curl", "farmers_walk"] },
+        { id: "f_bb_chest_post", badge: "Kadın Split • 5", title: "Göğüs Üst Hat & Postür", desc: "Üst göğüs desteği, omuz başları ve dik sırt hattı için nazik şekillendirme.", genders: ["female"], levels: ["beginner", "intermediate"], levelLabel: "Başlangıç • Orta", ids: ["incline_pushup", "pec_deck", "single_arm_db_row", "rear_delt_fly", "arnold_press", "rope_pushdown"] }
       ],
       conditioning: [
         { id: "m_cond_beg", badge: "Kondisyon • Başlangıç", title: "Temel Dayanıklılık", desc: "Vücut ağırlığıyla nefes kontrolü ve yağ yakımına giriş.", genders: ["male"], levels: ["beginner"], levelLabel: "Başlangıç", ids: ["pushup", "walking_lunge", "plank", "mountain_climber", "cardio_jj"] },
         { id: "cond_hiit", badge: "HIIT", title: "Metabolik Kondisyon", desc: "Yüksek kalori yakımı ve patlayıcı dayanıklılık.", genders: ["male"], levels: ["intermediate", "advanced"], levelLabel: "Orta • İleri", ids: ["kettlebell_swing", "mountain_climber", "walking_lunge", "pushup", "seated_cable_row", "plank"] },
         { id: "cond_core", badge: "Core", title: "Core & Omurga Zırhı", desc: "Çekirdek kuvvet, denge ve bel koruması.", genders: ["male", "female"], levels: ["beginner", "intermediate", "advanced"], levelLabel: "Tüm Seviyeler", ids: ["hanging_leg_raise", "plank", "russian_twist", "mountain_climber", "hyperext"] },
         { id: "f_cond_home", badge: "Kadın • Evde Fit", title: "Ekipmansız Evde Sıkılaşma", desc: "Salona gitmeden tüm vücudu ve kalçayı aktif eden akış.", genders: ["female"], levels: ["beginner"], levelLabel: "Başlangıç", ids: ["sumo_squat", "glute_bridge", "pushup", "walking_lunge", "mountain_climber", "plank"] },
-        { id: "f_cond_burn", badge: "Kadın • HIIT", title: "Metabolik Sıkılaşma", desc: "Yüksek kalori yakımı, kalça nabzı ve core aktivasyonu.", genders: ["female"], levels: ["intermediate", "advanced"], levelLabel: "Orta • İleri", ids: ["kettlebell_swing", "sumo_squat", "mountain_climber", "cardio_jj", "plank"] }
+        { id: "f_cond_burn", badge: "Kadın • HIIT", title: "Metabolik Sıkılaşma", desc: "Yüksek kalori yakımı, kalça nabzı ve core aktivasyonu.", genders: ["female"], levels: ["intermediate", "advanced"], levelLabel: "Orta • İleri", ids: ["kettlebell_swing", "sumo_squat", "mountain_climber", "cardio_jj", "plank"] },
+        { id: "shared_mobility", badge: "Mobilite & Esneme", title: "Eklem Mobilite & Bel Rahatlatma", desc: "Masa başı ve ağır idman sonrası omurga, kalça ve omuz açma rutini.", genders: ["male", "female"], levels: ["beginner", "intermediate", "advanced"], levelLabel: "Tüm Seviyeler", ids: ["cat_cow", "hip_flexor_stretch", "dead_bug", "side_plank", "face_pull"] },
+        { id: "m_cond_grip", badge: "Güç • Core & Tutuş", title: "Core & Ön Kol Dayanıklılık", desc: "Kablosuz/çelik gibi kavrama gücü ve derin karın stabilizasyonu.", genders: ["male"], levels: ["intermediate", "advanced"], levelLabel: "Orta • İleri", ids: ["farmers_walk", "cable_crunch", "side_plank", "dead_bug", "wrist_curl", "reverse_wrist_curl"] }
       ],
       cardio: [
         { id: "cardio_liss", badge: "Kardiyo • Yağ Yakımı", title: "Düşük Darbeli Yağ Yakımı (LISS)", desc: "Eklem dostu uzun süreli aerobik (LISS) programı.", genders: ["male", "female"], levels: ["beginner", "intermediate"], levelLabel: "Başlangıç • Orta", ids: ["cardio_incline", "cardio_elliptical", "cardio_bike", "cardio_run"] },
         { id: "cardio_hiit", badge: "Kardiyo • HIIT", title: "Yüksek Yoğunluklu HIIT", desc: "Maksimum kalori yakımı ve kalp-akciğer kapasitesi.", genders: ["male"], levels: ["intermediate", "advanced"], levelLabel: "Orta • İleri", ids: ["cardio_sprint", "cardio_burpee", "cardio_rope", "cardio_jj", "cardio_row"] },
         { id: "cardio_full", badge: "Kardiyo • Tüm Vücut", title: "Kuvvet Destekli Kardiyo", desc: "Kas kaybını en aza indiren kondisyon günü.", genders: ["male", "female"], levels: ["intermediate", "advanced"], levelLabel: "Orta • İleri", ids: ["cardio_row", "cardio_incline", "cardio_rope", "cardio_bike"] },
-        { id: "f_cardio_hiit", badge: "Kadın • Kardiyo HIIT", title: "Hızlı Kalori & Kondisyon", desc: "Eklem dostu ritmik zıplama ve kürek kombinasyonu.", genders: ["female"], levels: ["intermediate", "advanced"], levelLabel: "Orta • İleri", ids: ["cardio_rope", "cardio_jj", "cardio_row", "cardio_sprint"] }
+        { id: "f_cardio_hiit", badge: "Kadın • Kardiyo HIIT", title: "Hızlı Kalori & Kondisyon", desc: "Eklem dostu ritmik zıplama ve kürek kombinasyonu.", genders: ["female"], levels: ["intermediate", "advanced"], levelLabel: "Orta • İleri", ids: ["cardio_rope", "cardio_jj", "cardio_row", "cardio_sprint"] },
+        { id: "f_cardio_sculpt", badge: "Kadın • Kardiyo & Core", title: "Yağ Yakımı & İnce Bel Akışı", desc: "Düşük darbeli kardiyo ile derin karın stabilizasyonu birleşimi.", genders: ["female"], levels: ["beginner", "intermediate"], levelLabel: "Başlangıç • Orta", ids: ["cardio_incline", "dead_bug", "side_plank", "cardio_elliptical", "cat_cow"] },
+        { id: "m_cardio_endur", badge: "Erkek • Kondisyon", title: "Atletik Dayanıklılık & Kardiyo", desc: "Kürek, bisiklet ve core ile yüksek VO2 max çalışması.", genders: ["male"], levels: ["intermediate", "advanced"], levelLabel: "Orta • İleri", ids: ["cardio_row", "cardio_bike", "farmers_walk", "cable_crunch", "cardio_run"] }
       ]
     };
 
@@ -1268,7 +1313,12 @@
       gluteus_max:   { nerve: "N. gluteus inferior (L5–S2)", artery: "A. glutea superior & inferior", t1: 52, t2: 48, arch: "Kalın Paralel", sub: "İnsan vücudunun en büyük ve en güçlü kasıdır; dik yürüyüş, sprint ve kalça itişinin (hip thrust) merkezidir." },
       hamstrings:    { nerve: "N. ischiadicus — tibial/peroneal (L5–S2)", artery: "A. profunda femoris perforan dalları", t1: 46, t2: 54, arch: "Fuziform / Pennat", sub: "Biceps femoris, Semitendinosus ve Semimembranosus'tan oluşur; hem kalça açma hem diz bükme yapar." },
       gastrocnemius: { nerve: "N. tibialis (S1–S2)", artery: "Aa. surales", t1: 48, t2: 52, arch: "Bipennat", sub: "İç (medial) ve dış (lateral) başıyla diz eklemini de geçer; Aşil tendonu ile topuğa tutunur." },
-      soleus:        { nerve: "N. tibialis (S1–S2)", artery: "A. tibialis posterior, A. peronea", t1: 82, t2: 18, arch: "Multipennat", sub: "İnsan vücudundaki en yüksek Tip I (~%82) oranlı kaslardan biridir; dik duruşu yorulmadan sürdürür." }
+      soleus:        { nerve: "N. tibialis (S1–S2)", artery: "A. tibialis posterior, A. peronea", t1: 82, t2: 18, arch: "Multipennat", sub: "İnsan vücudundaki en yüksek Tip I (~%82) oranlı kaslardan biridir; dik duruşu yorulmadan sürdürür." },
+      rhomboids:       { nerve: "N. dorsalis scapulae (C5)", artery: "A. dorsalis scapulae", t1: 58, t2: 42, arch: "Eğik Paralel", sub: "Trapezin altında yer alır; masa başı kamburluğunu önlemede en kritik postür kasıdır." },
+      supraspinatus:   { nerve: "N. suprascapularis (C5-C6)", artery: "A. suprascapularis", t1: 55, t2: 45, arch: "Fusiform", sub: "Rotator manşetin en sık zorlanan kasıdır; ağır omuz itişlerinden önce iyi ısınma gerektirir." },
+      transversus_abd: { nerve: "N. intercostales (T7-T12), N. iliohypogastricus", artery: "A. epigastrica inferior", t1: 70, t2: 30, arch: "Enine Lifli", sub: "Omurgayı doğal bir ağırlık kemeri gibi sarar; karın içi basıncı yönetir." },
+      piriformis:      { nerve: "Plexus sacralis (S1-S2)", artery: "A. glutea inferior & superior", t1: 60, t2: 40, arch: "Üçgen (Radyal)", sub: "Siyatik sinir çoğu insanda altından geçer; gerginliğinde kalça-bacak yayılımlı hassasiyet yapabilir." },
+      popliteus:       { nerve: "N. tibialis (L4-S1)", artery: "A. poplitea", t1: 56, t2: 44, arch: "Üçgen", sub: "Dizin 'anahtar kası' olarak bilinir; bükülmeyi başlatıp eklemi korur." }
     };
 
     const STORAGE_KEY = "kas_atlasi_custom_programs_v1";
@@ -1412,6 +1462,8 @@
       clampCam();
       elSvgViewport.style.transition = smooth ? "transform 0.25s cubic-bezier(0.22,1,0.36,1)" : "none";
       elSvgViewport.style.transform = `translate3d(${cam.tx.toFixed(1)}px, ${cam.ty.toFixed(1)}px, 0) scale(${cam.scale.toFixed(3)})`;
+      const zBtn = document.getElementById("btnZoomReset");
+      if (zBtn) zBtn.textContent = `${Math.round(cam.scale * 100)}%`;
     }
     function zoomAtPoint(ns, cx, cy, smooth = false) {
       const cl = Math.max(1, Math.min(3.4, ns));
@@ -2017,16 +2069,7 @@
       renderWorkoutPrograms(); renderExercises();
     }));
     document.getElementById("libSearch").addEventListener("input", (e) => { STATE.libSearch = e.target.value; renderLibrary(); });
-    document.getElementById("btnSaveProgram").addEventListener("click", () => {
-      const name = document.getElementById("builderProgName").value.trim();
-      if (!name) { showToast("Lütfen program adı yazın!"); return; }
-      if (!STATE.draftIds.length) { showToast("En az 1 hareket seçin!"); return; }
-      const prog = { id: "custom_" + Date.now(), badge: "Özel Program", title: name, desc: `${STATE.draftIds.length} hareketlik kişisel program.`, ids: [...STATE.draftIds] };
-      STATE.customPrograms.unshift(prog); saveJSON(STORAGE_KEY, STATE.customPrograms);
-      STATE.draftIds = []; document.getElementById("builderProgName").value = "";
-      STATE.workoutCat = "custom"; STATE.workoutProgramId = prog.id;
-      switchProgTab("list"); refreshStatsUI(); showToast(`"${name}" kaydedildi!`);
-    });
+    document.getElementById("btnSaveProgram").addEventListener("click", () => saveCustomProgramFlow(false));
     document.getElementById("btnDeleteCustomProg").addEventListener("click", () => {
       STATE.customPrograms = STATE.customPrograms.filter(p => p.id !== STATE.workoutProgramId);
       saveJSON(STORAGE_KEY, STATE.customPrograms); renderWorkoutPrograms(); renderExercises(); refreshStatsUI();
@@ -2579,13 +2622,13 @@ ${bestK.text}`, actions: [] };
       const key = (localStorage.getItem(AI_KEY_STORAGE) || "").trim();
       if (!badge) return;
       if (proxy) {
-        badge.textContent = "Canlı Yapay Zeka • Hazır";
+        badge.textContent = "Anında yanıt • Spor, sağlık ve genel sorular";
         badge.className = "text-[11px] font-semibold text-emerald-400";
       } else if (key) {
         badge.textContent = "Canlı Gemini Aktif (Kişisel Anahtar)";
         badge.className = "text-[11px] font-semibold text-violet-300";
       } else {
-        badge.textContent = "Canlı AI için bağlantı bekleniyor • Yerel motor yedekte";
+        badge.textContent = "Anında yanıt • Hazır";
         badge.className = "text-[11px] font-semibold text-amber-300";
       }
     }
@@ -2791,6 +2834,123 @@ ${bestK.text}`, actions: [] };
     if (savedKeyEl) savedKeyEl.value = localStorage.getItem(AI_KEY_STORAGE) || "";
     updateAiModeBadge();
     renderAiChat();
+
+    // ==================== v23: WORD (.DOC) PROGRAM EXPORT ====================
+    function slugTr(s) {
+      return normTr(s).replace(/\s+/g, "-").slice(0, 48) || "program";
+    }
+    function downloadProgramAsWord(prog) {
+      if (!prog || !prog.ids || !prog.ids.length) {
+        showToast("İndirilecek hareket bulunamadı.");
+        return;
+      }
+      const gLabel = STATE.currentGender === "female" ? "Kadın" : "Erkek";
+      const lvLabel = LEVEL_LABELS[STATE.level] || "Orta";
+      const dateStr = new Date().toLocaleDateString("tr-TR");
+      const rows = prog.ids.map((exId, idx) => {
+        const ex = EXERCISE_LIBRARY[exId];
+        if (!ex) return "";
+        const prim = (ex.primary || []).map(k => MUSCLES[k]?.name || k).join(", ");
+        const sec = (ex.secondary || []).map(k => MUSCLES[k]?.name || k).join(", ") || "—";
+        return `<tr>
+          <td style="border:1px solid #cbd5e1;padding:7px;text-align:center;font-weight:bold;">${idx + 1}</td>
+          <td style="border:1px solid #cbd5e1;padding:7px;"><b>${escapeHtml(ex.name)}</b><br><span style="color:#475569;font-size:11px;">${escapeHtml(ex.region)}</span></td>
+          <td style="border:1px solid #cbd5e1;padding:7px;font-size:11px;"><b style="color:#be123c;">Birincil:</b> ${escapeHtml(prim)}<br><b style="color:#b45309;">İkincil:</b> ${escapeHtml(sec)}</td>
+          <td style="border:1px solid #cbd5e1;padding:7px;font-size:11px;text-align:center;">${escapeHtml(ex.sets)}<br>Dinlenme: ${escapeHtml(ex.rest)}</td>
+          <td style="border:1px solid #cbd5e1;padding:7px;font-size:11px;">${escapeHtml(ex.form)}<br><i>Nefes:</i> ${escapeHtml(ex.breath)}<br><i>Sık hata:</i> ${escapeHtml(ex.mistake)}</td>
+        </tr>`;
+      }).join("");
+
+      const docHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+      <head><meta charset="utf-8"><title>${escapeHtml(prog.title)}</title></head>
+      <body style="font-family:Calibri,Arial,sans-serif;color:#0f172a;padding:18px;">
+        <h1 style="margin:0 0 4px 0;color:#be123c;font-size:22px;">${escapeHtml(prog.title)}</h1>
+        <p style="margin:0 0 12px 0;color:#475569;font-size:12px;">Kas Atlası Pro • ${escapeHtml(prog.badge || "Program")} • Profil: ${gLabel} (${lvLabel}) • Tarih: ${dateStr} • Toplam: ${prog.ids.length} hareket</p>
+        ${prog.desc ? `<p style="margin:0 0 14px 0;font-size:13px;">${escapeHtml(prog.desc)}</p>` : ""}
+        <table style="width:100%;border-collapse:collapse;font-size:12px;">
+          <thead>
+            <tr style="background:#0f172a;color:#ffffff;">
+              <th style="border:1px solid #0f172a;padding:8px;width:30px;">#</th>
+              <th style="border:1px solid #0f172a;padding:8px;text-align:left;">Hareket</th>
+              <th style="border:1px solid #0f172a;padding:8px;text-align:left;">Hedef Kaslar</th>
+              <th style="border:1px solid #0f172a;padding:8px;width:95px;">Set / Dinlenme</th>
+              <th style="border:1px solid #0f172a;padding:8px;text-align:left;">Doğru Form &amp; Nefes</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+        <p style="margin-top:16px;font-size:10px;color:#64748b;">Kas Atlası Pro ile oluşturuldu.</p>
+      </body></html>`;
+
+      const blob = new Blob(["\ufeff" + docHtml], { type: "application/msword;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `kas-atlasi-${slugTr(prog.title)}.doc`;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 400);
+      showToast("Word dosyası indiriliyor (.doc)");
+    }
+
+    function saveCustomProgramFlow(alsoWord = false) {
+      const name = document.getElementById("builderProgName").value.trim();
+      if (!name) { showToast("Lütfen program adı yazın!"); return; }
+      if (!STATE.draftIds.length) { showToast("En az 1 hareket seçin!"); return; }
+      const prog = { id: "custom_" + Date.now(), badge: "Kayıtlı Program", title: name, desc: `${STATE.draftIds.length} hareketlik kişisel program.`, ids: [...STATE.draftIds] };
+      STATE.customPrograms.unshift(prog);
+      saveJSON(STORAGE_KEY, STATE.customPrograms);
+      STATE.draftIds = [];
+      document.getElementById("builderProgName").value = "";
+      STATE.workoutCat = "custom";
+      STATE.workoutProgramId = prog.id;
+      // Sync category tab highlight to Kayıtlı
+      document.querySelectorAll(".wcat-btn").forEach(x => {
+        x.className = x.dataset.wcat === "custom"
+          ? "wcat-btn shrink-0 rounded-lg bg-emerald-600 px-3 py-2 text-[11px] font-bold text-white"
+          : "wcat-btn shrink-0 rounded-lg px-3 py-2 text-[11px] font-bold text-slate-300";
+      });
+      renderDraft();
+      renderWorkoutPrograms();
+      renderExercises();
+      switchProgTab("list");
+      if (alsoWord) downloadProgramAsWord(prog);
+      else showToast("Program Kayıtlılar'a eklendi!");
+    }
+
+    document.getElementById("btnDownloadProgWord")?.addEventListener("click", () => {
+      const list = getAllProgs(STATE.workoutCat);
+      const prog = list.find(p => p.id === STATE.workoutProgramId) || list[0];
+      downloadProgramAsWord(prog);
+    });
+    document.getElementById("btnSaveAndWord")?.addEventListener("click", () => saveCustomProgramFlow(true));
+
+    // Secret 5-tap unlock for hidden admin AI settings (never shown to regular users)
+    (() => {
+      let taps = 0, tTimer = null;
+      const footer = Array.from(document.querySelectorAll("#pageSettings p")).find(p => p.textContent.includes("Kas Atlası Pro •"));
+      if (footer) {
+        footer.addEventListener("click", () => {
+          taps++;
+          clearTimeout(tTimer);
+          tTimer = setTimeout(() => { taps = 0; }, 1400);
+          if (taps >= 5) {
+            taps = 0;
+            const det = document.getElementById("aiAdminDetails");
+            if (det) {
+              det.classList.toggle("hidden");
+              if (!det.classList.contains("hidden")) {
+                det.open = true;
+                navigate("assistant");
+                showToast("Yönetici ayarları açıldı");
+              } else {
+                showToast("Yönetici ayarları gizlendi");
+              }
+            }
+          }
+        });
+      }
+    })();
 
     // INIT
     applyAppearance();
