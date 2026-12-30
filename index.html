@@ -102,9 +102,20 @@
       --app-card: rgba(15, 30, 62, 0.8);
       --app-border: rgba(56, 189, 248, 0.25);
     }
-    body[data-font="sm"] { font-size: 13.5px; }
-    body[data-font="lg"] { font-size: 16.5px; }
-    body[data-font="xl"] { font-size: 18px; }
+    html[data-font="sm"] { font-size: 13.5px; }
+    html[data-font="md"] { font-size: 16px; }
+    html[data-font="lg"] { font-size: 18px; }
+    html[data-font="xl"] { font-size: 20px; }
+    /* Landscape optimizations for phones & tablets */
+    @media (orientation: landscape) and (max-height: 540px) {
+      .header-safe { padding-top: calc(max(var(--sat), 0px) + 0.35rem); padding-bottom: 0.35rem; }
+      .safe-pb { padding-bottom: calc(4.2rem + max(var(--sab), 0px)); }
+      .nav-btn { flex-direction: row !important; gap: 0.35rem !important; padding-top: 0.35rem !important; padding-bottom: 0.35rem !important; }
+      #viewerStage { min-height: 300px !important; }
+    }
+    @media (orientation: landscape) and (min-width: 700px) {
+      #homeTopGrid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 1rem; align-items: stretch; }
+    }
     html { color-scheme: dark; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     button, a, label { touch-action: manipulation; }
     html, body {
@@ -147,7 +158,11 @@
   <!-- IPHONE 17 PRO SAFE-AREA STICKY HEADER -->
   <header class="header-safe sticky top-0 z-40 border-b border-slate-800/80 backdrop-blur-xl">
     <div class="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4">
-      <div class="flex min-w-0 items-center gap-2.5">
+      <div class="flex min-w-0 items-center gap-2">
+        <div class="flex shrink-0 items-center gap-0.5 rounded-xl border border-slate-700/80 bg-slate-900/80 p-0.5">
+          <button id="btnNavBack" type="button" aria-label="Geri" class="flex h-8 w-8 items-center justify-center rounded-lg text-base font-bold text-slate-200 transition hover:bg-slate-800 disabled:opacity-30">‹</button>
+          <button id="btnNavFwd" type="button" aria-label="İleri" class="flex h-8 w-8 items-center justify-center rounded-lg text-base font-bold text-slate-200 transition hover:bg-slate-800 disabled:opacity-30">›</button>
+        </div>
         <img src="data:image/png;base64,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" alt="Kas Atlası" class="h-9 w-9 shrink-0 rounded-xl border border-slate-700/80 object-cover shadow" />
         <div class="min-w-0">
           <h1 class="truncate text-sm font-extrabold tracking-tight text-white sm:text-base">Kas Atlası <span class="text-rose-400">Pro</span></h1>
@@ -178,6 +193,104 @@
           <div class="flex flex-wrap gap-2 sm:min-w-[185px] sm:flex-col">
             <button id="homeBtnAnatomy" type="button" class="flex-1 rounded-2xl bg-rose-600 px-4 py-3 text-xs font-extrabold text-white shadow-lg transition hover:bg-rose-500 sm:text-sm">Anatomi Haritası</button>
             <button id="homeBtnPrograms" type="button" class="flex-1 rounded-2xl border border-slate-700 bg-slate-800/80 px-4 py-3 text-xs font-bold text-slate-100 transition hover:border-amber-500/60 sm:text-sm">Programları Aç</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Watch / Health Activity Rings Widget (clickable for details & advice) -->
+      <div id="homeTopGrid" class="space-y-4 sm:space-y-0">
+        <button id="btnOpenActivityDetail" type="button" class="surface-card w-full rounded-3xl p-4 text-left transition hover:border-rose-500/50 sm:p-5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Günlük Aktivite</p>
+              <h3 class="text-base font-extrabold text-white">Saat &amp; Sağlık Özeti</h3>
+            </div>
+            <span class="rounded-full border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-slate-300">Ayrıntılar ›</span>
+          </div>
+          <div class="mt-4 flex items-center gap-4">
+            <!-- 3 Concentric SVG Rings -->
+            <svg viewBox="0 0 120 120" class="h-24 w-24 shrink-0">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(244,63,94,0.18)" stroke-width="9"/>
+              <circle id="ringCal" cx="60" cy="60" r="50" fill="none" stroke="#f43f5e" stroke-width="9" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="314.16" stroke-dashoffset="120"/>
+              <circle cx="60" cy="60" r="37" fill="none" stroke="rgba(56,189,248,0.18)" stroke-width="9"/>
+              <circle id="ringSteps" cx="60" cy="60" r="37" fill="none" stroke="#38bdf8" stroke-width="9" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="232.48" stroke-dashoffset="80"/>
+              <circle cx="60" cy="60" r="24" fill="none" stroke="rgba(52,211,153,0.18)" stroke-width="9"/>
+              <circle id="ringWorkout" cx="60" cy="60" r="24" fill="none" stroke="#34d399" stroke-width="9" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="150.80" stroke-dashoffset="60"/>
+            </svg>
+            <div class="min-w-0 flex-1 space-y-2 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <span class="flex items-center gap-1.5 text-slate-300"><span class="h-2.5 w-2.5 rounded-full bg-sky-400"></span>Adım</span>
+                <span id="homeStepsVal" class="font-mono font-bold text-white">0 / 8.000</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="flex items-center gap-1.5 text-slate-300"><span class="h-2.5 w-2.5 rounded-full bg-rose-500"></span>Kalori</span>
+                <span id="homeCalVal" class="font-mono font-bold text-white">0 / 500 kcal</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="flex items-center gap-1.5 text-slate-300"><span class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span>İdman</span>
+                <span id="homeWorkoutVal" class="font-mono font-bold text-white">0 / 45 dk</span>
+              </div>
+            </div>
+          </div>
+          <p class="mt-3 text-[11px] text-slate-400">Ayrıntıları, haftalık grafiği ve kişisel tavsiyeleri görmek için dokunun.</p>
+        </button>
+
+        <!-- Smart Daily Recommendation Card -->
+        <div class="surface-card flex flex-col justify-between rounded-3xl p-4 sm:p-5">
+          <div class="space-y-2">
+            <span id="dailyRecBadge" class="inline-flex rounded-full bg-amber-500/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300">Bugünün Önerisi</span>
+            <h3 id="dailyRecTitle" class="text-base font-extrabold text-white">Sırt &amp; Ön Kol</h3>
+            <p id="dailyRecText" class="text-xs leading-relaxed text-slate-300"></p>
+          </div>
+          <button id="btnStartDailyRec" type="button" class="mt-4 w-full rounded-2xl bg-amber-500 py-2.5 text-xs font-extrabold text-slate-950 transition hover:bg-amber-400">Önerilen Programı Aç →</button>
+        </div>
+      </div>
+
+      <!-- Activity Detail Modal / Drawer -->
+      <div id="activityDetailModal" class="hidden fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4">
+        <div class="surface-card safe-pb max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-slate-700 bg-[#0b1325] p-5 space-y-4 sm:rounded-3xl">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Sağlık &amp; Aktivite</p>
+              <h3 class="text-lg font-extrabold text-white">Günlük Ayrıntılar &amp; Tavsiyeler</h3>
+            </div>
+            <button id="btnCloseActivityModal" type="button" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-bold text-slate-200">✕ Kapat</button>
+          </div>
+
+          <p class="rounded-xl border border-sky-500/25 bg-sky-950/30 p-2.5 text-[11px] leading-relaxed text-sky-200">
+            <b>Bilgi:</b> Tarayıcılar güvenlik nedeniyle Apple Sağlık / Samsung Health verilerine doğrudan arka planda erişemez. Saat verilerinizi aşağıdan saniyeler içinde girip takip edebilirsiniz; tüm tavsiyeler bu değerlere göre canlı güncellenir.
+          </p>
+
+          <!-- Detailed Metric Inputs -->
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <label class="rounded-2xl bg-slate-950/80 p-3 space-y-1.5 border border-slate-800">
+              <span class="text-[11px] font-bold text-sky-400">Adım Sayısı</span>
+              <input id="inpSteps" type="number" min="0" max="100000" step="100" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-sm font-bold text-white outline-none focus:border-sky-400" />
+              <span class="block text-[10px] text-slate-400">Hedef: 8.000</span>
+            </label>
+            <label class="rounded-2xl bg-slate-950/80 p-3 space-y-1.5 border border-slate-800">
+              <span class="text-[11px] font-bold text-rose-400">Aktif Kalori</span>
+              <input id="inpCal" type="number" min="0" max="10000" step="10" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-sm font-bold text-white outline-none focus:border-rose-400" />
+              <span class="block text-[10px] text-slate-400">Hedef: 500 kcal</span>
+            </label>
+            <label class="rounded-2xl bg-slate-950/80 p-3 space-y-1.5 border border-slate-800">
+              <span class="text-[11px] font-bold text-emerald-400">İdman Süresi (dk)</span>
+              <input id="inpWorkout" type="number" min="0" max="300" step="5" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-sm font-bold text-white outline-none focus:border-emerald-400" />
+              <span class="block text-[10px] text-slate-400">Hedef: 45 dk</span>
+            </label>
+          </div>
+          <button id="btnSaveActivity" type="button" class="w-full rounded-2xl bg-emerald-600 py-2.5 text-xs font-extrabold text-white hover:bg-emerald-500">Bugünün Verilerini Kaydet</button>
+
+          <!-- Personalized Advice List -->
+          <div class="space-y-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-400">Size Özel Tavsiyeler</h4>
+            <div id="activityAdviceList" class="space-y-2 text-xs"></div>
+          </div>
+
+          <!-- 7-day Mini Bar Chart -->
+          <div class="rounded-2xl bg-slate-950/75 p-3.5 border border-slate-800 space-y-2">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Son 7 Gün İlerleme (Adım)</p>
+            <div id="weeklyStepsChart" class="flex h-20 items-end justify-between gap-1.5 pt-2"></div>
           </div>
         </div>
       </div>
@@ -817,7 +930,7 @@
       </div>
 
       <div class="surface-card rounded-3xl p-4 text-center space-y-1">
-        <p class="text-sm font-bold text-white">Kas Atlası Pro • v14</p>
+        <p class="text-sm font-bold text-white">Kas Atlası Pro • v15</p>
         <p class="text-xs text-slate-400">Ultra hafif • Çevrimdışı hazır • iPhone & Samsung cihazlara tam uyumlu</p>
       </div>
     </section>
@@ -1062,7 +1175,7 @@
 
     function applyAppearance() {
       document.body.dataset.theme = STATE.theme;
-      document.body.dataset.font = STATE.font;
+      document.documentElement.dataset.font = STATE.font;
       document.documentElement.style.setProperty("--contract-speed", `${STATE.speed}s`);
       document.getElementById("speedSlider").value = String(STATE.speed);
       document.getElementById("speedValue").textContent = `${STATE.speed.toFixed(1)}s`;
@@ -1091,7 +1204,21 @@
 
     // ==================== NAVIGATION ====================
     const PAGE_TITLES = { home: "Ana Sayfa", anatomy: "Anatomi & Biyoloji", programs: "Programlar & Kas Haritası", settings: "Gelişmiş Ayarlar" };
-    function navigate(page) {
+    const navHistory = ["home"];
+    let navCursor = 0;
+    function updateNavButtons() {
+      const bb = document.getElementById("btnNavBack");
+      const bf = document.getElementById("btnNavFwd");
+      if (bb) bb.disabled = navCursor <= 0;
+      if (bf) bf.disabled = navCursor >= navHistory.length - 1;
+    }
+    function navigate(page, fromHistory = false) {
+      if (!fromHistory && navHistory[navCursor] !== page) {
+        navHistory.splice(navCursor + 1);
+        navHistory.push(page);
+        navCursor = navHistory.length - 1;
+      }
+      updateNavButtons();
       STATE.page = page;
       document.querySelectorAll(".app-page").forEach(p => p.classList.remove("active"));
       document.getElementById({ home: "pageHome", anatomy: "pageAnatomy", programs: "pagePrograms", settings: "pageSettings" }[page]).classList.add("active");
@@ -1749,8 +1876,124 @@
 
     if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 
+
+    // ==================== HEALTH / ACTIVITY RINGS & PERSONALIZED ADVICE ====================
+    const ACTIVITY_KEY = "kas_atlasi_activity_v1";
+    const GOALS = { steps: 8000, cal: 500, workout: 45 };
+    function todayKey() { return new Date().toISOString().slice(0, 10); }
+    function loadActivityLog() { return loadJSON(ACTIVITY_KEY, {}); }
+    function getTodayActivity() {
+      const log = loadActivityLog();
+      return log[todayKey()] || { steps: 0, cal: 0, workout: 0 };
+    }
+    function getDailyRecommendation(act) {
+      const day = new Date().getDay();
+      if (act.workout >= GOALS.workout) {
+        return { badge: "İdman Tamamlandı ✓", title: "Toparlanma & Esneme", cat: "cardio", progId: "cardio_liss", text: "Bugünkü idman hedefini tamamladın! Hafif yürüyüş, su tüketimi ve uyku ile kas onarımını hızlandır." };
+      }
+      if (act.steps < 3000) {
+        return { badge: "Hareket Hatırlatması", title: "Düşük Darbeli Yağ Yakımı", cat: "cardio", progId: "cardio_liss", text: `Adım sayın henüz ${act.steps.toLocaleString("tr-TR")}. 20–25 dk tempolu veya eğimli yürüyüşle dolaşımı ve yağ yakımını başlatabilirsin.` };
+      }
+      const planMap = [
+        { title: "Karın & Core", cat: "bbsplit", progId: "bb_abs_core", text: "Hafta sonu core stabilizasyonu ve omurga sağlığı için ideal bir gün." },
+        { title: "Göğüs & Arka Kol", cat: "bbsplit", progId: "bb_chest_tri", text: "Haftaya güçlü bir klasik itiş günüyle başla." },
+        { title: "Sırt & Ön Kol", cat: "bbsplit", progId: "bb_back_bi", text: "Dünkü itişin ardından V-form sırt ve biceps dengesini kur." },
+        { title: "Yüksek Yoğunluklu HIIT", cat: "cardio", progId: "cardio_hiit", text: "Orta hafta kondisyon ve metabolizma hızlandırma günü." },
+        { title: "Omuz & Bacak", cat: "bbsplit", progId: "bb_shld_leg", text: "Alt vücut gücü ve geniş omuz başları için ana bileşik gün." },
+        { title: "Push (Göğüs • Omuz • Triceps)", cat: "ppl", progId: "ppl_push", text: "Haftayı yüksek hacimli PPL itiş seansıyla kapat." },
+        { title: "Pull (Sırt • Arka Omuz • Biceps)", cat: "ppl", progId: "ppl_pull", text: "Postür ve çekiş kuvveti için dengeli PPL çekiş günü." }
+      ];
+      const pick = planMap[day];
+      return { badge: "Bugünün Önerisi", ...pick };
+    }
+    function renderActivityWidgets() {
+      const act = getTodayActivity();
+      const sPct = Math.min(1, act.steps / GOALS.steps);
+      const cPct = Math.min(1, act.cal / GOALS.cal);
+      const wPct = Math.min(1, act.workout / GOALS.workout);
+      document.getElementById("ringCal").setAttribute("stroke-dashoffset", String((314.16 * (1 - cPct)).toFixed(1)));
+      document.getElementById("ringSteps").setAttribute("stroke-dashoffset", String((232.48 * (1 - sPct)).toFixed(1)));
+      document.getElementById("ringWorkout").setAttribute("stroke-dashoffset", String((150.80 * (1 - wPct)).toFixed(1)));
+      document.getElementById("homeStepsVal").textContent = `${act.steps.toLocaleString("tr-TR")} / 8.000`;
+      document.getElementById("homeCalVal").textContent = `${act.cal} / 500 kcal`;
+      document.getElementById("homeWorkoutVal").textContent = `${act.workout} / 45 dk`;
+
+      const rec = getDailyRecommendation(act);
+      document.getElementById("dailyRecBadge").textContent = rec.badge;
+      document.getElementById("dailyRecTitle").textContent = rec.title;
+      document.getElementById("dailyRecText").textContent = rec.text;
+      document.getElementById("btnStartDailyRec").onclick = () => {
+        STATE.workoutCat = rec.cat;
+        STATE.workoutProgramId = rec.progId;
+        navigate("programs");
+        switchProgTab("list");
+      };
+
+      // Update modal inputs
+      document.getElementById("inpSteps").value = String(act.steps);
+      document.getElementById("inpCal").value = String(act.cal);
+      document.getElementById("inpWorkout").value = String(act.workout);
+
+      // Personalized advice list
+      const adv = [];
+      if (act.steps >= GOALS.steps) adv.push({ cls: "border-emerald-500/35 bg-emerald-950/30 text-emerald-200", text: "✓ Günlük adım hedefine ulaştın! Kalp sağlığı ve aktif toparlanma için harika." });
+      else adv.push({ cls: "border-sky-500/35 bg-sky-950/30 text-sky-200", text: `Hedefe ${(GOALS.steps - act.steps).toLocaleString("tr-TR")} adım kaldı. Akşam 15–20 dk kısa bir yürüyüşle kolayca kapatabilirsin.` });
+      if (act.cal >= GOALS.cal) adv.push({ cls: "border-emerald-500/35 bg-emerald-950/30 text-emerald-200", text: "✓ Aktif kalori hedefin doldu; kas kaybını önlemek için protein alımını ihmal etme." });
+      else adv.push({ cls: "border-rose-500/35 bg-rose-950/30 text-rose-200", text: `Kalan: ${GOALS.cal - act.cal} kcal. HIIT Sprint veya Kürek Makinesi ile 15 dk içinde farkı hızla kapatabilirsin.` });
+      if (act.workout >= GOALS.workout) adv.push({ cls: "border-emerald-500/35 bg-emerald-950/30 text-emerald-200", text: "✓ Günlük idman süresini doldurdun! Germe/mobilite ve en az 7–8 saat uyku ile Tip II kas liflerinin onarımını destekle." });
+      else adv.push({ cls: "border-amber-500/35 bg-amber-950/30 text-amber-200", text: `Bugün ${GOALS.workout - act.workout} dk daha egzersiz yaparsan idman halkası kapanır.` });
+      const advBox = document.getElementById("activityAdviceList"); advBox.innerHTML = "";
+      adv.forEach(item => {
+        const d = document.createElement("div");
+        d.className = `rounded-xl border p-3 leading-relaxed ${item.cls}`;
+        d.textContent = item.text;
+        advBox.appendChild(d);
+      });
+
+      // 7-day steps mini bar chart
+      const log = loadActivityLog();
+      const chart = document.getElementById("weeklyStepsChart"); chart.innerHTML = "";
+      const daysTr = ["Pz", "Pt", "Sa", "Ça", "Pe", "Cu", "Ct"];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(); d.setDate(d.getDate() - i);
+        const key = d.toISOString().slice(0, 10);
+        const val = (log[key] && log[key].steps) || 0;
+        const hPct = Math.max(8, Math.min(100, Math.round((val / GOALS.steps) * 100)));
+        const col = document.createElement("div");
+        col.className = "flex flex-1 flex-col items-center gap-1";
+        col.innerHTML = `<div class="w-full max-w-[26px] rounded-t-md ${val >= GOALS.steps ? "bg-emerald-400" : i === 0 ? "bg-sky-400" : "bg-slate-700"}" style="height:${Math.round(hPct * 0.56)}px"></div><span class="text-[10px] ${i === 0 ? "font-bold text-white" : "text-slate-400"}">${daysTr[d.getDay()]}</span>`;
+        chart.appendChild(col);
+      }
+    }
+
+    document.getElementById("btnOpenActivityDetail").addEventListener("click", () => {
+      renderActivityWidgets();
+      document.getElementById("activityDetailModal").classList.remove("hidden");
+    });
+    document.getElementById("btnCloseActivityModal").addEventListener("click", () => {
+      document.getElementById("activityDetailModal").classList.add("hidden");
+    });
+    document.getElementById("btnSaveActivity").addEventListener("click", () => {
+      const steps = Math.max(0, parseInt(document.getElementById("inpSteps").value || "0", 10));
+      const cal = Math.max(0, parseInt(document.getElementById("inpCal").value || "0", 10));
+      const workout = Math.max(0, parseInt(document.getElementById("inpWorkout").value || "0", 10));
+      const log = loadActivityLog();
+      log[todayKey()] = { steps, cal, workout };
+      saveJSON(ACTIVITY_KEY, log);
+      renderActivityWidgets();
+      showToast("Günlük sağlık verileri kaydedildi!");
+    });
+    document.getElementById("btnNavBack").addEventListener("click", () => {
+      if (navCursor > 0) { navCursor -= 1; navigate(navHistory[navCursor], true); }
+    });
+    document.getElementById("btnNavFwd").addEventListener("click", () => {
+      if (navCursor < navHistory.length - 1) { navCursor += 1; navigate(navHistory[navCursor], true); }
+    });
+
     // INIT
     applyAppearance();
+    updateNavButtons();
+    renderActivityWidgets();
     setGender(STATE.currentGender);
     selectMuscle("pectoralis", false);
   </script>
