@@ -151,6 +151,34 @@
     .muscle-group.workout-secondary path, .muscle-group.workout-secondary ellipse, .muscle-group.workout-secondary circle {
       fill: #f59e0b !important; filter: drop-shadow(0 0 6px rgba(245,158,11,0.65)); opacity: 0.92 !important;
     }
+  
+    /* v16 Pull-to-Refresh */
+    #ptrIndicator {
+      height: 0;
+      overflow: hidden;
+      opacity: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: height 0.2s ease, opacity 0.2s ease;
+      font-size: 12px;
+      font-weight: 700;
+      color: #94a3b8;
+      user-select: none;
+    }
+    #ptrIndicator.ptr-dragging { transition: none; }
+    #ptrIndicator.ptr-ready { color: #38bdf8; }
+    #ptrIndicator.ptr-loading { color: #34d399; }
+    #ptrArrow { transition: transform 0.2s ease; display: inline-flex; }
+    #ptrIndicator.ptr-ready #ptrArrow { transform: rotate(180deg); }
+    @keyframes ptrSpin { to { transform: rotate(360deg); } }
+    #ptrIndicator.ptr-loading #ptrArrow { animation: ptrSpin 0.7s linear infinite; }
+    @keyframes recFadeIn {
+      from { opacity: 0.2; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .rec-refresh-anim { animation: recFadeIn 0.35s ease; }
   </style>
 </head>
 <body data-theme="obsidian" data-font="md" class="min-h-screen antialiased">
@@ -176,6 +204,15 @@
       </div>
     </div>
   </header>
+
+  <div id="ptrIndicator" aria-live="polite">
+    <span id="ptrArrow" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
+      </svg>
+    </span>
+    <span id="ptrText">Yenilemek için çek...</span>
+  </div>
 
   <main class="safe-pb mx-auto max-w-5xl px-4 pt-4">
 
@@ -236,11 +273,22 @@
         </button>
 
         <!-- Smart Daily Recommendation Card -->
-        <div class="surface-card flex flex-col justify-between rounded-3xl p-4 sm:p-5">
+        <div id="dailyRecCard" class="surface-card flex flex-col justify-between rounded-3xl p-4 sm:p-5">
           <div class="space-y-2">
-            <span id="dailyRecBadge" class="inline-flex rounded-full bg-amber-500/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300">Bugünün Önerisi</span>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span id="dailyRecBadge" class="inline-flex rounded-full bg-amber-500/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300">Bugünün Önerisi</span>
+                <span id="dailyRecProfile" class="inline-flex rounded-full border border-slate-700 bg-slate-900/80 px-2 py-0.5 text-[10px] font-semibold text-slate-300">Erkek • Orta</span>
+              </div>
+              <button id="btnRefreshRec" type="button" title="Yeni öneri getir" aria-label="Yeni öneri getir" class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-slate-700 bg-slate-900/90 text-slate-300 transition hover:border-amber-500/60 hover:text-amber-300">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
+                </svg>
+              </button>
+            </div>
             <h3 id="dailyRecTitle" class="text-base font-extrabold text-white">Sırt &amp; Ön Kol</h3>
             <p id="dailyRecText" class="text-xs leading-relaxed text-slate-300"></p>
+            <p id="dailyRecTip" class="rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2 text-[11px] leading-relaxed text-sky-200"></p>
           </div>
           <button id="btnStartDailyRec" type="button" class="mt-4 w-full rounded-2xl bg-amber-500 py-2.5 text-xs font-extrabold text-slate-950 transition hover:bg-amber-400">Önerilen Programı Aç →</button>
         </div>
@@ -787,6 +835,22 @@
 
       <!-- List View -->
       <div id="panelProgList" class="space-y-4">
+        <!-- Profil & Yatkınlık Seviyesi -->
+        <div class="surface-card rounded-2xl p-3 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1 rounded-xl border border-slate-800 bg-slate-950/80 p-0.5">
+              <button id="btnProgMale" type="button" class="rounded-lg bg-sky-600 px-3 py-1.5 text-[11px] font-bold text-white transition">Erkek</button>
+              <button id="btnProgFemale" type="button" class="rounded-lg px-3 py-1.5 text-[11px] font-bold text-slate-300 transition">Kadın</button>
+            </div>
+            <div class="flex items-center gap-1 rounded-xl border border-slate-800 bg-slate-950/80 p-0.5">
+              <button data-level-set="beginner" type="button" class="prog-level-btn rounded-lg px-2.5 py-1.5 text-[11px] font-bold text-slate-300 transition">Başlangıç</button>
+              <button data-level-set="intermediate" type="button" class="prog-level-btn rounded-lg bg-amber-500 px-2.5 py-1.5 text-[11px] font-bold text-slate-950 transition">Orta</button>
+              <button data-level-set="advanced" type="button" class="prog-level-btn rounded-lg px-2.5 py-1.5 text-[11px] font-bold text-slate-300 transition">İleri</button>
+            </div>
+          </div>
+          <p id="progFilterSummary" class="text-[11px] text-slate-400">Seçili profile uygun programlar listeleniyor.</p>
+        </div>
+
         <div class="no-scrollbar flex gap-1.5 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/70 p-1">
           <button data-wcat="strength" class="wcat-btn shrink-0 rounded-lg bg-amber-500 px-3 py-2 text-[11px] font-bold text-slate-950">Güç</button>
           <button data-wcat="ppl" class="wcat-btn shrink-0 rounded-lg px-3 py-2 text-[11px] font-bold text-slate-300">PPL</button>
@@ -853,6 +917,14 @@
             <button data-font-set="md" class="font-btn rounded-xl bg-sky-600 py-2 text-xs font-bold text-white">Normal</button>
             <button data-font-set="lg" class="font-btn rounded-xl bg-slate-800 py-2 text-xs font-bold text-slate-300">Büyük</button>
             <button data-font-set="xl" class="font-btn rounded-xl bg-slate-800 py-2 text-xs font-bold text-slate-300">Çok Büyük</button>
+          </div>
+        </div>
+        <div class="space-y-2">
+          <p class="text-xs font-semibold text-slate-400">Antrenman Yatkınlık Seviyesi</p>
+          <div class="grid grid-cols-3 gap-2">
+            <button data-level-set="beginner" type="button" class="settings-level-btn rounded-xl bg-slate-800 py-2 text-xs font-bold text-slate-300">Başlangıç</button>
+            <button data-level-set="intermediate" type="button" class="settings-level-btn rounded-xl bg-amber-500 py-2 text-xs font-bold text-slate-950">Orta</button>
+            <button data-level-set="advanced" type="button" class="settings-level-btn rounded-xl bg-slate-800 py-2 text-xs font-bold text-slate-300">İleri</button>
           </div>
         </div>
       </div>
@@ -930,7 +1002,7 @@
       </div>
 
       <div class="surface-card rounded-3xl p-4 text-center space-y-1">
-        <p class="text-sm font-bold text-white">Kas Atlası Pro • v15</p>
+        <p class="text-sm font-bold text-white">Kas Atlası Pro • v16</p>
         <p class="text-xs text-slate-400">Ultra hafif • Çevrimdışı hazır • iPhone & Samsung cihazlara tam uyumlu</p>
       </div>
     </section>
@@ -1056,30 +1128,52 @@
 
     const BUILTIN_PROGRAMS = {
       strength: [
-        { id: "str_5x5_a", badge: "Güç 5×5 • A", title: "Temel Kuvvet A", desc: "Bileşik temel hareketlerle maksimal kuvvet.", ids: ["back_squat", "bench_press", "barbell_row", "pullup", "standing_calf"] },
-        { id: "str_5x5_b", badge: "Güç 5×5 • B", title: "Temel Kuvvet B", desc: "Deadlift, Overhead Press ve kol/kalça gücü.", ids: ["back_squat", "ohp", "deadlift", "chest_dip", "barbell_curl"] },
-        { id: "str_upper", badge: "Üst Güç", title: "Üst Vücut Maksimal Güç", desc: "İtiş ve çekiş kuvvetini dengeleyen ağır program.", ids: ["bench_press", "incline_db_press", "barbell_row", "ohp", "lat_pulldown", "triceps_pushdown"] },
-        { id: "str_lower", badge: "Alt Güç", title: "Alt Vücut Maksimal Güç", desc: "Quad, hamstring ve kalça için ağır kuvvet günü.", ids: ["back_squat", "rdl", "leg_press", "seated_leg_curl", "walking_lunge", "standing_calf"] }
+        // ERKEK
+        { id: "m_str_beg", badge: "Erkek • Başlangıç", title: "Temel Kuvvet (Başlangıç)", desc: "Form öğrenimi ve tüm vücut temel güç inşası (haftada 3 gün).", genders: ["male"], levels: ["beginner"], levelLabel: "Başlangıç", ids: ["back_squat", "pushup", "lat_pulldown", "db_shoulder_press", "rdl", "plank"] },
+        { id: "str_5x5_a", badge: "Güç 5×5 • A", title: "Temel Kuvvet A", desc: "Bileşik temel hareketlerle maksimal kuvvet.", genders: ["male"], levels: ["intermediate", "advanced"], levelLabel: "Orta • İleri", ids: ["back_squat", "bench_press", "barbell_row", "pullup", "standing_calf"] },
+        { id: "str_5x5_b", badge: "Güç 5×5 • B", title: "Temel Kuvvet B", desc: "Deadlift, Overhead Press ve kol/kalça gücü.", genders: ["male"], levels: ["intermediate", "advanced"], levelLabel: "Orta • İleri", ids: ["back_squat", "ohp", "deadlift", "chest_dip", "barbell_curl"] },
+        { id: "str_upper", badge: "Üst Güç", title: "Üst Vücut Maksimal Güç", desc: "İtiş ve çekiş kuvvetini dengeleyen ağır program.", genders: ["male"], levels: ["advanced"], levelLabel: "İleri", ids: ["bench_press", "incline_db_press", "barbell_row", "ohp", "lat_pulldown", "triceps_pushdown"] },
+        { id: "str_lower", badge: "Alt Güç", title: "Alt Vücut Maksimal Güç", desc: "Quad, hamstring ve kalça için ağır kuvvet günü.", genders: ["male"], levels: ["advanced"], levelLabel: "İleri", ids: ["back_squat", "rdl", "leg_press", "seated_leg_curl", "walking_lunge", "standing_calf"] },
+        // KADIN
+        { id: "f_str_beg", badge: "Kadın • Başlangıç", title: "Alt Vücut & Kalça Başlangıç", desc: "Eklem dostu hareketlerle kalça aktivasyonu ve temel bacak kuvveti.", genders: ["female"], levels: ["beginner"], levelLabel: "Başlangıç", ids: ["glute_bridge", "sumo_squat", "walking_lunge", "leg_press", "plank"] },
+        { id: "f_str_full", badge: "Kadın • Tüm Vücut", title: "Tüm Vücut Sıkılaşma", desc: "Dengeli alt-üst oran, postür ve sıkılaşma odaklı kuvvet günü.", genders: ["female"], levels: ["beginner", "intermediate"], levelLabel: "Başlangıç • Orta", ids: ["sumo_squat", "pushup", "seated_cable_row", "db_shoulder_press", "glute_bridge", "plank"] },
+        { id: "f_str_glute", badge: "Kadın • Glute & Ham", title: "Kalça & Arka Bacak Güç", desc: "Yüksek dirençli hip thrust, RDL ve derin squat ile şekillendirme.", genders: ["female"], levels: ["intermediate", "advanced"], levelLabel: "Orta • İleri", ids: ["hip_thrust", "rdl", "back_squat", "walking_lunge", "seated_leg_curl", "standing_calf"] },
+        { id: "f_str_upper", badge: "Kadın • Duruş & Kol", title: "Üst Vücut Duruş & Tonlama", desc: "Sırt postürü, zarif omuz başları ve kol sıkılığı için dengeli program.", genders: ["female"], levels: ["intermediate", "advanced"], levelLabel: "Orta • İleri", ids: ["incline_db_press", "lat_pulldown", "seated_cable_row", "db_shoulder_press", "face_pull", "lateral_raise", "triceps_pushdown"] }
       ],
       ppl: [
-        { id: "ppl_push", badge: "PPL • Push", title: "Push (Göğüs • Omuz • Triceps)", desc: "Tam uyumlu itiş hipertrofi programı.", ids: ["bench_press", "incline_db_press", "db_fly", "ohp", "lateral_raise", "triceps_pushdown", "overhead_triceps"] },
-        { id: "ppl_pull", badge: "PPL • Pull", title: "Pull (Sırt • Arka Omuz • Biceps)", desc: "Geniş sırt (V-form) ve kol günü.", ids: ["pullup", "lat_pulldown", "barbell_row", "seated_cable_row", "face_pull", "barbell_curl", "hammer_curl"] },
-        { id: "ppl_legs", badge: "PPL • Legs", title: "Legs (Bacak • Kalça • Kalf)", desc: "Dengeli ön/arka bacak ve kalça günü.", ids: ["back_squat", "leg_press", "rdl", "seated_leg_curl", "hip_thrust", "standing_calf"] }
-      ],
-      conditioning: [
-        { id: "cond_hiit", badge: "HIIT", title: "Metabolik Kondisyon", desc: "Yüksek kalori yakımı ve patlayıcı dayanıklılık.", ids: ["kettlebell_swing", "mountain_climber", "walking_lunge", "pushup", "seated_cable_row", "plank"] },
-        { id: "cond_core", badge: "Core", title: "Core & Omurga Zırhı", desc: "Çekirdek kuvvet, denge ve bel koruması.", ids: ["hanging_leg_raise", "plank", "russian_twist", "mountain_climber", "hyperext"] }
+        // ERKEK
+        { id: "ppl_push", badge: "PPL • Push", title: "Push (Göğüs • Omuz • Triceps)", desc: "Tam uyumlu itiş hipertrofi programı.", genders: ["male"], levels: ["beginner", "intermediate", "advanced"], levelLabel: "Tüm Seviyeler", ids: ["bench_press", "incline_db_press", "db_fly", "ohp", "lateral_raise", "triceps_pushdown", "overhead_triceps"] },
+        { id: "ppl_pull", badge: "PPL • Pull", title: "Pull (Sırt • Arka Omuz • Biceps)", desc: "Geniş sırt (V-form) ve kol günü.", genders: ["male"], levels: ["beginner", "intermediate", "advanced"], levelLabel: "Tüm Seviyeler", ids: ["pullup", "lat_pulldown", "barbell_row", "seated_cable_row", "face_pull", "barbell_curl", "hammer_curl"] },
+        { id: "ppl_legs", badge: "PPL • Legs", title: "Legs (Bacak • Kalça • Kalf)", desc: "Dengeli ön/arka bacak ve kalça günü.", genders: ["male"], levels: ["intermediate", "advanced"], levelLabel: "Orta • İleri", ids: ["back_squat", "leg_press", "rdl", "seated_leg_curl", "hip_thrust", "standing_calf"] },
+        // KADIN
+        { id: "f_ppl_push", badge: "Kadın PPL • Push", title: "İtiş • Duruş & Kol Tonlama", desc: "Göğüs üst hattı, omuz başları ve arka kol sıkılaştırma.", genders: ["female"], levels: ["beginner", "intermediate", "advanced"], levelLabel: "Tüm Seviyeler", ids: ["pushup", "incline_db_press", "db_shoulder_press", "lateral_raise", "triceps_pushdown", "overhead_triceps"] },
+        { id: "f_ppl_pull", badge: "Kadın PPL • Pull", title: "Çekiş • Sırt & Postür", desc: "Dik duruş, omuz arkası dengesi ve bel desteği için çekiş günü.", genders: ["female"], levels: ["beginner", "intermediate", "advanced"], levelLabel: "Tüm Seviyeler", ids: ["lat_pulldown", "seated_cable_row", "face_pull", "hyperext", "hammer_curl"] },
+        { id: "f_ppl_legs", badge: "Kadın PPL • Legs", title: "Legs & Glute Focus", desc: "Kalça, arka bacak ve iç bacak odaklı şekillendirme günü.", genders: ["female"], levels: ["beginner", "intermediate", "advanced"], levelLabel: "Tüm Seviyeler", ids: ["hip_thrust", "sumo_squat", "rdl", "walking_lunge", "glute_bridge", "standing_calf"] }
       ],
       bbsplit: [
-        { id: "bb_chest_tri", badge: "BB Split • 1", title: "Göğüs & Arka Kol", desc: "Klasik vücut geliştirme itiş günü (hacim & şekillendirme).", ids: ["bench_press", "incline_db_press", "db_fly", "cable_crossover", "chest_dip", "close_grip_bench", "triceps_pushdown", "skull_crusher"] },
-        { id: "bb_back_bi", badge: "BB Split • 2", title: "Sırt & Ön Kol", desc: "Klasik V-form sırt kalınlığı ve biceps zirve günü.", ids: ["pullup", "lat_pulldown", "barbell_row", "seated_cable_row", "deadlift", "barbell_curl", "hammer_curl", "chinup"] },
-        { id: "bb_shld_leg", badge: "BB Split • 3", title: "Omuz & Bacak", desc: "Geniş omuz başları ve dengeli ön/arka bacak hipertrofisi.", ids: ["ohp", "db_shoulder_press", "lateral_raise", "face_pull", "barbell_shrug", "back_squat", "leg_press", "rdl", "seated_leg_curl", "standing_calf"] },
-        { id: "bb_abs_core", badge: "BB Split • 4", title: "Karın & Core", desc: "Alt/üst karın, yan oblikler ve bel stabilizasyonu.", ids: ["hanging_leg_raise", "plank", "russian_twist", "mountain_climber", "hyperext"] }
+        // ERKEK
+        { id: "bb_chest_tri", badge: "BB Split • 1", title: "Göğüs & Arka Kol", desc: "Klasik vücut geliştirme itiş günü (hacim & şekillendirme).", genders: ["male"], levels: ["intermediate", "advanced"], levelLabel: "Orta • İleri", ids: ["bench_press", "incline_db_press", "db_fly", "cable_crossover", "chest_dip", "close_grip_bench", "triceps_pushdown", "skull_crusher"] },
+        { id: "bb_back_bi", badge: "BB Split • 2", title: "Sırt & Ön Kol", desc: "Klasik V-form sırt kalınlığı ve biceps zirve günü.", genders: ["male"], levels: ["intermediate", "advanced"], levelLabel: "Orta • İleri", ids: ["pullup", "lat_pulldown", "barbell_row", "seated_cable_row", "deadlift", "barbell_curl", "hammer_curl", "chinup"] },
+        { id: "bb_shld_leg", badge: "BB Split • 3", title: "Omuz & Bacak", desc: "Geniş omuz başları ve dengeli ön/arka bacak hipertrofisi.", genders: ["male"], levels: ["intermediate", "advanced"], levelLabel: "Orta • İleri", ids: ["ohp", "db_shoulder_press", "lateral_raise", "face_pull", "barbell_shrug", "back_squat", "leg_press", "rdl", "seated_leg_curl", "standing_calf"] },
+        { id: "bb_abs_core", badge: "BB Split • 4", title: "Karın & Core", desc: "Alt/üst karın, yan oblikler ve bel stabilizasyonu.", genders: ["male"], levels: ["beginner", "intermediate", "advanced"], levelLabel: "Tüm Seviyeler", ids: ["hanging_leg_raise", "plank", "russian_twist", "mountain_climber", "hyperext"] },
+        // KADIN
+        { id: "f_bb_glute", badge: "Kadın Split • 1", title: "Kalça & Ön Bacak", desc: "Alt vücut hacim ve kalça hattı şekillendirme odaklı ana gün.", genders: ["female"], levels: ["beginner", "intermediate", "advanced"], levelLabel: "Tüm Seviyeler", ids: ["hip_thrust", "sumo_squat", "leg_press", "walking_lunge", "standing_calf"] },
+        { id: "f_bb_back_shld", badge: "Kadın Split • 2", title: "Sırt, Omuz & Postür", desc: "İnce görünümü destekleyen sırt/omuz V-dengesi ve zarif kollar.", genders: ["female"], levels: ["intermediate", "advanced"], levelLabel: "Orta • İleri", ids: ["lat_pulldown", "seated_cable_row", "face_pull", "db_shoulder_press", "lateral_raise", "hammer_curl"] },
+        { id: "f_bb_ham_glute", badge: "Kadın Split • 3", title: "Arka Bacak & Glute İzolasyon", desc: "Selülit görünümünü azaltmaya yardımcı arka zincir ve glute odağı.", genders: ["female"], levels: ["intermediate", "advanced"], levelLabel: "Orta • İleri", ids: ["rdl", "glute_bridge", "seated_leg_curl", "hip_thrust", "hyperext"] },
+        { id: "f_bb_core_arms", badge: "Kadın Split • 4", title: "İnce Bel, Core & Kollar", desc: "Core sıkılaştırma, yan oblik kontrolü ve arka kol tonlama.", genders: ["female"], levels: ["beginner", "intermediate", "advanced"], levelLabel: "Tüm Seviyeler", ids: ["plank", "hanging_leg_raise", "russian_twist", "triceps_pushdown", "barbell_curl", "mountain_climber"] }
+      ],
+      conditioning: [
+        { id: "m_cond_beg", badge: "Kondisyon • Başlangıç", title: "Temel Dayanıklılık", desc: "Vücut ağırlığıyla nefes kontrolü ve yağ yakımına giriş.", genders: ["male"], levels: ["beginner"], levelLabel: "Başlangıç", ids: ["pushup", "walking_lunge", "plank", "mountain_climber", "cardio_jj"] },
+        { id: "cond_hiit", badge: "HIIT", title: "Metabolik Kondisyon", desc: "Yüksek kalori yakımı ve patlayıcı dayanıklılık.", genders: ["male"], levels: ["intermediate", "advanced"], levelLabel: "Orta • İleri", ids: ["kettlebell_swing", "mountain_climber", "walking_lunge", "pushup", "seated_cable_row", "plank"] },
+        { id: "cond_core", badge: "Core", title: "Core & Omurga Zırhı", desc: "Çekirdek kuvvet, denge ve bel koruması.", genders: ["male", "female"], levels: ["beginner", "intermediate", "advanced"], levelLabel: "Tüm Seviyeler", ids: ["hanging_leg_raise", "plank", "russian_twist", "mountain_climber", "hyperext"] },
+        { id: "f_cond_home", badge: "Kadın • Evde Fit", title: "Ekipmansız Evde Sıkılaşma", desc: "Salona gitmeden tüm vücudu ve kalçayı aktif eden akış.", genders: ["female"], levels: ["beginner"], levelLabel: "Başlangıç", ids: ["sumo_squat", "glute_bridge", "pushup", "walking_lunge", "mountain_climber", "plank"] },
+        { id: "f_cond_burn", badge: "Kadın • HIIT", title: "Metabolik Sıkılaşma", desc: "Yüksek kalori yakımı, kalça nabzı ve core aktivasyonu.", genders: ["female"], levels: ["intermediate", "advanced"], levelLabel: "Orta • İleri", ids: ["kettlebell_swing", "sumo_squat", "mountain_climber", "cardio_jj", "plank"] }
       ],
       cardio: [
-        { id: "cardio_liss", badge: "Kardiyo • Yağ Yakımı", title: "Düşük Darbeli Yağ Yakımı", desc: "Eklem dostu uzun süreli aerobik (LISS) programı.", ids: ["cardio_incline", "cardio_elliptical", "cardio_bike", "cardio_run"] },
-        { id: "cardio_hiit", badge: "Kardiyo • HIIT", title: "Yüksek Yoğunluklu HIIT", desc: "Maksimum kalori yakımı ve kalp-akciğer kapasitesi.", ids: ["cardio_sprint", "cardio_burpee", "cardio_rope", "cardio_jj", "cardio_row"] },
-        { id: "cardio_full", badge: "Kardiyo • Tüm Vücut", title: "Kuvvet Destekli Kardiyo", desc: "Kas kaybını en aza indiren kondisyon günü.", ids: ["cardio_row", "cardio_incline", "cardio_rope", "cardio_bike"] }
+        { id: "cardio_liss", badge: "Kardiyo • Yağ Yakımı", title: "Düşük Darbeli Yağ Yakımı (LISS)", desc: "Eklem dostu uzun süreli aerobik (LISS) programı.", genders: ["male", "female"], levels: ["beginner", "intermediate"], levelLabel: "Başlangıç • Orta", ids: ["cardio_incline", "cardio_elliptical", "cardio_bike", "cardio_run"] },
+        { id: "cardio_hiit", badge: "Kardiyo • HIIT", title: "Yüksek Yoğunluklu HIIT", desc: "Maksimum kalori yakımı ve kalp-akciğer kapasitesi.", genders: ["male"], levels: ["intermediate", "advanced"], levelLabel: "Orta • İleri", ids: ["cardio_sprint", "cardio_burpee", "cardio_rope", "cardio_jj", "cardio_row"] },
+        { id: "cardio_full", badge: "Kardiyo • Tüm Vücut", title: "Kuvvet Destekli Kardiyo", desc: "Kas kaybını en aza indiren kondisyon günü.", genders: ["male", "female"], levels: ["intermediate", "advanced"], levelLabel: "Orta • İleri", ids: ["cardio_row", "cardio_incline", "cardio_rope", "cardio_bike"] },
+        { id: "f_cardio_hiit", badge: "Kadın • Kardiyo HIIT", title: "Hızlı Kalori & Kondisyon", desc: "Eklem dostu ritmik zıplama ve kürek kombinasyonu.", genders: ["female"], levels: ["intermediate", "advanced"], levelLabel: "Orta • İleri", ids: ["cardio_rope", "cardio_jj", "cardio_row", "cardio_sprint"] }
       ]
     };
 
@@ -1133,6 +1227,8 @@
       activeRegion: "all",
       theme: savedSet.theme || "obsidian",
       font: savedSet.font || "md",
+      level: ["beginner","intermediate","advanced"].includes(savedSet.level) ? savedSet.level : "intermediate",
+      recSeed: 0,
       deepBio: savedSet.deepBio !== false,
       simRunning: savedSet.simRunning !== false,
       breath: savedSet.breath !== false,
@@ -1161,7 +1257,7 @@
 
     function persistSettings() {
       saveJSON(SETTINGS_KEY, {
-        gender: STATE.currentGender, theme: STATE.theme, font: STATE.font,
+        gender: STATE.currentGender, theme: STATE.theme, font: STATE.font, level: STATE.level,
         deepBio: STATE.deepBio, simRunning: STATE.simRunning, breath: STATE.breath,
         speed: STATE.speed, instantExplain: STATE.instantExplain
       });
@@ -1425,11 +1521,44 @@
       });
     }
 
+    const LEVEL_LABELS = { beginner: "Başlangıç", intermediate: "Orta", advanced: "İleri" };
+    function syncLevelButtons() {
+      document.querySelectorAll(".prog-level-btn").forEach(b => {
+        const act = b.dataset.levelSet === STATE.level;
+        b.className = act
+          ? "prog-level-btn rounded-lg bg-amber-500 px-2.5 py-1.5 text-[11px] font-bold text-slate-950 transition"
+          : "prog-level-btn rounded-lg px-2.5 py-1.5 text-[11px] font-bold text-slate-300 transition";
+      });
+      document.querySelectorAll(".settings-level-btn").forEach(b => {
+        const act = b.dataset.levelSet === STATE.level;
+        b.className = act
+          ? "settings-level-btn rounded-xl bg-amber-500 py-2 text-xs font-bold text-slate-950"
+          : "settings-level-btn rounded-xl bg-slate-800 py-2 text-xs font-bold text-slate-300";
+      });
+    }
+    function setLevel(lv) {
+      if (!["beginner","intermediate","advanced"].includes(lv)) return;
+      STATE.level = lv;
+      persistSettings();
+      syncLevelButtons();
+      renderWorkoutPrograms();
+      renderExercises();
+      renderActivityWidgets();
+    }
     function setGender(g) {
       STATE.currentGender = g; persistSettings();
       document.getElementById("btnGenderMale").className = g === "male" ? "rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-bold text-white" : "rounded-lg px-3 py-1.5 text-xs font-bold text-slate-300";
       document.getElementById("btnGenderFemale").className = g === "female" ? "rounded-lg bg-pink-600 px-3 py-1.5 text-xs font-bold text-white" : "rounded-lg px-3 py-1.5 text-xs font-bold text-slate-300";
-      syncAnatomyVisibility(); updateHighlights();
+      const pm = document.getElementById("btnProgMale"), pf = document.getElementById("btnProgFemale");
+      if (pm && pf) {
+        pm.className = g === "male" ? "rounded-lg bg-sky-600 px-3 py-1.5 text-[11px] font-bold text-white transition" : "rounded-lg px-3 py-1.5 text-[11px] font-bold text-slate-300 transition";
+        pf.className = g === "female" ? "rounded-lg bg-pink-600 px-3 py-1.5 text-[11px] font-bold text-white transition" : "rounded-lg px-3 py-1.5 text-[11px] font-bold text-slate-300 transition";
+      }
+      syncLevelButtons();
+      syncAnatomyVisibility();
+      updateHighlights();
+      if (typeof renderWorkoutPrograms === "function") { renderWorkoutPrograms(); renderExercises(); }
+      if (typeof renderActivityWidgets === "function") { renderActivityWidgets(); }
     }
     function setView(v) {
       STATE.currentView = v;
@@ -1646,20 +1775,46 @@
     }
 
     // ==================== PROGRAMS & BUILDER ====================
-    function getAllProgs(cat) { return cat === "custom" ? STATE.customPrograms : (BUILTIN_PROGRAMS[cat] || []); }
+    function getAllProgs(cat) {
+      if (cat === "custom") return STATE.customPrograms;
+      const raw = BUILTIN_PROGRAMS[cat] || [];
+      const byGender = raw.filter(p => !p.genders || p.genders.includes(STATE.currentGender));
+      const exact = byGender.filter(p => !p.levels || p.levels.includes(STATE.level));
+      return exact.length ? exact : byGender;
+    }
     function renderWorkoutPrograms() {
-      const list = getAllProgs(STATE.workoutCat);
-      const box = document.getElementById("programSelectorList"); box.innerHTML = "";
+      const box = document.getElementById("programSelectorList");
+      if (!box) return;
+      const raw = STATE.workoutCat === "custom" ? STATE.customPrograms : (BUILTIN_PROGRAMS[STATE.workoutCat] || []);
+      const byGender = STATE.workoutCat === "custom" ? raw : raw.filter(p => !p.genders || p.genders.includes(STATE.currentGender));
+      const exact = STATE.workoutCat === "custom" ? raw : byGender.filter(p => !p.levels || p.levels.includes(STATE.level));
+      const isFallback = STATE.workoutCat !== "custom" && exact.length === 0 && byGender.length > 0;
+      const list = exact.length ? exact : byGender;
+
+      const summary = document.getElementById("progFilterSummary");
+      if (summary) {
+        const gLabel = STATE.currentGender === "female" ? "Kadın" : "Erkek";
+        const lvLabel = LEVEL_LABELS[STATE.level] || "Orta";
+        summary.textContent = STATE.workoutCat === "custom"
+          ? `Kayıtlı ${list.length} özel programınız gösteriliyor.`
+          : isFallback
+            ? `${gLabel} • ${lvLabel} için bu kategoride tam eşleşme yok — en yakın ${list.length} program gösteriliyor.`
+            : `${gLabel} • ${lvLabel} seviyesi için ${list.length} uygun program listeleniyor.`;
+      }
+
+      box.innerHTML = "";
       if (STATE.workoutCat === "custom" && !list.length) {
         box.innerHTML = `<div class="rounded-2xl border border-dashed border-slate-700 p-4 text-center text-xs text-slate-400">Kayıtlı özel programınız yok. <b>+ Kendi Programım</b> sekmesinden oluşturabilirsiniz.</div>`;
         return;
       }
       if (!list.find(p => p.id === STATE.workoutProgramId) && list[0]) STATE.workoutProgramId = list[0].id;
+      const activeGenderTone = STATE.currentGender === "female" ? "text-pink-300 border-pink-500/30 bg-pink-500/10" : "text-sky-300 border-sky-500/30 bg-sky-500/10";
       list.forEach(p => {
         const act = p.id === STATE.workoutProgramId;
         const b = document.createElement("button"); b.type = "button";
-        b.className = act ? "rounded-2xl border border-amber-500/80 bg-amber-500/15 p-3.5 text-left" : "rounded-2xl border border-slate-800 bg-slate-900/70 p-3.5 text-left";
-        b.innerHTML = `<span class="text-[10px] font-bold uppercase tracking-wider text-amber-400">${p.badge}</span><p class="mt-0.5 text-sm font-extrabold text-white">${p.title}</p><p class="mt-0.5 text-xs text-slate-400">${p.ids.length} hareket</p>`;
+        b.className = act ? "rounded-2xl border border-amber-500/80 bg-amber-500/15 p-3.5 text-left transition" : "rounded-2xl border border-slate-800 bg-slate-900/70 p-3.5 text-left transition hover:border-slate-700";
+        const lvBadge = p.levelLabel ? `<span class="rounded-full border ${activeGenderTone} px-2 py-0.5 text-[10px] font-bold">${p.levelLabel}</span>` : "";
+        b.innerHTML = `<div class="flex items-center justify-between gap-2"><span class="text-[10px] font-bold uppercase tracking-wider text-amber-400">${p.badge}</span>${lvBadge}</div><p class="mt-1 text-sm font-extrabold text-white">${p.title}</p><p class="mt-0.5 text-xs text-slate-400">${p.ids.length} hareket</p>`;
         b.addEventListener("click", () => { STATE.workoutProgramId = p.id; renderWorkoutPrograms(); renderExercises(); });
         box.appendChild(b);
       });
@@ -1886,25 +2041,54 @@
       const log = loadActivityLog();
       return log[todayKey()] || { steps: 0, cal: 0, workout: 0 };
     }
+    const SMART_TIPS = [
+      "İpucu: Tip I kas lifleri dayanıklılıkta, Tip II lifler ise güç ve patlayıcı tekrarda baskındır — set temposunu hedefine göre ayarla.",
+      "İpucu: İdman sonrası ilk 2 saat içinde 20–35g kaliteli protein ve bol su kas onarımını hızlandırır.",
+      "İpucu: Her hafta sadece 1–2 tekrar veya küçük bir ağırlık artışı (progressive overload) uzun vadede en güvenli gelişimi sağlar.",
+      "İpucu: 7–8 saat düzenli uyku, büyüme hormonu salınımı ve merkezi sinir sistemi toparlanması için en güçlü doğal destektir.",
+      "İpucu: Ağırlığı indirirken (eksantrik faz) 2–3 saniye kontrollü kalmak kas aktivasyonunu belirgin artırır.",
+      "İpucu: Ana setlerden önce 5 dakika dinamik ısınma ve 2 hafif deneme seti eklem güvenliğini korur."
+    ];
     function getDailyRecommendation(act) {
+      const seed = STATE.recSeed || 0;
       const day = new Date().getDay();
+      const tip = SMART_TIPS[(day + seed) % SMART_TIPS.length];
+
       if (act.workout >= GOALS.workout) {
-        return { badge: "İdman Tamamlandı ✓", title: "Toparlanma & Esneme", cat: "cardio", progId: "cardio_liss", text: "Bugünkü idman hedefini tamamladın! Hafif yürüyüş, su tüketimi ve uyku ile kas onarımını hızlandır." };
+        const recoveryPool = [
+          { badge: "İdman Tamamlandı ✓", title: "Düşük Darbeli Toparlanma", cat: "cardio", progId: "cardio_liss", text: "Bugünkü idman hedefini tamamladın! Hafif yürüyüş, su tüketimi ve uyku ile kas onarımını hızlandır." },
+          { badge: "Aktif Dinlenme", title: "Core & Omurga Zırhı", cat: "conditioning", progId: "cond_core", text: "Ana idman tamam. İstersen yarın için omurga ve merkez bölge stabilizasyonunu gözden geçirebilirsin." }
+        ];
+        return { ...recoveryPool[seed % recoveryPool.length], tip };
       }
+
       if (act.steps < 3000) {
-        return { badge: "Hareket Hatırlatması", title: "Düşük Darbeli Yağ Yakımı", cat: "cardio", progId: "cardio_liss", text: `Adım sayın henüz ${act.steps.toLocaleString("tr-TR")}. 20–25 dk tempolu veya eğimli yürüyüşle dolaşımı ve yağ yakımını başlatabilirsin.` };
+        const lowStepPool = STATE.currentGender === "female"
+          ? [
+              { badge: "Hareket Hatırlatması", title: "Düşük Darbeli Yağ Yakımı (LISS)", cat: "cardio", progId: "cardio_liss", text: `Adım sayın henüz ${act.steps.toLocaleString("tr-TR")}. 20–25 dk eğimli yürüyüşle dolaşımı başlatabilirsin.` },
+              { badge: "Evde Hızlı Aktivasyon", title: "Ekipmansız Evde Sıkılaşma", cat: "conditioning", progId: "f_cond_home", text: "Dışarı çıkmaya fırsatın yoksa evde 15 dk kalça ve core aktivasyonuyla günün ritmini yakala." }
+            ]
+          : [
+              { badge: "Hareket Hatırlatması", title: "Düşük Darbeli Yağ Yakımı (LISS)", cat: "cardio", progId: "cardio_liss", text: `Adım sayın henüz ${act.steps.toLocaleString("tr-TR")}. 20–25 dk tempolu yürüyüşle kan dolaşımını ve enerjiyi yükselt.` },
+              { badge: "Hızlı Aktivasyon", title: "Temel Dayanıklılık", cat: "conditioning", progId: "m_cond_beg", text: "Kısa bir vücut ağırlığı akışıyla kasları uyandırıp metabolizmayı hızlandırabilirsin." }
+            ];
+        return { ...lowStepPool[seed % lowStepPool.length], tip };
       }
-      const planMap = [
-        { title: "Karın & Core", cat: "bbsplit", progId: "bb_abs_core", text: "Hafta sonu core stabilizasyonu ve omurga sağlığı için ideal bir gün." },
-        { title: "Göğüs & Arka Kol", cat: "bbsplit", progId: "bb_chest_tri", text: "Haftaya güçlü bir klasik itiş günüyle başla." },
-        { title: "Sırt & Ön Kol", cat: "bbsplit", progId: "bb_back_bi", text: "Dünkü itişin ardından V-form sırt ve biceps dengesini kur." },
-        { title: "Yüksek Yoğunluklu HIIT", cat: "cardio", progId: "cardio_hiit", text: "Orta hafta kondisyon ve metabolizma hızlandırma günü." },
-        { title: "Omuz & Bacak", cat: "bbsplit", progId: "bb_shld_leg", text: "Alt vücut gücü ve geniş omuz başları için ana bileşik gün." },
-        { title: "Push (Göğüs • Omuz • Triceps)", cat: "ppl", progId: "ppl_push", text: "Haftayı yüksek hacimli PPL itiş seansıyla kapat." },
-        { title: "Pull (Sırt • Arka Omuz • Biceps)", cat: "ppl", progId: "ppl_pull", text: "Postür ve çekiş kuvveti için dengeli PPL çekiş günü." }
-      ];
-      const pick = planMap[day];
-      return { badge: "Bugünün Önerisi", ...pick };
+
+      // Build smart pool strictly matched to active gender & readiness level
+      const candidates = [];
+      ["bbsplit", "ppl", "strength", "conditioning", "cardio"].forEach(cat => {
+        const progs = BUILTIN_PROGRAMS[cat] || [];
+        progs.forEach(p => {
+          if (p.genders && !p.genders.includes(STATE.currentGender)) return;
+          if (p.levels && !p.levels.includes(STATE.level)) return;
+          candidates.push({ badge: seed > 0 ? "Yenilenen Öneri ↻" : "Bugünün Önerisi", title: p.title, cat, progId: p.id, text: p.desc, tip });
+        });
+      });
+      if (!candidates.length) {
+        return { badge: "Bugünün Önerisi", title: "Düşük Darbeli Yağ Yakımı (LISS)", cat: "cardio", progId: "cardio_liss", text: "Dengeli bir kardiyo ve hareketlilik günü.", tip };
+      }
+      return candidates[(day + seed) % candidates.length];
     }
     function renderActivityWidgets() {
       const act = getTodayActivity();
@@ -1922,6 +2106,10 @@
       document.getElementById("dailyRecBadge").textContent = rec.badge;
       document.getElementById("dailyRecTitle").textContent = rec.title;
       document.getElementById("dailyRecText").textContent = rec.text;
+      const recProf = document.getElementById("dailyRecProfile");
+      if (recProf) recProf.textContent = `${STATE.currentGender === "female" ? "Kadın" : "Erkek"} • ${LEVEL_LABELS[STATE.level] || "Orta"}`;
+      const recTip = document.getElementById("dailyRecTip");
+      if (recTip) recTip.textContent = rec.tip || "";
       document.getElementById("btnStartDailyRec").onclick = () => {
         STATE.workoutCat = rec.cat;
         STATE.workoutProgramId = rec.progId;
@@ -1990,8 +2178,114 @@
       if (navCursor < navHistory.length - 1) { navCursor += 1; navigate(navHistory[navCursor], true); }
     });
 
+    // v16: Programlar Gender & Readiness Level bindings
+    document.getElementById("btnProgMale")?.addEventListener("click", () => { setGender("male"); showToast("Erkek profiline uygun programlar yüklendi"); });
+    document.getElementById("btnProgFemale")?.addEventListener("click", () => { setGender("female"); showToast("Kadın profiline uygun programlar yüklendi"); });
+    document.querySelectorAll("[data-level-set]").forEach(b => b.addEventListener("click", () => {
+      setLevel(b.dataset.levelSet);
+      showToast(`Seviye güncellendi: ${LEVEL_LABELS[b.dataset.levelSet]}`);
+    }));
+
+    // v16: Smart Refresh (both button & pull-to-refresh gesture)
+    function triggerSmartRefresh() {
+      STATE.recSeed = (STATE.recSeed || 0) + 1;
+      renderActivityWidgets();
+      const card = document.getElementById("dailyRecCard");
+      if (card) {
+        card.classList.remove("rec-refresh-anim");
+        void card.offsetWidth;
+        card.classList.add("rec-refresh-anim");
+      }
+      if (STATE.page === "programs") {
+        renderWorkoutPrograms();
+        renderExercises();
+        showToast("Program önerileri yenilendi");
+      } else if (STATE.page === "anatomy") {
+        const keys = Object.keys(MUSCLES);
+        const pick = keys[STATE.recSeed % keys.length];
+        selectMuscle(pick, true);
+        showToast(`Günün kası: ${MUSCLES[pick]?.name || pick}`);
+      } else {
+        showToast("Öneriler ve aktivite özeti yenilendi");
+      }
+    }
+    document.getElementById("btnRefreshRec")?.addEventListener("click", triggerSmartRefresh);
+
+    // Pull-to-Refresh touch controller
+    (() => {
+      const ptrEl = document.getElementById("ptrIndicator");
+      const ptrText = document.getElementById("ptrText");
+      if (!ptrEl) return;
+      let startY = 0, pulling = false, dist = 0, refreshing = false;
+      const THRESHOLD = 64;
+
+      function modalIsOpen() {
+        return !document.getElementById("activityDetailModal")?.classList.contains("hidden");
+      }
+
+      window.addEventListener("touchstart", (e) => {
+        if (refreshing || e.touches.length !== 1 || window.scrollY > 2 || modalIsOpen()) return;
+        startY = e.touches[0].clientY;
+        pulling = true;
+        dist = 0;
+        ptrEl.classList.add("ptr-dragging");
+      }, { passive: true });
+
+      window.addEventListener("touchmove", (e) => {
+        if (!pulling || refreshing) return;
+        const dy = e.touches[0].clientY - startY;
+        if (dy <= 0 || window.scrollY > 2) {
+          dist = 0;
+          ptrEl.style.height = "0px";
+          ptrEl.style.opacity = "0";
+          ptrEl.classList.remove("ptr-ready");
+          return;
+        }
+        dist = Math.min(96, dy * 0.55);
+        ptrEl.style.height = `${dist}px`;
+        ptrEl.style.opacity = String(Math.min(1, dist / 48));
+        if (dist >= THRESHOLD) {
+          if (!ptrEl.classList.contains("ptr-ready")) {
+            ptrEl.classList.add("ptr-ready");
+            if (navigator.vibrate) try { navigator.vibrate(12); } catch {}
+          }
+          ptrText.textContent = "Yenilemek için bırak...";
+        } else {
+          ptrEl.classList.remove("ptr-ready");
+          ptrText.textContent = "Yenilemek için çek...";
+        }
+      }, { passive: true });
+
+      window.addEventListener("touchend", () => {
+        if (!pulling) return;
+        pulling = false;
+        ptrEl.classList.remove("ptr-dragging");
+        if (dist >= THRESHOLD && !refreshing) {
+          refreshing = true;
+          ptrEl.classList.remove("ptr-ready");
+          ptrEl.classList.add("ptr-loading");
+          ptrEl.style.height = "48px";
+          ptrEl.style.opacity = "1";
+          ptrText.textContent = "Öneriler yenileniyor...";
+          setTimeout(() => {
+            triggerSmartRefresh();
+            ptrEl.classList.remove("ptr-loading");
+            ptrEl.style.height = "0px";
+            ptrEl.style.opacity = "0";
+            ptrText.textContent = "Yenilemek için çek...";
+            refreshing = false;
+          }, 420);
+        } else {
+          ptrEl.classList.remove("ptr-ready");
+          ptrEl.style.height = "0px";
+          ptrEl.style.opacity = "0";
+        }
+      }, { passive: true });
+    })();
+
     // INIT
     applyAppearance();
+    syncLevelButtons();
     updateNavButtons();
     renderActivityWidgets();
     setGender(STATE.currentGender);
