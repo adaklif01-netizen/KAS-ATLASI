@@ -346,11 +346,11 @@
       <!-- Stats Row -->
       <div class="grid grid-cols-3 gap-3">
         <div class="surface-card rounded-2xl p-3.5 text-center">
-          <p class="text-xl font-black text-rose-400 sm:text-2xl">29</p>
+          <p id="homeMuscleCount" class="text-xl font-black text-rose-400 sm:text-2xl">34</p>
           <p class="mt-0.5 text-[11px] font-medium text-slate-400">Kas Grubu</p>
         </div>
         <div class="surface-card rounded-2xl p-3.5 text-center">
-          <p class="text-xl font-black text-amber-400 sm:text-2xl">39</p>
+          <p id="homeExerciseCount" class="text-xl font-black text-amber-400 sm:text-2xl">72</p>
           <p class="mt-0.5 text-[11px] font-medium text-slate-400">Hareket</p>
         </div>
         <div class="surface-card rounded-2xl p-3.5 text-center">
@@ -1008,7 +1008,7 @@
       </div>
 
       <div class="surface-card rounded-3xl p-4 text-center space-y-1">
-        <p class="text-sm font-bold text-white">Kas Atlası Pro • v23</p>
+        <p class="text-sm font-bold text-white">Kas Atlası Pro • v24</p>
         <p class="text-xs text-slate-400">Ultra hafif • Çevrimdışı hazır • iPhone & Samsung cihazlara tam uyumlu</p>
       </div>
     </section>
@@ -2953,6 +2953,10 @@ ${bestK.text}`, actions: [] };
     })();
 
     // INIT
+    const hmEl = document.getElementById("homeMuscleCount");
+    const heEl = document.getElementById("homeExerciseCount");
+    if (hmEl) hmEl.textContent = String(Object.keys(MUSCLES).length);
+    if (heEl) heEl.textContent = String(Object.keys(EXERCISE_LIBRARY).length);
     applyAppearance();
     syncLevelButtons();
     updateNavButtons();
