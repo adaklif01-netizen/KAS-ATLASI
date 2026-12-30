@@ -102,8 +102,11 @@
       --app-card: rgba(15, 30, 62, 0.8);
       --app-border: rgba(56, 189, 248, 0.25);
     }
+    body[data-font="sm"] { font-size: 13.5px; }
     body[data-font="lg"] { font-size: 16.5px; }
     body[data-font="xl"] { font-size: 18px; }
+    html { color-scheme: dark; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    button, a, label { touch-action: manipulation; }
     html, body {
       background: var(--app-bg);
       color: #f1f5f9;
@@ -253,7 +256,13 @@
             <h3 id="exBannerTitle" class="mt-1 text-base font-extrabold text-white"></h3>
             <p id="exBannerMeta" class="text-xs text-slate-300"></p>
           </div>
-          <button id="btnExitExBanner" type="button" class="rounded-lg border border-slate-600 bg-slate-900 px-2.5 py-1 text-xs font-bold text-slate-300">✕ Kapat</button>
+          <div class="flex shrink-0 items-center gap-1">
+            <button id="btnExBackProg" type="button" class="rounded-lg border border-slate-700/80 bg-slate-900/70 px-2 py-1 text-[11px] font-semibold text-slate-300 transition hover:text-white" title="Programa Dön">← Geri</button>
+            <button id="btnExPrev" type="button" class="rounded-lg border border-slate-700/80 bg-slate-900/70 px-2 py-1 text-xs font-bold text-slate-300 transition hover:text-white" title="Önceki Hareket">‹</button>
+            <span id="exBannerStep" class="min-w-[34px] text-center font-mono text-[10px] text-slate-400"></span>
+            <button id="btnExNext" type="button" class="rounded-lg border border-slate-700/80 bg-slate-900/70 px-2 py-1 text-xs font-bold text-slate-300 transition hover:text-white" title="Sonraki Hareket">›</button>
+            <button id="btnExitExBanner" type="button" class="rounded-lg border border-slate-700/80 bg-slate-900/70 px-2 py-1 text-[11px] font-bold text-slate-400 transition hover:text-white" title="Kapat">✕</button>
+          </div>
         </div>
         <div class="flex flex-wrap gap-3 text-[11px] text-slate-200">
           <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-rose-500"></span> Birincil (Ana Hedef)</span>
@@ -665,11 +674,13 @@
 
       <!-- List View -->
       <div id="panelProgList" class="space-y-4">
-        <div class="grid grid-cols-4 gap-1.5 rounded-xl border border-slate-800 bg-slate-900/70 p-1">
-          <button data-wcat="strength" class="wcat-btn rounded-lg bg-amber-500 py-2 text-[11px] font-bold text-slate-950">Güç</button>
-          <button data-wcat="ppl" class="wcat-btn rounded-lg py-2 text-[11px] font-bold text-slate-300">PPL</button>
-          <button data-wcat="conditioning" class="wcat-btn rounded-lg py-2 text-[11px] font-bold text-slate-300">Kondisyon</button>
-          <button data-wcat="custom" class="wcat-btn rounded-lg py-2 text-[11px] font-bold text-slate-300">Kayıtlı</button>
+        <div class="no-scrollbar flex gap-1.5 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/70 p-1">
+          <button data-wcat="strength" class="wcat-btn shrink-0 rounded-lg bg-amber-500 px-3 py-2 text-[11px] font-bold text-slate-950">Güç</button>
+          <button data-wcat="ppl" class="wcat-btn shrink-0 rounded-lg px-3 py-2 text-[11px] font-bold text-slate-300">PPL</button>
+          <button data-wcat="bbsplit" class="wcat-btn shrink-0 rounded-lg px-3 py-2 text-[11px] font-bold text-slate-300">BB Split</button>
+          <button data-wcat="cardio" class="wcat-btn shrink-0 rounded-lg px-3 py-2 text-[11px] font-bold text-slate-300">Kardiyo</button>
+          <button data-wcat="conditioning" class="wcat-btn shrink-0 rounded-lg px-3 py-2 text-[11px] font-bold text-slate-300">Kondisyon</button>
+          <button data-wcat="custom" class="wcat-btn shrink-0 rounded-lg px-3 py-2 text-[11px] font-bold text-slate-300">Kayıtlı</button>
         </div>
 
         <div id="programSelectorList" class="grid grid-cols-1 gap-2.5 sm:grid-cols-2"></div>
@@ -724,7 +735,8 @@
         </div>
         <div class="space-y-2">
           <p class="text-xs font-semibold text-slate-400">Yazı Boyutu</p>
-          <div class="grid grid-cols-3 gap-2">
+          <div class="grid grid-cols-4 gap-1.5">
+            <button data-font-set="sm" class="font-btn rounded-xl bg-slate-800 py-2 text-xs font-bold text-slate-300">Küçük</button>
             <button data-font-set="md" class="font-btn rounded-xl bg-sky-600 py-2 text-xs font-bold text-white">Normal</button>
             <button data-font-set="lg" class="font-btn rounded-xl bg-slate-800 py-2 text-xs font-bold text-slate-300">Büyük</button>
             <button data-font-set="xl" class="font-btn rounded-xl bg-slate-800 py-2 text-xs font-bold text-slate-300">Çok Büyük</button>
@@ -805,8 +817,8 @@
       </div>
 
       <div class="surface-card rounded-3xl p-4 text-center space-y-1">
-        <p class="text-sm font-bold text-white">Kas Atlası Pro • v13</p>
-        <p class="text-xs text-slate-400">Ultra hafif • Çevrimdışı hazır • iPhone Safe-Area uyumlu</p>
+        <p class="text-sm font-bold text-white">Kas Atlası Pro • v14</p>
+        <p class="text-xs text-slate-400">Ultra hafif • Çevrimdışı hazır • iPhone & Samsung cihazlara tam uyumlu</p>
       </div>
     </section>
 
@@ -870,7 +882,7 @@
     };
 
     // ==================== FULL REGIONAL EXERCISE LIBRARY (40+ REAL EXERCISES) ====================
-    const LIB_REGIONS = ["Tümü", "Göğüs", "Sırt", "Omuz", "Biceps", "Triceps", "Karın", "Bacak", "Kalça"];
+    const LIB_REGIONS = ["Tümü", "Göğüs", "Sırt", "Omuz", "Biceps", "Triceps", "Karın", "Bacak", "Kalça", "Kardiyo"];
     const EXERCISE_LIBRARY = {
       bench_press: { name: "Flat Barbell Bench Press", region: "Göğüs", anim: "bench", sets: "4 × 6-8", rest: "2.5 dk", view: "anterior", primary: ["pectoralis"], secondary: ["deltoid", "triceps", "serratus"], form: "Kürek kemiklerini sehpaya sıkıştırın, dirsekler 45° açıda göğse insin.", breath: "İndirirken alın, iterken verin.", mistake: "Barı göğüsten zıplatmak." },
       incline_db_press: { name: "Incline Dumbbell Press", region: "Göğüs", anim: "incline_bench", sets: "4 × 8-10", rest: "90 sn", view: "anterior", primary: ["pectoralis", "deltoid"], secondary: ["triceps"], form: "Sehpa 30°, üst göğsü hissederek kontrollü itin.", breath: "İterken verin.", mistake: "Sehpayı çok dikleştirip omuz press'e çevirmek." },
@@ -917,6 +929,15 @@
       hip_thrust: { name: "Barbell Hip Thrust", region: "Kalça", anim: "hip_thrust", sets: "4 × 8-10", rest: "2 dk", view: "posterior", primary: ["gluteus_max"], secondary: ["hamstrings", "gluteus_med"], form: "Çeneyi göğse yakın tutup tepe noktada kalçayı tam sıkın.", breath: "Yukarı iterken verin.", mistake: "Beli aşırı kavisli bırakmak." },
       sumo_squat: { name: "Sumo Squat", region: "Kalça", anim: "squat", sets: "4 × 10", rest: "90 sn", view: "anterior", primary: ["gluteus_max", "adductors"], secondary: ["quadriceps"], form: "Geniş duruş ve dışa dönük ayak uçlarıyla inin.", breath: "Kalkarken verin.", mistake: "Dizleri içe düşürmek." },
       kettlebell_swing: { name: "Kettlebell Swing", region: "Kalça", anim: "swing", sets: "4 × 20", rest: "45 sn", view: "posterior", primary: ["gluteus_max", "hamstrings"], secondary: ["erector", "deltoid", "rectus_abd"], form: "Kollarla değil patlayıcı kalça itişiyle savurun.", breath: "İtişte güçlüce verin.", mistake: "Squat gibi çömelip omuzla çekmek." },
+      cardio_run: { name: "Koşu Bandı / Jogging", region: "Kardiyo", anim: "lunge", sets: "20–35 dk", rest: "Orta Tempo", view: "anterior", primary: ["quadriceps", "gastrocnemius", "soleus"], secondary: ["hamstrings", "gluteus_max", "rectus_abd"], form: "Omuzlar rahat, orta ayakla yumuşak iniş yapıp dik koşun.", breath: "Ritmik burun-ağız nefesi (3 adım al / 2 adım ver).", mistake: "Topuktan sert vurmak ve öne kamburlaşmak." },
+      cardio_incline: { name: "Eğimli Yürüyüş (Incline Walk)", region: "Kardiyo", anim: "lunge", sets: "25–40 dk", rest: "%8–12 Eğim", view: "posterior", primary: ["gluteus_max", "gastrocnemius", "hamstrings"], secondary: ["quadriceps", "soleus"], form: "Koşu bandı korkuluklarına tutunmadan dik yürüyün.", breath: "Derin ve sabit ritimde nefes alın.", mistake: "Tutamaklara asılıp eğimin etkisini düşürmek." },
+      cardio_sprint: { name: "HIIT Sprint İnterval", region: "Kardiyo", anim: "lunge", sets: "8 × 30 sn", rest: "60 sn Yürüyüş", view: "posterior", primary: ["gluteus_max", "hamstrings", "quadriceps"], secondary: ["gastrocnemius", "iliopsoas", "rectus_abd"], form: "Kolları aktif savurun, patlayıcı kalça itişiyle hızlanın.", breath: "Yüksek tempoda kısa ve güçlü nefes verişler.", mistake: "Isınmadan maksimum hıza çıkmak." },
+      cardio_bike: { name: "Bisiklet / Spinning", region: "Kardiyo", anim: "lunge", sets: "20–30 dk", rest: "Orta-Yüksek Direnç", view: "anterior", primary: ["quadriceps", "gluteus_max"], secondary: ["hamstrings", "gastrocnemius", "soleus"], form: "Sele yüksekliğini bacak alt noktada hafif kırık kalacak şekilde ayarlayın.", breath: "Sabit ve ritmik nefes.", mistake: "Seleyi çok alçak tutup dizlere yük bindirmek." },
+      cardio_row: { name: "Kürek Makinesi (Rowing)", region: "Kardiyo", anim: "row", sets: "15–20 dk", rest: "Yüksek Tempo", view: "posterior", primary: ["latissimus", "quadriceps", "erector"], secondary: ["biceps", "trapezius", "gluteus_max", "rectus_abd"], form: "Sıra: Bacak itişi → gövde açısı → kol çekişi.", breath: "Çekişte verin, öne dönerken alın.", mistake: "Bacaklardan önce kollarla çekmek." },
+      cardio_rope: { name: "İp Atlama (Jump Rope)", region: "Kardiyo", anim: "calf", sets: "5 × 2 dk", rest: "45 sn", view: "posterior", primary: ["gastrocnemius", "soleus"], secondary: ["quadriceps", "deltoid", "forearm_flex", "rectus_abd"], form: "Bileklerle çevirin, ayak parmak uçlarında hafif sıçrayın.", breath: "Kesintisiz ve ritmik nefes.", mistake: "Tüm kolla ipi savurup yüksek zıplamak." },
+      cardio_burpee: { name: "Burpee (Tüm Vücut Kardiyo)", region: "Kardiyo", anim: "pushup", sets: "4 × 12–15", rest: "45 sn", view: "anterior", primary: ["quadriceps", "pectoralis", "deltoid"], secondary: ["triceps", "rectus_abd", "gluteus_max", "gastrocnemius"], form: "Plank hattını bozmadan şınav çekip patlayıcı kalkın.", breath: "Zıplarken nefes verin.", mistake: "Yorgunlukta beli çukurlaştırmak." },
+      cardio_jj: { name: "Jumping Jack", region: "Kardiyo", anim: "lateral", sets: "4 × 45 sn", rest: "20 sn", view: "anterior", primary: ["gastrocnemius", "deltoid"], secondary: ["adductors", "gluteus_med", "quadriceps", "rectus_abd"], form: "Yumuşak dizlerle inin, kolları baş üstünde birleştirin.", breath: "Açılırken alın, kapanırken verin.", mistake: "Sert topuk vuruşuyla eklemlere darbe bindirmek." },
+      cardio_elliptical: { name: "Eliptik Bisiklet", region: "Kardiyo", anim: "lunge", sets: "25–35 dk", rest: "Orta Tempo", view: "anterior", primary: ["quadriceps", "gluteus_max", "hamstrings"], secondary: ["gastrocnemius", "deltoid", "rectus_abd"], form: "Dik duruşu koruyun, kolları aktif itip çekin.", breath: "Düzenli aerobik tempo.", mistake: "Göğsü konsola dayayıp yükü azaltmak." },
       glute_bridge: { name: "Glute Bridge", region: "Kalça", anim: "glute_bridge", sets: "3 × 15", rest: "60 sn", view: "posterior", primary: ["gluteus_max"], secondary: ["hamstrings"], form: "Topuklardan yere bastırarak kalçayı tepeye kaldırın.", breath: "Kaldırırken verin.", mistake: "Belden aşırı yükseltmek." }
     };
 
@@ -935,6 +956,17 @@
       conditioning: [
         { id: "cond_hiit", badge: "HIIT", title: "Metabolik Kondisyon", desc: "Yüksek kalori yakımı ve patlayıcı dayanıklılık.", ids: ["kettlebell_swing", "mountain_climber", "walking_lunge", "pushup", "seated_cable_row", "plank"] },
         { id: "cond_core", badge: "Core", title: "Core & Omurga Zırhı", desc: "Çekirdek kuvvet, denge ve bel koruması.", ids: ["hanging_leg_raise", "plank", "russian_twist", "mountain_climber", "hyperext"] }
+      ],
+      bbsplit: [
+        { id: "bb_chest_tri", badge: "BB Split • 1", title: "Göğüs & Arka Kol", desc: "Klasik vücut geliştirme itiş günü (hacim & şekillendirme).", ids: ["bench_press", "incline_db_press", "db_fly", "cable_crossover", "chest_dip", "close_grip_bench", "triceps_pushdown", "skull_crusher"] },
+        { id: "bb_back_bi", badge: "BB Split • 2", title: "Sırt & Ön Kol", desc: "Klasik V-form sırt kalınlığı ve biceps zirve günü.", ids: ["pullup", "lat_pulldown", "barbell_row", "seated_cable_row", "deadlift", "barbell_curl", "hammer_curl", "chinup"] },
+        { id: "bb_shld_leg", badge: "BB Split • 3", title: "Omuz & Bacak", desc: "Geniş omuz başları ve dengeli ön/arka bacak hipertrofisi.", ids: ["ohp", "db_shoulder_press", "lateral_raise", "face_pull", "barbell_shrug", "back_squat", "leg_press", "rdl", "seated_leg_curl", "standing_calf"] },
+        { id: "bb_abs_core", badge: "BB Split • 4", title: "Karın & Core", desc: "Alt/üst karın, yan oblikler ve bel stabilizasyonu.", ids: ["hanging_leg_raise", "plank", "russian_twist", "mountain_climber", "hyperext"] }
+      ],
+      cardio: [
+        { id: "cardio_liss", badge: "Kardiyo • Yağ Yakımı", title: "Düşük Darbeli Yağ Yakımı", desc: "Eklem dostu uzun süreli aerobik (LISS) programı.", ids: ["cardio_incline", "cardio_elliptical", "cardio_bike", "cardio_run"] },
+        { id: "cardio_hiit", badge: "Kardiyo • HIIT", title: "Yüksek Yoğunluklu HIIT", desc: "Maksimum kalori yakımı ve kalp-akciğer kapasitesi.", ids: ["cardio_sprint", "cardio_burpee", "cardio_rope", "cardio_jj", "cardio_row"] },
+        { id: "cardio_full", badge: "Kardiyo • Tüm Vücut", title: "Kuvvet Destekli Kardiyo", desc: "Kas kaybını en aza indiren kondisyon günü.", ids: ["cardio_row", "cardio_incline", "cardio_rope", "cardio_bike"] }
       ]
     };
 
@@ -997,6 +1029,7 @@
       workoutCat: "strength",
       workoutProgramId: "str_5x5_a",
       activeExerciseId: null,
+      activeProgIdx: 0,
       customPrograms: loadJSON(STORAGE_KEY, []),
       draftIds: [],
       libRegion: "Tümü",
@@ -1204,9 +1237,23 @@
       updateDetailPanel(id); updateHighlights(); renderMuscleList();
     }
 
-    function showExerciseOnMap(exId, badgeLabel) {
+    function showExerciseOnMap(exId, badgeLabel, progIdx = null) {
       const ex = EXERCISE_LIBRARY[exId]; if (!ex) return;
       STATE.activeExerciseId = exId;
+      const curProg = getAllProgs(STATE.workoutCat).find(p => p.id === STATE.workoutProgramId);
+      if (progIdx !== null) STATE.activeProgIdx = progIdx;
+      const stepEl = document.getElementById("exBannerStep");
+      const inProg = curProg && curProg.ids && curProg.ids.includes(exId);
+      if (inProg) {
+        STATE.activeProgIdx = curProg.ids.indexOf(exId);
+        stepEl.textContent = `${STATE.activeProgIdx + 1}/${curProg.ids.length}`;
+        document.getElementById("btnExPrev").classList.remove("hidden");
+        document.getElementById("btnExNext").classList.remove("hidden");
+      } else {
+        stepEl.textContent = "";
+        document.getElementById("btnExPrev").classList.add("hidden");
+        document.getElementById("btnExNext").classList.add("hidden");
+      }
       document.getElementById("exBannerBadge").textContent = badgeLabel || ex.region;
       document.getElementById("exBannerTitle").textContent = ex.name;
       document.getElementById("exBannerMeta").textContent = `${ex.sets} • Dinlenme: ${ex.rest}`;
@@ -1504,7 +1551,7 @@
         const row = document.createElement("button"); row.type = "button";
         row.className = "flex w-full items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-950/70 px-3.5 py-3 text-left hover:border-rose-500/60";
         row.innerHTML = `<div class="min-w-0"><p class="truncate text-sm font-bold text-white">${idx + 1}. ${ex.name}</p><p class="truncate text-[11px] text-rose-300">Hedef: ${prim}</p><p class="text-[11px] text-slate-400">${ex.sets} • Dinlenme: ${ex.rest}</p></div><span class="shrink-0 rounded-xl bg-rose-600/20 px-2.5 py-1 text-[11px] font-bold text-rose-300">Haritada Gör</span>`;
-        row.addEventListener("click", () => showExerciseOnMap(exId, prog.badge));
+        row.addEventListener("click", () => showExerciseOnMap(exId, prog.badge, idx));
         box.appendChild(row);
       });
     }
@@ -1573,6 +1620,19 @@
     document.getElementById("btnCloseBio").addEventListener("click", () => document.getElementById("bioEncyclopedia").classList.add("hidden"));
     document.getElementById("btnStartQuizTop").addEventListener("click", openQuizSetup);
     document.getElementById("btnExitExBanner").addEventListener("click", () => { STATE.activeExerciseId = null; document.getElementById("exerciseMapBanner").classList.add("hidden"); updateHighlights(); renderMuscleList(); });
+    document.getElementById("btnExBackProg").addEventListener("click", () => { navigate("programs"); });
+    document.getElementById("btnExPrev").addEventListener("click", () => {
+      const curProg = getAllProgs(STATE.workoutCat).find(p => p.id === STATE.workoutProgramId);
+      if (!curProg || !curProg.ids.length) return;
+      const nextIdx = (STATE.activeProgIdx - 1 + curProg.ids.length) % curProg.ids.length;
+      showExerciseOnMap(curProg.ids[nextIdx], curProg.badge, nextIdx);
+    });
+    document.getElementById("btnExNext").addEventListener("click", () => {
+      const curProg = getAllProgs(STATE.workoutCat).find(p => p.id === STATE.workoutProgramId);
+      if (!curProg || !curProg.ids.length) return;
+      const nextIdx = (STATE.activeProgIdx + 1) % curProg.ids.length;
+      showExerciseOnMap(curProg.ids[nextIdx], curProg.badge, nextIdx);
+    });
     document.getElementById("btnShowExForMuscle").addEventListener("click", () => {
       const match = Object.entries(EXERCISE_LIBRARY).find(([, ex]) => (ex.primary || []).includes(STATE.selectedId));
       if (match) showExerciseOnMap(match[0], MUSCLES[STATE.selectedId]?.name || "Hedef Kas");
@@ -1608,8 +1668,8 @@
     document.getElementById("progTabBuilder").addEventListener("click", () => switchProgTab("builder"));
     document.querySelectorAll(".wcat-btn").forEach(b => b.addEventListener("click", () => {
       STATE.workoutCat = b.dataset.wcat;
-      document.querySelectorAll(".wcat-btn").forEach(x => x.className = "wcat-btn rounded-lg py-2 text-[11px] font-bold text-slate-300");
-      b.className = `wcat-btn rounded-lg ${b.dataset.wcat === "custom" ? "bg-emerald-600 text-white" : "bg-amber-500 text-slate-950"} py-2 text-[11px] font-bold`;
+      document.querySelectorAll(".wcat-btn").forEach(x => x.className = "wcat-btn shrink-0 rounded-lg px-3 py-2 text-[11px] font-bold text-slate-300");
+      b.className = `wcat-btn shrink-0 rounded-lg ${b.dataset.wcat === "custom" ? "bg-emerald-600 text-white" : b.dataset.wcat === "cardio" ? "bg-rose-600 text-white" : "bg-amber-500 text-slate-950"} px-3 py-2 text-[11px] font-bold`;
       renderWorkoutPrograms(); renderExercises();
     }));
     document.getElementById("libSearch").addEventListener("input", (e) => { STATE.libSearch = e.target.value; renderLibrary(); });
