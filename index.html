@@ -1002,7 +1002,7 @@
       </div>
 
       <div class="surface-card rounded-3xl p-4 text-center space-y-1">
-        <p class="text-sm font-bold text-white">Kas Atlası Pro • v21</p>
+        <p class="text-sm font-bold text-white">Kas Atlası Pro • v22</p>
         <p class="text-xs text-slate-400">Ultra hafif • Çevrimdışı hazır • iPhone & Samsung cihazlara tam uyumlu</p>
       </div>
     </section>
@@ -1048,7 +1048,7 @@
 
         <!-- Live AI Backend Connection (Cloudflare Worker proxy URL or optional personal key) -->
         <details class="rounded-2xl border border-slate-800 bg-slate-950/40 px-3 py-2 text-xs text-slate-400">
-          <summary class="cursor-pointer font-semibold text-slate-300">Canlı Yapay Zeka Bağlantı Ayarı</summary>
+          <summary class="cursor-pointer font-semibold text-slate-400">Gelişmiş: Bağlantı Ayarları (Yönetici)</summary>
           <div class="mt-2.5 space-y-2">
             <p class="text-[11px] leading-relaxed text-slate-400">Tüm kullanıcıların anahtar girmeden canlı ve genel sorular sorabilmesi için zip içindeki <b>cloudflare-worker/worker.js</b> dosyasını ücretsiz Cloudflare Workers'a yükleyip aldığın adresi aşağıya (veya koddaki <code>AI_PROXY_URL</code> satırına) yapıştır. İstersen yalnızca bu cihaz için kendi Gemini API anahtarını da girebilirsin.</p>
             <div class="flex gap-2">
@@ -2350,7 +2350,7 @@
     const AI_KEY_STORAGE = "kas_atlasi_gemini_key_v1";
     const AI_PROXY_STORAGE = "kas_atlasi_ai_proxy_v1";
     // Canlı herkes için tek merkez: Cloudflare Worker adresini buraya yazabilirsin
-    const DEFAULT_AI_PROXY_URL = "";
+    const DEFAULT_AI_PROXY_URL = "https://kas-atlasi-ai.adaklif01.workers.dev";
 
     function normTr(s) {
       return String(s || "").toLowerCase()
@@ -2579,7 +2579,7 @@ ${bestK.text}`, actions: [] };
       const key = (localStorage.getItem(AI_KEY_STORAGE) || "").trim();
       if (!badge) return;
       if (proxy) {
-        badge.textContent = "Canlı Yapay Zeka Aktif (Güvenli Proxy)";
+        badge.textContent = "Canlı Yapay Zeka • Hazır";
         badge.className = "text-[11px] font-semibold text-emerald-400";
       } else if (key) {
         badge.textContent = "Canlı Gemini Aktif (Kişisel Anahtar)";
