@@ -1,20 +1,22 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#060b16" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Kas Atlası" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icon-192.png" />
-  <title>Kas Atlası 3D Pro — 360° Anatomi, Makine Simülatörü &amp; Program Oluşturucu</title>
+  <title>Kas Atlası 3D Pro</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/fflate@0.7.4/umd/index.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/FBXLoader.js"></script>
   <style>
+
     :root { --bg-deep: #060b16; --border-subtle: rgba(148, 163, 184, 0.16); }
     * { box-sizing: border-box; }
     html, body {
@@ -70,142 +72,165 @@
     #stage3dWrap { cursor: grab; }
     #stage3dWrap:active { cursor: grabbing; }
     #svgViewport { transform-origin: center center; will-change: transform; }
+  
+    html, body {
+      background: #060b16;
+      color: #f1f5f9;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior: none;
+    }
+    .safe-pb { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
+    .nav-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .app-page { display: none; }
+    .app-page.active { display: block; }
+    .touch-canvas { touch-action: none; }
   </style>
 </head>
-<body class="antialiased selection:bg-rose-500/30 selection:text-rose-100">
-  <!-- Header -->
-  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#060b16]/92 backdrop-blur-md">
-    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:px-6 sm:py-3">
-      <div class="flex items-center gap-2.5">
-        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-rose-500 via-rose-600 to-indigo-700 shadow-lg shadow-rose-900/40 sm:h-10 sm:w-10">
-          <svg class="h-5 w-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/><path d="M5 10c2.5-1 4.5-1 7-1s4.5 0 7 1l-1.5 4.5L15 14v8"/><path d="M6.5 14.5 9 14v8"/>
-          </svg>
-        </div>
-        <div>
-          <div class="flex items-center gap-1.5">
-            <h1 class="text-sm font-bold tracking-tight text-white sm:text-lg">Kas Atlası</h1>
-            <span class="rounded-md bg-gradient-to-r from-sky-500/20 to-rose-500/20 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-sky-300 ring-1 ring-sky-400/40">3D • 360°</span>
-          </div>
-          <p class="hidden text-[11px] text-slate-400 sm:block">360° Biyomekanik Anatomi, Makine Simülatörü &amp; Program Oluşturucu</p>
+<body class="min-h-screen bg-[#060b16] text-slate-100 antialiased">
+
+  <!-- CLEAN STICKY TOP BAR -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-[#060b16]/90 backdrop-blur-lg">
+    <div class="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2.5">
+      <div class="flex min-w-0 items-center gap-2.5">
+        <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAcNUlEQVR42nWbWZNcx5XffyfzVlVXdfXeABoNgA2AAAiQIEhK3DQzwkgzGnvssUe2H8Z+Gz/5yR+Cn8Xhpwn7xTHhsEMeWQqNSZqUKFFcQIJYuoHuRu9d+3bvzeOHzLsUIDeDUaiqe+tmnuV/tn/Kwso5BUBBBUQBgewzxL8RyT4OX4oggEh2cflPECOIKV2v+W3lt8/dFT7PvhRFFVBF3fRd2bVO1X9f+kxVUfTF3yvdmy0rAr/x7E+l2H++VBGk+DkQMOVfyX5YxF8r+MerFpsWpiQgU0suHuwVoKhqaeGC2KCkIIhsYwbx6w+bRqf1x3PLFJ3+Mpr6UKSQphaiMtlmsg3mstFC2+K3VNxT2rkE80LDsyQ8S6bVo5kxShAmSFiPZoqwIAjqShvOhKrgggQMJrcELelSp/XgBZBbu5Y1Sdh4ZgX+89wSMo0ZkytSJFtMtrEgLDXFIgn3oejUtYUpeuVrLmBMuE+9ZagCRhAVUOd1E3ZlRMI1WjwvE0KxLL9Yp0SZhgor8C8m93VKLuB/ykjwAREke3guiOLBIiZIOrOEKccqICbzwbAI/5v+Hr85568P6xApNqjGeCtx/tlSeo6qUjhc4b5lx41ykZQkIFNOky0l/BmBbGPZDozXjqh4hwkWpDJtzuQWVegm97zSa27aquE5Jsg2M2lBrHcDUW9J/r0Dp1NWnGGJEfGAOQ1ahQsUGF9aWGZAARvECBgzrfXg1+WNF1gRNl8GvGxh6FRUKeOK/y3QoBRVv9Es6qgq6rSEJd4iRAwYBectxiC4zG41gHPmVsG1oyllIzkKe/P1P240M/Fg8iUwFErAKNPXIcH0TEmkZSzQ5/C6bJ7e5gvQNAHOnCPYGQ6HU7xiHOAUNd71SF1uCSr+O6PeIjNARQkYoKU4LwWY5PZpJDf5HJ1RjJgcTtUIU85i/P+iZcQv/F2mduzN1Pt7iEKiU5jghSGokWDWiqjF4Lw1GP+dpM7bljHg3BTwFvEg7BkhypE/AzkBK8Ui1RSSkaBJAxhjAMEJhbVkX04BWEBrKUUYSl4Rnq1TiZbm2vfaUm8BCuK8oF0wdXEGsYpzDjUgNmjfCPq8JQRBG8AFL4imFpWFviAhtYKUFp7p14jfvNe68d+bbE8mF4CXnZSCgExnjiUPKBKg0sd5hBTUheTJOL8JJ6hY1Dok9eHYOOcFaYP2RRBjAl4oVgxpSQjqMUAKfCKYvgbzzZQadmfE/1slA0af7qrxqjdqis2K5ELLLShPouSFDE2DK0iec3mfd5n544Wj6peOVST13zmjGOd936kHQDFe+15J5Cm10QIDBIjKIJ2nJRKARcMPhehnjM/21EiROVmDUSlcpLR5Qsz2VlAOnZpbTpZk+Y8ljzhZyLMomtcEkoOjomAdpGDUoEYR53HJuZAcBRxQI5Bqbn06FQbDb9pc+wqRKfmr34AJgsiyN/FAEDYfkN8UUQHER8kQHtUpThVjbXCh58Ov15BL0zzDtCo+FGrwEVXEZRFMUQxiHZoqOMFZg3GKMQaXpl77IUfBGJ8niOYWIUCU/SPbrJppHzWANabQfIb1xuT+LlmUyLVu8rTYx21oNGepVSN6vT5JkmCMyYXqnMM5JYosc/NzTJKUYX/ghRzCqbhgCdaDH+pzfZwB67ylqeQVrbHWW0KWwwjTlhDQP5KQMGg55BGQXRVrPCw6E3xRACt5eDNZCiwhOof7MQYjgjGWyXjI+Vt3WK1XGB4+ozeasH94yGg0BoGZmRnOrq6wMDtDZWmNkwQefPQLKjMz3iJCmPMg4EKI83HdiSJqwARLQHw0UA3Cd4iY8Jq5WKHwqDBZphIdj/b+O5clSHhskJCaep/X4N+m8HsjwUKyV7DVGVrtDnJySG31ArdfWWSSKgaoVizHvTGT1j6j6iK2OR9yKuNNXULml1WkKiAu+H24xvlkSdIs2ckyWVP0BkLS5AXlTTyazvvL8VkxvvbMsyYxWXrrLYT8VXJzNyFdNuG9SxNsrc75y9dof/UZTSvc+/YeA42Rc2dJ0pTo6IhJbY6NhRk6qePSzVs8+PiXuCTBWBPSey9o/8aFgGtQ43Au2LGARg6SEJfFCzjVEBJD3VCue2yjOf8Biq+zSw0NGzTpsgwvxNfMKrzf26nNi7EYY4jE5JVYY3aOq6/dYdRpo7s7vNqswOkxcatFu1FjNBrR2NvjylyDG6ur7IxTRqLMzS8y7ndJJhMfDTJXm8qhplpXU6adgYHkIWaqmZVfG+XZW1i0MRLS3IAL2aOy+js0P3Ikl8xVDFHIwoykXF5eZLXeoL66irFjfv273/KSWOZ1hveWFvjw+IjNVhuDsizCndkGZjiAbpv7T+7zzp3XuHj9ZYaHBxz2B2y3WjhVrPVWqakrihwjwTIkpMEaQNOg4kIylJYsXDLUK2WC5c4KHiy0lCHmVpDFeM2swGCMz6eIYzZWV7l76RxzccKpiZhfW+a//+x/cW6U0LARg2TEjfUziLWMhkMsQmQsFxp1vt4/oDacsO4Sdr74nH/6k7+gm4z4fnOG9vk1Ptw7YOv4CGsjnBFcmiKmaM5kyY6IBHwoulxSqgA1S2yyOk3k+UanKaIC5fCWJew+hFnr08w4nqAKr16/yU+vX2G110erM/zg7h/zu88+Y67V5rI1LKQxR902qTq6lSgXciuKSFzKaa/PvHO8FFWonHa59/lvef+9d7FRlbVhl7++8TI3r1xHEdI49hZhIkwAYJFSgyWsWUOdMVXclZoQHgPym32ZKaGkzT83JgCcRcRgbUTsUmKFxeUVNm6/yZUrV3jjjdcZdttMmk1u3H6V46ebfPePv+Lf3LzGaDRgY3mFXsVxNJlwaC37kwQE1pfnSSZjbKPG9YVlJB5w9/Ilnjx+zMryIuu3bvE0ntC3hvXbb2Ln5plZOUsyHtMb9EGdV4a6UIRp0VwJaXXWUMnAMLNo22gufFCkrUXBkuXQmZmLWEQEG1nGqXJ54yo/uvUa1xebnK3XSA52kGTA2rWrPDg55fdPdzgZDLm6do7PdvdxYvnBm29xWKvy4eEJN+7cYXNvD2st73zve3y+u8erN25w+/IGX+3vsaeOC9du8E2c8uuDfQYzM1y8eoXDp4/oP93k0sI8V+bn2VhbZxjVaLVOiaIIl/UM82ZKudumU5gpgKyev6RlN8jMKe/xWcGowYjBRhETp3z/7k947+UbbH32Ky7P12m2TtlNU/bjBGsNs40qn24+4bQ/5vbt17m8cYlLy8vMRxHDyYS9Xg8HPHj4AGsMV6++jLWWC3NNomqFznDM5v4BD7a2+Pqrr5irV3n35auMRzGkCednapyvVmnXZ3l42mPjnbt8+vA7fv9/fknFCHEce2sQh0tB1WFCF8lpBp7eGmxjbuGDXNMEdDdZHPV4YNRgrSVOHVe//z7/5F/9DT/7L/+Z1y8s83pzls2ZBht/fJc37v6I4+GI42fbvDE7x8ZojPQHJKlDmk22TlsklSovX7/OZ7/7goWFORqNBscnXd79wftsHh7weHefcRxz9OgRlafb3DbC1TNn6QmcvXaDH/30X9O8uMFBt8/tRgOdrfMPn37KT/7tv+e41+Xo6RbWCs65oidIuSU/3Z6zs/OLPg8QU/TcMqQ3PrExGLAWaTT5F//hP/L5L/6BxtEmb1nLx/0hd/78z7l59QpfffoxrS/+kasjR60/ofHaLa788I/ZuHgJd3jE6MkmTx4+5Le//5J33n+Pt956i43Ll6k36vz93/0dg+2nLE/GLFYr3Lh1i9Ub14lMxMLhEavpmHhyip0/y6uvvQYLTT75+iuu9bps97ocTFLu/MVf8uX//RBJE1/4hEZD1mmSgA/lhM/O5iAYSpus8ZlVfBjEGJI05erb73Pl6it8/F//E29WDI9aLcy5M8yo47t794iefsRVF9FOZpm8cpW5ao3qsz36+wckjQZX3n2ft3/8I1ZsRGUy5t2f/Jiz586x+emnXL90iR/81b9kYf0i7aMjxk+2mG23sbOztFeWoD3k5WhM5/gRDw/71CZ97u8d8OTxJhuR4ePNTW69d5dWu8XR5iOMlaJ1nje+dVoAgJ2dK4FgHuqkJACP/inCG3/2z2g9ecjo3m+pj8YMmzXWmzN8+uAJuv8t//zGOqdtZe3CAhdHI4ZHJxzMzlO//TqX37jD0uoqYi2psXzz858zd2GN4/19Pvtvf8+1H/6Q5vIKjbk5Fi9dYlirsXd0xJnWITcrKfNn6ky6E9680ODzhw/4YqfFtYbwtNtDW1168YDZpTNUzqzx5MvfYkWCv4dKGi8AKEoKbwFzC7kFFAII7mCzWlGozDZ57Qd3OfjyN8w/22JGDK5iuX/U4XhvmzvO8fR+m+Y4RlC68036FzZYvfEKK8vLRBVLv99nZ2eXzZ0ddr+5x9nza/ROWnz1m8+Il5aJ4xhxKRLH1G3E8pkl4oph3O/QmExIDk7ZvH+EmQz41dYOJ5OUVQNJf0A1SRjNzrFw9SZPvvqcdDIJEUCzUYHP/hxTo7JoqjMlL05Pfb2e0pxt4pKE3t4Ol4xSj4TfnHTY6Xa4LXA0TIgi4bt4ht4w4VpSYWkA9eEYFufpOqHT7tNtt0h2d1jVlEq9josT1q2QfPoxrfULmJVVGvUZlmtCr9Xh6OCI9mmPzd096pMhzf4AHFxyEz5/vMVRc453apa6Kg+ebTOXplQbs8TdTj4UyztROf5peTLE9DBUphq2uajEQOvkmMHJMSsV4avekIPxiMXJhLFEbNoRFY1YHRreqKdURyOSeh03U6Oyts75c6sMoxna7R6b33zD448+YtRuM4knjJtNXvvRj3np5qvU6nUq8Yj0ZJ+t1jckwzEL4yG3KnA4SNlLlXEyBhVW0oRev8uONvnekuXL9int1inGhKRIjO8OhzpBSk1WQus9Ko+osunpiwIQ4sGQ/vERg+GQRzrmy+4InQzppCktY5hpznHeGNZE6MSOzmiCOMcgVfrtLlpRVhZqmH6XeNJi+3CfuS+/ZBJPeHhwSHRygh7ss9CYwSUx288OOZ5M6CowjlkYJVSdMhBhF0N/0MGkDplE3I+VRZmhYyMWO22SQX9qsvSH/3R6OpxPR4p2QLF9Yxn3e/RaJzhruHfUY33esrSyQm1pjQ/vfUUyiTlaXGU0GXC+28VoSqVWIUYYDoYMOwsYI3T7fQ729rhcFZJOh0kcszCJ2d3agjRlrtlkHCe0jg7oHR6TdtuY0xPa/SG7wLA5z+n+LkQV/uiNV+nsb9MeD7h/2MatzdE/PWXS7yLGos4V06vymFxKPcFsSpdVS36UPzW1wCUJC2vrrN+4xeZH/5vXz85w69YNludfIllY4OsH37HX63JZ1tk1EbVGjTvVGZ7uHXAwGtNMEp4eH9OIqtTcmEG3DaMJzW6bUapIHNN5tgtxTFSfZTIZM4knDFst5jodNmp1Plc4iB3rNuJhr8ulxSXefv+PGD3dptN9wpOHj/hkOGLt6sscPL7H6dMtXwar5rwBo1PTft//fd4sFPOc8RsSF3P5je8zfPKYi7M1GhcucTyo8dLGIp8fHCFJQi+O2dzfZXVxmfunLdLVVd44u0p1OGR7Zxup1alVq8xaGA26JO0+p7UaRqE5GqGDPkcnEVIZ4NIENx6wHlU4u7bOrw8PeNTtcb7W5PHuDr14gklitvcPuLa0wOZBHXPxBmd2Dhg8eczGW+9ytPmIirVMEU0o2sEZDkZ5fAwNEJMbi4T6OqU2N0dtfpn0i0+4cekyTzTi7aTN/eNT7m9tEakSWcuzbhuMBWN4cnpKXK9RSR1uPGHQH3DkUiZJypxz2HjM0ThG1LE2GXPS6tDrj7CRpRJZZqMKOwpPe212jo8w45jD0Qm7nVOqUUSkjq0nT2i+9BJLGvOtLHL1pXlOvvuC2T/5S2bmF4gHvVDw63OeXwBdxHNhwA8epbARETRxbP7uN1wYDTmqzzM53UaWl/n68JC9gwOMQmotNWtpj4bMXnwF5yY8evCY2KVUqhUqxuLSBJ2MaQzH7M3WuXzjGuM4YefgAA4P6dSq2JkaElXYT1Li8ZhKVKW2vI7MVeg8+ZqZakScOhLn2N7bI5qb42qthjt4SufsZcxkxNbnv8ZNJlMZX54EZWVxkIBtzC18UB6OSpj7Fb0AP3puH+zijKVvDHbQIo2qbA0GJMfHDEdjThzUa3WWjbBioDe7iInHRMmEKBkzHA0ZjcbM1uucv3mTn/7t37K0tMTF9Qu89sO7fHewT7/boTcYko6HROqw0QxRYxEzt8py9xAz7hHbCsPYUQ9l+qBWw+Bod9r0qrO0uh12nz4OdY1njmRjfikRqbKmSNEQybk7TGeDISuKIsvIwXgypBkZRsZy1O5iT0/pVGrIzCwmmbBcqzITTzjtHBNpQux8V3h+YYlXLl3kzp03+Ou/+XcsLa/yy5//nFarxZ/c/TPefvdtojjGJCkuqpEay2QyhsmYpHXAQjxCbEQ/TanOLoCNiOIRIxthqxWSxLHX7dOfxNjQ0dJA/SnG6SVqTTbwXTl3UbOxd9YRMsYE9of4IYgYUMGGQqkmUK0ahsfHRIljdOYC9dkGh9ubvGSEBWt4Ygxvzs4g1Ygv2x3OnDnHn75+C8GwmSiD7ac83vSaunb9FdZuvkL9+IjzjYj/+fV9tnb2uFqfgVS5P4m5ECd0Use2WM5cukK33aJy9AxXMcwuLzOapEycr/k1myLhIA3skdTh1OHI2CTeKmxjdu6DfBA6xeQqsTlsNqENrXIR4jSQlRZWqMzMUG00qCyeY9DvM9GUyFrqLuW1+XmqcUIaxxypo9I95ZNPPmNuf59OmiCTmNrhIZ9/+4ALdaUlsL/5jIuq3JibY2cwZoRliNKNZmhevkHF+BliWp2BNGFMRBpm6eoCiJuCL0RGtCrYenmLzDZm5z/IN1riAGRukI2GpZQX5J3haj0ESocbj2mcWaNaqZOKUncJ6yjDuM8rL6/y7dYB23sHrKdd7qw32e073PwcUb1BlCS8c3GWXuuYD+89pTZOefPVM+zuHWCdMKhWmTQWmT2/QaXZZLi/DS71y4kqocUdWmGuYIlmhY+EabH+gWQwyklIIqXXQDpUh4jFOPzsTW3+AJ83JyBCmlYwkjA53mPpyqt0Hg4Yjfv0UuXO0iznVi0Yx0bF8NbLF1h/7y72YMSXX/weMZbbt+/wzoVZdj/6BUftBxynKRdXLM2DeT45HjBMlcriAktXX+HZFx/jEt/8JE08HyDz7WzD+ShNMmppPm73pCJyhlmUZwRGSj1DLVpIAUn9QET9VNYpYhyatZ/TGLVVxq0TKpGhvnYJOd6m71J+trXPnWrC5XMLLIyFj/aV/kffMklG7O3sYIwhsRFff1dl6TTlxsIKOzbh3oNTvto8xtVnqKcOu3YJI8q4fYKJZnBpjJb/c1mzI2zCZW0wV3CHvYymWKlR3ifPiEYoYoyf5Wdk5Gw8bTW/sRjYhumrS3HOMTw9pNJc5DBJ+atzSxz1I07HCZP2hG5seCwdUpcS93pIf0AqyrMnWzQW5hkMB7RPBshMwmCxymqzxvnlZf7HYZv1uTn6R/u4VBGboLiCKO0KQSAOTQpFFsgvHhSlTMkFW2/MfSCl4WcxKdKc7ZkPR4VSSVm89x7nR1DjTotJt8VwNKDd7/GTsyusLlfZ7sbYUUJnMman1ycZ9Kkbb5qtwQA3HrE8iZlJlbQZ8epynQ0zw8+PW7SiGsmwT+fZU5+YqcunxU4z88YTqZxXswOMupx2q6XWmLpSKFxaPa8ZUUGMvECDt2I9B0isB5YozAgJE2CTCS4MTkPdba0lnQxZG424uVLl686A/umAEcq4Ucep0ogsqkpvErNUq1IdDHFqqC42eK0xw4P2hGfVGqbW8DyBjCmaUWgC6wRcYf5pIEy7FHEexzwUeO4QTot/SxBAPu6m4ARlRAcT+D1Yk9PZjJXAjPKbNRk5scQcFwRjIz/ZdQmkMeNBDxXlypUrLC4t82xnB1W4tLFB6/SERw8fkKpQq8+CRGgU+fl+moaNl8y+bPoaTD/MP52mGOepcy7vagUwTNN87KeoF0A+O8vIEdazwsQK4sAYPwbHhqGoZPx9M5UzmIwkVWKPGvEtdSOeh5LGYypWWWjOEscxCFSrNTq9AePYYSq1oCkHzvnZfp7D+9juQm/PhY0T3pNFLudAlVTVx/3UTd0fbMa7+NKZdc3iZkaVkaBtkYJklE2M1JowJg98PM+Zy6as+YCl4A2Q02YJc0cfstKCySvGu5gI6tK8g1sULkwhfU6ZF+e9Ow1XiM/4cOr5gGGMnjdH05IwgwCijDuTcQoASBVsABv1kyJxznOAUheEYNAk8PVEcBq4hKp+NB1CpE4dqwkLzAVhclKT98vnK7ag5VDAOFeiuorHBJxXXiqKJC5YgXoGqysigCsBX0GZcUSa0VLDw0zGFnMpYm3g2xpc6CIY8JvIxmcpqFVEUlCLUwlUNlewxAgCwdPeBEFTea5G17wPkUF2wQ0qp28uP0yhaRby1fcH1dNhVIIiUk+NUeemLKqg5UPk3ccFH2UqGyR13qSD1kNugc3AxCoi1sddA2LS0FMIgKjgxOWMbQnCVnFTbdeMBVp0bDJWaH58pOAMo2iqOf9YcUiqpc2H653mm6fsThnZLPCG8paYU4cNkcCV52gOyLi3xoRqyoOmp6GkfpboPJ/Xu0QwO5UX2swqOj2qLp0cyBO0jMmhJSJxZg0ZWdr7DRLygSQfeWU4krnwtH0FNAg7DC2xsnFJiXhUCCHwbNLA0TMeYf3Y3EvaZZTZNGjGuEB0DLydjJWj5IcXis6UFgy48oEa0YwRF0KchHW6wBQn8ImdJ3OFGI9IDn4SzhVo3g0uBCvIdFM084+8H5j5qwvSDrw9nI8CTp3XiAGThjRTjN9wivdzIae7S4mjWz4roQGxXen4ABkbrtTQ1kCUDJ6Q1/eIIKkWDJFg9hlRMuMCFPVC6cxQcbgwaNJpOPRRTFeNCISkIhOCpH4jzvh822iWNrtArqQgU6nklVrmy9kxu/xMQPkUUY6Fmufz5XpWw1ryM0mpK9AkbN67YEGEKE6S6dR5pah8gCifA0ydzwmukRGp09QTjyWUmv7EBGmovAyeg2PCQaycWl86iZShvJTHVeH3/c9pqY1VCCkDMicFOIorgmdWH+T+n1lbqRWGTEefKD/XqFMnKItzd5K3G/JESZ3L6bC5ZowPcWl27C2Ql6Xch5Zi8prv2RXdaNGs5A7t+bDxNNuilJAyT4Z81ujK5y9xU9cWm3/xCG001SN6fiRaEsILGOF8NoctnRd0GelS8mxOsoMQkOcbOW+vPLktdXWyzu3UMaPQ7SmXsllInDp1WtrslOZ57vhs2FOU17mqvDA9yDQkJUvIaWdBKKnLU+CpI2zhbIFqwT9UAnmxiAnFooUXEqP8xZWpXQHMnJsOr6WDkvr/27wWLb0CBLNWmL54lLsQVBamCp/VqXm6z8okhMT8mJwWm9ApfJPpCU0pA8z79lK6KXumal7YFGss0l0pnRjlD2lenj+rHDLB6ZOjz5/sLKbGuUsYU6QWpYfn0STVKaLllGdNYU35o4KZrGV3LJW+L/Y0tcQCI6/38zNKf+CQvkxloML/A0l+juGdvTrlAAAAAElFTkSuQmCC" alt="Kas Atlası" class="h-8 w-8 shrink-0 rounded-xl border border-slate-700/80 object-cover shadow-md" onerror="this.style.display='none'" />
+        <div class="min-w-0">
+          <h1 class="truncate text-sm font-extrabold tracking-tight text-white sm:text-base">Kas Atlası <span class="text-rose-400">3D Pro</span></h1>
+          <p id="headerSubtitle" class="truncate text-[11px] text-slate-400">Ana Sayfa</p>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-        <div class="flex items-center rounded-lg border border-slate-700/80 bg-slate-900/90 p-0.5" role="group" aria-label="Vücut Tipi">
-          <button id="btnGenderMale" type="button" class="rounded-md bg-sky-600 px-2.5 py-1 text-xs font-semibold text-white shadow-sm transition hover:bg-sky-500">Erkek</button>
-          <button id="btnGenderFemale" type="button" class="rounded-md px-2.5 py-1 text-xs font-semibold text-slate-300 transition hover:text-white">Kadın</button>
-        </div>
-        <button id="btnViewFront" type="button" class="rounded-lg bg-rose-600 px-2.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-rose-500">Ön Görünüm</button>
-        <button id="btnViewBack" type="button" class="rounded-lg border border-slate-700 bg-slate-800/70 px-2.5 py-1.5 text-xs font-semibold text-slate-300 transition hover:border-slate-500 hover:text-white">Arka Görünüm</button>
-        <button id="btnToggleSim" type="button" class="flex items-center gap-1.5 rounded-lg border border-rose-500/50 bg-rose-500/15 px-2.5 py-1.5 text-xs font-semibold text-rose-200 transition hover:bg-rose-500/25">
-          <span id="simDot" class="h-2 w-2 rounded-full bg-rose-400 animate-pulse"></span>
-          <span id="simLabel">Kasılma: Açık</span>
-        </button>
-        <button id="btnHeaderWorkouts" type="button" class="rounded-lg border border-amber-500/50 bg-amber-500/15 px-2.5 py-1.5 text-xs font-semibold text-amber-200 transition hover:bg-amber-500/25">İdmanlar</button>
-        <button id="btnQuizMode" type="button" class="rounded-lg border border-sky-500/40 bg-sky-500/10 px-2.5 py-1.5 text-xs font-semibold text-sky-300 transition hover:bg-sky-500/25">Bilgi Testi</button>
+      <!-- Compact Gender Toggle -->
+      <div class="flex shrink-0 items-center rounded-xl border border-slate-700/80 bg-slate-900/90 p-0.5">
+        <button id="btnGenderMale" type="button" class="rounded-lg bg-sky-600 px-3 py-1 text-xs font-bold text-white transition">Erkek</button>
+        <button id="btnGenderFemale" type="button" class="rounded-lg px-3 py-1 text-xs font-bold text-slate-300 transition hover:text-white">Kadın</button>
       </div>
     </div>
   </header>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 hidden -translate-x-1/2 rounded-xl border border-emerald-500/40 bg-slate-900/95 px-4 py-2.5 text-xs font-semibold text-emerald-300 shadow-2xl backdrop-blur"></div>
+  <!-- MAIN APP CONTAINER -->
+  <main class="safe-pb mx-auto max-w-5xl px-4 pt-4">
 
-  <!-- Main Grid -->
-  <main class="mx-auto grid max-w-7xl grid-cols-1 gap-4 px-3 py-4 sm:gap-5 sm:px-6 sm:py-5 lg:grid-cols-12">
-    <!-- Left Column: Dual Interactive Stage -->
-    <section class="glass-panel relative flex flex-col overflow-hidden rounded-2xl lg:col-span-7">
-      <!-- Top Bar -->
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 px-3 py-2 sm:px-4">
-        <div class="flex flex-wrap items-center gap-1">
-          <button data-region="all" class="region-chip active rounded-full bg-sky-500/20 px-2 py-0.5 text-[10px] font-medium text-sky-300 ring-1 ring-sky-400/50 transition sm:px-2.5 sm:py-1 sm:text-[11px]">Tümü</button>
-          <button data-region="head" class="region-chip rounded-full bg-slate-800/80 px-2 py-0.5 text-[10px] font-medium text-slate-300 transition hover:bg-slate-700 sm:px-2.5 sm:py-1 sm:text-[11px]">Baş &amp; Boyun</button>
-          <button data-region="chest" class="region-chip rounded-full bg-slate-800/80 px-2 py-0.5 text-[10px] font-medium text-slate-300 transition hover:bg-slate-700 sm:px-2.5 sm:py-1 sm:text-[11px]">Göğüs &amp; Karın</button>
-          <button data-region="back" class="region-chip rounded-full bg-slate-800/80 px-2 py-0.5 text-[10px] font-medium text-slate-300 transition hover:bg-slate-700 sm:px-2.5 sm:py-1 sm:text-[11px]">Sırt &amp; Omuz</button>
-          <button data-region="arms" class="region-chip rounded-full bg-slate-800/80 px-2 py-0.5 text-[10px] font-medium text-slate-300 transition hover:bg-slate-700 sm:px-2.5 sm:py-1 sm:text-[11px]">Kollar</button>
-          <button data-region="legs" class="region-chip rounded-full bg-slate-800/80 px-2 py-0.5 text-[10px] font-medium text-slate-300 transition hover:bg-slate-700 sm:px-2.5 sm:py-1 sm:text-[11px]">Bacak &amp; Kalça</button>
-        </div>
-
-        <div class="flex items-center rounded-lg border border-slate-700/80 bg-slate-950/90 p-0.5">
-          <button id="btnStageAnatomy" type="button" class="rounded-md bg-rose-600 px-2.5 py-1 text-[10px] font-bold text-white transition">Anatomi</button>
-          <button id="btnStage3D" type="button" class="rounded-md px-2.5 py-1 text-[10px] font-bold text-sky-300 transition hover:text-white">360° 3D Simülatör</button>
+    <!-- ==================== PAGE 1: ANA SAYFA (HOME) ==================== -->
+    <section id="pageHome" class="app-page active space-y-5">
+      <!-- Hero Card -->
+      <div class="relative overflow-hidden rounded-3xl border border-slate-800/90 bg-gradient-to-br from-slate-900 via-[#0d1629] to-rose-950/40 p-5 shadow-2xl sm:p-6">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div class="space-y-2">
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-rose-500/30 bg-rose-500/15 px-3 py-1 text-[11px] font-bold text-rose-300">
+              <span class="h-1.5 w-1.5 rounded-full bg-rose-400"></span> 360° Anatomi &amp; Antrenman
+            </span>
+            <h2 class="text-2xl font-black leading-tight text-white sm:text-3xl">Kaslarını Keşfet,<br/>Doğru Formla Çalış.</h2>
+            <p class="max-w-md text-xs leading-relaxed text-slate-300 sm:text-sm">29 kas grubu, gerçek 3D modeller, Mixamo hareketli Plank karakteri, Güç/PPL/Kondisyon programları ve özel program oluşturucu tek yerde.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 sm:flex-col sm:min-w-[180px]">
+            <button id="homeBtnStartSim" type="button" class="flex-1 rounded-2xl bg-rose-600 px-4 py-3 text-xs font-extrabold text-white shadow-lg shadow-rose-900/40 transition hover:bg-rose-500 sm:text-sm">▶ 3D Simülatörü Aç</button>
+            <button id="homeBtnOpenAnatomy" type="button" class="flex-1 rounded-2xl border border-slate-700 bg-slate-800/80 px-4 py-3 text-xs font-bold text-slate-100 transition hover:border-sky-500/60 sm:text-sm">Anatomiyi İncele</button>
+          </div>
         </div>
       </div>
 
-      <!-- Active Exercise Live HUD -->
-      <div id="workoutHud" class="hidden border-b border-amber-500/30 bg-gradient-to-r from-amber-950/60 via-slate-900/95 to-rose-950/50 px-3 py-2.5 sm:px-4">
+      <!-- Quick Stats Grid -->
+      <div class="grid grid-cols-3 gap-3">
+        <div class="rounded-2xl border border-slate-800/80 bg-slate-900/65 p-3.5 text-center">
+          <p class="text-xl font-black text-rose-400 sm:text-2xl">29</p>
+          <p class="mt-0.5 text-[11px] font-medium text-slate-400">Kas Grubu</p>
+        </div>
+        <div class="rounded-2xl border border-slate-800/80 bg-slate-900/65 p-3.5 text-center">
+          <p class="text-xl font-black text-amber-400 sm:text-2xl">39</p>
+          <p class="mt-0.5 text-[11px] font-medium text-slate-400">Hareket</p>
+        </div>
+        <div class="rounded-2xl border border-slate-800/80 bg-slate-900/65 p-3.5 text-center">
+          <p id="homeCustomCount" class="text-xl font-black text-emerald-400 sm:text-2xl">0</p>
+          <p class="mt-0.5 text-[11px] font-medium text-slate-400">Özel Program</p>
+        </div>
+      </div>
+
+      <!-- Quick Action Cards -->
+      <div class="space-y-2.5">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Hızlı Başlat</h3>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <button id="homeBtnMixamoPlank" type="button" class="flex items-center gap-3.5 rounded-2xl border border-emerald-500/30 bg-emerald-950/25 p-4 text-left transition hover:border-emerald-400/60">
+            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 text-xl">🧘</div>
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-white">Gerçek 3D Plank (Mixamo)</p>
+              <p class="mt-0.5 text-xs text-slate-400">66 kemikli rigli gerçek insan modeliyle 360° incele</p>
+            </div>
+          </button>
+          <button id="homeBtnBuildProg" type="button" class="flex items-center gap-3.5 rounded-2xl border border-sky-500/30 bg-sky-950/25 p-4 text-left transition hover:border-sky-400/60">
+            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-500/20 text-xl">🛠️</div>
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-white">Kendi Programını Oluştur</p>
+              <p class="mt-0.5 text-xs text-slate-400">İsim ver, bölgesel hareket seç ve cihazına kaydet</p>
+            </div>
+          </button>
+          <button id="homeBtnOpenPPL" type="button" class="flex items-center gap-3.5 rounded-2xl border border-amber-500/30 bg-amber-950/25 p-4 text-left transition hover:border-amber-400/60">
+            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-xl">💪</div>
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-white">PPL &amp; Güç Programları</p>
+              <p class="mt-0.5 text-xs text-slate-400">Push, Pull, Legs ve 5×5 Temel Kuvvet planları</p>
+            </div>
+          </button>
+          <button id="homeBtnOpenQuiz" type="button" class="flex items-center gap-3.5 rounded-2xl border border-purple-500/30 bg-purple-950/25 p-4 text-left transition hover:border-purple-400/60">
+            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-purple-500/20 text-xl">🧠</div>
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-white">Kas Bilgi Testi</p>
+              <p class="mt-0.5 text-xs text-slate-400">Vücut üzerinde sorulan kası bulup puan topla</p>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 2: ANATOMİ ==================== -->
+    <section id="pageAnatomy" class="app-page space-y-4">
+      <!-- Top Controls Row (clean flow, zero overlap) -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1 rounded-xl border border-slate-700/80 bg-slate-900/90 p-1">
+          <button id="btnAnatMode2D" type="button" class="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-bold text-white transition">2D Harita</button>
+          <button id="btnAnatMode3D" type="button" class="rounded-lg px-3 py-1.5 text-xs font-bold text-slate-300 transition hover:text-white">Gerçek 3D</button>
+        </div>
+        <div id="anat2dViewBtns" class="flex items-center gap-1 rounded-xl border border-slate-700/80 bg-slate-900/90 p-1">
+          <button id="btnViewFront" type="button" class="rounded-lg bg-slate-700 px-3 py-1.5 text-xs font-bold text-white">Ön Yüz</button>
+          <button id="btnViewBack" type="button" class="rounded-lg px-3 py-1.5 text-xs font-bold text-slate-300">Arka Yüz</button>
+        </div>
+      </div>
+
+      <!-- Quiz Banner (shown when quiz active) -->
+      <div id="quizBanner" class="hidden rounded-2xl border border-sky-500/40 bg-sky-950/60 p-3.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="min-w-0">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span id="hudProgramBadge" class="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300">PPL • Push</span>
-              <span id="hudStepCounter" class="font-mono text-[10px] text-slate-400">1 / 6</span>
-              <span id="hudPhaseBadge" class="rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">Konsantrik</span>
-              <span id="hudRepBadge" class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-300">Tekrar: 1</span>
-            </div>
-            <p id="hudExerciseName" class="mt-0.5 truncate text-sm font-bold text-white">Lat Pulldown</p>
-            <p id="hudExerciseMeta" class="text-[11px] text-slate-300">4 × 10 • Dinlenme: 90 sn</p>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-sky-400">Kas Bilgi Testi</p>
+            <p id="quizPrompt" class="mt-0.5 text-sm font-semibold text-white">...</p>
+            <p id="quizFeedback" class="mt-1 text-xs font-medium text-emerald-300"></p>
           </div>
-          <div class="flex items-center gap-1.5">
-            <button id="btnHudPrev" type="button" class="rounded-lg border border-slate-700 bg-slate-800/90 px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:border-slate-500">◀</button>
-            <button id="btnHudPlay" type="button" class="rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-amber-400">⏸ Duraklat</button>
-            <button id="btnHudNext" type="button" class="rounded-lg border border-slate-700 bg-slate-800/90 px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:border-slate-500">▶</button>
-            <button id="btnHudStop" type="button" class="rounded-lg border border-slate-700 bg-slate-900/80 px-2 py-1.5 text-xs text-slate-400 hover:text-white">✕</button>
+          <div class="flex items-center gap-2">
+            <span id="quizScore" class="rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-bold text-sky-300">0 / 0</span>
+            <button id="btnQuizNext" type="button" class="rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-bold text-white">Yeni</button>
+            <button id="btnQuizExit" type="button" class="rounded-lg border border-slate-600 px-2.5 py-1.5 text-xs font-bold text-slate-300">Çık</button>
           </div>
-        </div>
-        <div class="mt-1.5 flex flex-wrap items-center gap-3 text-[10px] text-slate-300">
-          <span class="flex items-center gap-1"><span class="inline-block h-2.5 w-2.5 rounded-full bg-rose-500 shadow shadow-rose-500/80"></span> Birincil (Ana Hedef)</span>
-          <span class="flex items-center gap-1"><span class="inline-block h-2.5 w-2.5 rounded-full bg-amber-400 shadow shadow-amber-400/70"></span> İkincil (Yardımcı)</span>
         </div>
       </div>
 
-      <!-- Quiz Banner -->
-      <div id="quizBanner" class="hidden border-b border-sky-500/30 bg-sky-950/60 px-4 py-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-sky-400">İnteraktif Kas Testi</p>
-            <p id="quizPrompt" class="mt-0.5 text-sm font-medium text-white">...</p>
-          </div>
-          <div class="flex items-center gap-3">
-            <div class="text-right">
-              <p class="text-[10px] text-slate-400">Skor</p>
-              <p id="quizScore" class="text-sm font-bold text-sky-300">0 / 0</p>
-            </div>
-            <button id="btnQuizNext" type="button" class="rounded-lg bg-sky-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-sky-500">Yeni Soru</button>
-            <button id="btnQuizExit" type="button" class="rounded-lg border border-slate-600 px-2.5 py-1.5 text-xs text-slate-300 hover:bg-slate-800">Çık</button>
-          </div>
-        </div>
-        <p id="quizFeedback" class="mt-1.5 min-h-[18px] text-xs font-medium"></p>
+      <!-- Region Filter Chips -->
+      <div class="no-scrollbar flex gap-1.5 overflow-x-auto pb-1">
+        <button data-region="all" class="region-chip shrink-0 rounded-full bg-sky-500/20 px-3 py-1.5 text-xs font-semibold text-sky-300 ring-1 ring-sky-400/50">Tümü</button>
+        <button data-region="head" class="region-chip shrink-0 rounded-full bg-slate-800/80 px-3 py-1.5 text-xs font-semibold text-slate-300">Baş &amp; Boyun</button>
+        <button data-region="chest" class="region-chip shrink-0 rounded-full bg-slate-800/80 px-3 py-1.5 text-xs font-semibold text-slate-300">Göğüs &amp; Karın</button>
+        <button data-region="back" class="region-chip shrink-0 rounded-full bg-slate-800/80 px-3 py-1.5 text-xs font-semibold text-slate-300">Sırt &amp; Omuz</button>
+        <button data-region="arms" class="region-chip shrink-0 rounded-full bg-slate-800/80 px-3 py-1.5 text-xs font-semibold text-slate-300">Kollar</button>
+        <button data-region="legs" class="region-chip shrink-0 rounded-full bg-slate-800/80 px-3 py-1.5 text-xs font-semibold text-slate-300">Bacak &amp; Kalça</button>
       </div>
 
-      <!-- STAGE A: 2D Clickable Anatomy Map (with Focal-Point Pinch/Pan/Zoom) -->
-      <div id="viewerStage" class="relative flex min-h-[540px] flex-1 items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_center,rgba(30,58,138,0.22)_0%,rgba(6,11,22,0.55)_72%)] p-2 sm:min-h-[620px]">
-        <div class="pointer-events-none absolute inset-0 opacity-[0.06]" style="background-image: linear-gradient(to right, #94a3b8 1px, transparent 1px), linear-gradient(to bottom, #94a3b8 1px, transparent 1px); background-size: 28px 28px;"></div>
-        <div id="hoverTooltip" class="pointer-events-none absolute left-3 top-3 z-20 hidden rounded-xl border border-slate-700/90 bg-slate-900/95 px-3 py-2 shadow-xl backdrop-blur">
-          <p id="tooltipTitle" class="text-xs font-bold text-white"></p>
-          <p id="tooltipLatin" class="text-[10px] italic text-rose-300"></p>
-        </div>
-        <div class="pointer-events-none absolute right-3 top-3 z-10 rounded-full border border-slate-700/80 bg-slate-900/85 px-3 py-1 text-[10px] font-semibold tracking-wide text-slate-200 sm:text-[11px]">
-          <span id="viewBadgeText">ERKEK • Ön Yüz (Anterior)</span>
-        </div>
-        <div class="absolute bottom-3 right-3 z-20 flex flex-col gap-1.5">
-          <button id="btnZoomIn" title="Yakınlaştır" type="button" class="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-700 bg-slate-900/90 text-sm font-bold text-slate-200 transition hover:border-sky-400 hover:text-white">+</button>
-          <button id="btnZoomOut" title="Uzaklaştır" type="button" class="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-700 bg-slate-900/90 text-sm font-bold text-slate-200 transition hover:border-sky-400 hover:text-white">−</button>
-          <button id="btnZoomReset" title="Sıfırla" type="button" class="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-700 bg-slate-900/90 text-[10px] font-semibold text-slate-300 transition hover:border-sky-400 hover:text-white">1x</button>
-        </div>
-        <div class="absolute bottom-3 left-3 z-20 flex flex-col gap-1.5 rounded-xl border border-slate-800/90 bg-slate-900/85 px-2.5 py-2 backdrop-blur">
-          <label class="flex items-center gap-2 text-[10px] text-slate-300 sm:text-[11px]">
-            <span>Hız:</span>
-            <input id="speedSlider" type="range" min="0.5" max="2.5" step="0.1" value="1.3" class="h-1.5 w-16 cursor-pointer accent-rose-500 sm:w-20" />
-            <span id="speedValue" class="w-7 text-right font-mono text-[10px] text-rose-300">1.3s</span>
-          </label>
-          <label class="flex cursor-pointer items-center gap-2 text-[10px] text-slate-300 sm:text-[11px]">
-            <input id="chkBreath" type="checkbox" checked class="h-3.5 w-3.5 rounded accent-sky-500" />
-            <span>Nefes &amp; canlılık</span>
-          </label>
-        </div>
-
-        <div id="svgViewport" class="breathing" style="transform: translate3d(0px, 0px, 0) scale(1);">
-          <svg id="anatomySvg" viewBox="0 0 420 760" class="h-[510px] w-auto select-none sm:h-[605px]" xmlns="http://www.w3.org/2000/svg">
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <!-- Viewer Box -->
+        <div class="overflow-hidden rounded-3xl border border-slate-800/90 bg-slate-900/60 lg:col-span-7">
+          <!-- 2D Interactive Anatomy Stage -->
+          <div id="viewerStage" class="touch-canvas relative flex min-h-[460px] items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_center,#111d36_0%,#060b16_75%)] p-2">
+            <div id="svgViewport" class="breathing" style="transform: translate3d(0px,0px,0) scale(1);">
+              <svg id="anatomySvg" viewBox="0 0 420 760" class="h-[440px] w-auto max-w-full select-none sm:h-[560px]" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <linearGradient id="bodySkinGrad" x1="0%" y1="0%" x2="100%" y2="0%">
                 <stop offset="0%" stop-color="#1e293b"/><stop offset="28%" stop-color="#334155"/><stop offset="50%" stop-color="#4b5563"/><stop offset="72%" stop-color="#334155"/><stop offset="100%" stop-color="#1e293b"/>
@@ -366,159 +391,294 @@
               <g id="vectorLayerFemPost" pointer-events="none"></g>
             </g>
           </svg>
-        </div>
-      </div>
-
-      <!-- STAGE B: REAL 360° 3D THREE.JS BIOMECHANICAL SIMULATOR -->
-      <div id="motionStage" class="hidden flex-1 flex-col">
-        <div id="stage3dWrap" class="relative h-[440px] w-full overflow-hidden bg-[#050a14] sm:h-[520px]">
-          <div id="threeContainer" class="h-full w-full"></div>
-
-          <!-- 3D Camera Angle Presets -->
-          <div class="absolute left-3 top-3 z-10 flex flex-wrap gap-1 rounded-xl border border-slate-700/80 bg-slate-900/85 p-1 backdrop-blur">
-            <button data-angle="front" class="cam-btn rounded-lg px-2 py-1 text-[10px] font-bold text-slate-300 hover:text-white">Ön</button>
-            <button data-angle="side" class="cam-btn rounded-lg px-2 py-1 text-[10px] font-bold text-slate-300 hover:text-white">Yan</button>
-            <button data-angle="back" class="cam-btn rounded-lg px-2 py-1 text-[10px] font-bold text-slate-300 hover:text-white">Arka</button>
-            <button data-angle="iso" class="cam-btn rounded-lg bg-sky-600 px-2 py-1 text-[10px] font-bold text-white">Çapraz</button>
-            <button id="btnAutoOrbit" type="button" class="rounded-lg border border-sky-500/40 bg-sky-500/15 px-2 py-1 text-[10px] font-bold text-sky-300">↻ 360°</button>
+            </div>
+            <div id="hoverTooltip" class="pointer-events-none hidden absolute left-3 top-3 z-20 rounded-xl border border-slate-700 bg-slate-950/95 px-3 py-1.5 shadow-xl">
+              <p id="tooltipTitle" class="text-xs font-bold text-white"></p>
+              <p id="tooltipLatin" class="text-[11px] italic text-slate-400"></p>
+            </div>
           </div>
 
-          <!-- Real Bundled Models + Custom .GLB Loader -->
-          <div class="absolute right-3 top-3 z-10 flex flex-wrap items-center justify-end gap-1 rounded-xl border border-slate-700/80 bg-slate-900/85 p-1 backdrop-blur">
-            <button id="btnRealModelMode" type="button" class="rounded-lg bg-rose-600 px-2 py-1 text-[10px] font-bold text-white transition hover:bg-rose-500">Gerçek 3D Model</button>
-            <button id="btnMotionSimMode" type="button" class="rounded-lg px-2 py-1 text-[10px] font-bold text-slate-300 transition hover:text-white">Hareket Sim.</button>
-            <label for="glbFileInput" class="cursor-pointer rounded-lg bg-emerald-600/90 px-2 py-1 text-[10px] font-bold text-white transition hover:bg-emerald-500" title="Kendi rigli .glb dosyanızı yükleyin">📦 .GLB</label>
-            <input id="glbFileInput" type="file" accept=".glb,.gltf" class="hidden" />
-            <select id="glbAnimSelect" class="hidden max-w-[140px] rounded-lg border border-slate-600 bg-slate-950 px-1.5 py-1 text-[10px] font-semibold text-sky-300 outline-none"></select>
-            <button id="btnResetGlb" type="button" class="hidden rounded-lg border border-rose-500/40 bg-rose-500/15 px-2 py-1 text-[10px] font-bold text-rose-300 hover:bg-rose-500/25">↺ Varsayılan</button>
+          <!-- Real 3D Model Stage (male.glb / female.glb with glowing 29-muscle markers) -->
+          <div id="anat3dStage" class="hidden">
+            <div id="anat3dContainer" class="touch-canvas relative h-[420px] w-full bg-[#050911] sm:h-[480px]"></div>
+            <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 bg-slate-950/90 px-3 py-2.5">
+              <p id="anat3dStatus" class="text-xs font-medium text-emerald-300">360° döndürmek için sürükleyin</p>
+              <div class="flex gap-1.5">
+                <button data-aangle="front" class="anat-cam-btn rounded-lg bg-slate-800 px-2.5 py-1 text-[11px] font-bold text-slate-200">Ön</button>
+                <button data-aangle="side" class="anat-cam-btn rounded-lg bg-slate-800 px-2.5 py-1 text-[11px] font-bold text-slate-200">Yan</button>
+                <button data-aangle="back" class="anat-cam-btn rounded-lg bg-slate-800 px-2.5 py-1 text-[11px] font-bold text-slate-200">Arka</button>
+              </div>
+            </div>
           </div>
 
-          <div id="glbStatusBadge" class="hidden pointer-events-none absolute bottom-3 right-3 z-10 rounded-lg border border-emerald-500/40 bg-emerald-950/85 px-2.5 py-1 text-[10px] font-semibold text-emerald-300 backdrop-blur"></div>
-
-          <div class="pointer-events-none absolute bottom-3 left-3 z-10 rounded-lg border border-slate-700/70 bg-slate-900/80 px-2.5 py-1 text-[10px] text-slate-300 backdrop-blur">
-            Sürükle: 360° Döndür • İki Parmak / Tekerlek: Yakınlaştır
+          <!-- Clean Bottom Controls Bar (NO overlap!) -->
+          <div id="anat2dBottomBar" class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 bg-slate-950/85 px-3.5 py-2.5">
+            <span id="viewBadgeText" class="text-[11px] font-semibold text-slate-300">ERKEK • Ön Yüz</span>
+            <div class="flex items-center gap-1.5">
+              <button id="btnZoomOut" type="button" class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-bold text-white">−</button>
+              <button id="btnZoomReset" type="button" class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-bold text-slate-300">100%</button>
+              <button id="btnZoomIn" type="button" class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-bold text-white">+</button>
+            </div>
           </div>
         </div>
 
-        <!-- Beginner Form Coaching Cards -->
-        <div class="grid grid-cols-1 gap-2 border-t border-slate-800/80 bg-slate-950/85 p-3 sm:grid-cols-3 sm:p-4">
-          <div class="rounded-xl border border-emerald-500/25 bg-emerald-950/25 p-2.5">
-            <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Doğru Form</p>
-            <p id="coachForm" class="mt-1 text-[11px] leading-relaxed text-slate-200"></p>
+        <!-- Muscle Details & Search Column -->
+        <div class="space-y-4 lg:col-span-5">
+          <!-- Selected Muscle Detail Card -->
+          <div class="rounded-3xl border border-slate-800/90 bg-slate-900/75 p-4 space-y-3">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span id="infoRegionBadge" class="rounded-full bg-rose-500/20 px-2.5 py-0.5 text-[10px] font-bold text-rose-300">Göğüs &amp; Karın</span>
+                  <span id="infoViewBadge" class="rounded-full bg-slate-800 px-2.5 py-0.5 text-[10px] font-semibold text-slate-300">Ön Yüz</span>
+                </div>
+                <h2 id="infoTitle" class="mt-1.5 text-lg font-extrabold text-white">Büyük Göğüs Kası</h2>
+                <p id="infoLatin" class="text-xs italic text-slate-400">M. pectoralis major</p>
+              </div>
+              <button id="btnShowMuscleIn3D" type="button" class="shrink-0 rounded-xl bg-sky-600 px-3 py-2 text-xs font-bold text-white shadow transition hover:bg-sky-500">3D Hareketi →</button>
+            </div>
+
+            <div class="grid grid-cols-1 gap-2.5 text-xs">
+              <div class="rounded-xl bg-slate-950/70 p-3">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Konum</p>
+                <p id="infoLocation" class="mt-1 leading-relaxed text-slate-200"></p>
+              </div>
+              <div class="rounded-xl bg-slate-950/70 p-3">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Görevi</p>
+                <p id="infoFunction" class="mt-1 leading-relaxed text-slate-200"></p>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div class="rounded-xl bg-slate-950/70 p-2.5">
+                  <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Origo (Başlangıç)</p>
+                  <p id="infoOrigin" class="mt-1 text-[11px] leading-snug text-slate-300"></p>
+                </div>
+                <div class="rounded-xl bg-slate-950/70 p-2.5">
+                  <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">İnsersiyo (Tutunma)</p>
+                  <p id="infoInsertion" class="mt-1 text-[11px] leading-snug text-slate-300"></p>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <p class="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">İlişkili Kaslar</p>
+              <div id="infoRelatedChips" class="flex flex-wrap gap-1.5"></div>
+            </div>
           </div>
-          <div class="rounded-xl border border-sky-500/25 bg-sky-950/25 p-2.5">
-            <p class="text-[10px] font-bold uppercase tracking-wider text-sky-400">Nefes Tekniği</p>
-            <p id="coachBreath" class="mt-1 text-[11px] leading-relaxed text-slate-200"></p>
-          </div>
-          <div class="rounded-xl border border-amber-500/25 bg-amber-950/25 p-2.5">
-            <p class="text-[10px] font-bold uppercase tracking-wider text-amber-400">Sık Yapılan Hata</p>
-            <p id="coachMistake" class="mt-1 text-[11px] leading-relaxed text-slate-200"></p>
+
+          <!-- Search & Muscle List -->
+          <div class="rounded-3xl border border-slate-800/90 bg-slate-900/75 p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Kas Listesi</h3>
+              <span id="muscleCountBadge" class="text-[11px] font-semibold text-sky-400">29 Kas</span>
+            </div>
+            <input id="searchInput" type="search" placeholder="Kas ara (ör. biceps, sırt, gluteus)..." class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-xs text-white placeholder-slate-500 outline-none focus:border-sky-500" />
+            <div id="muscleList" class="grid max-h-[260px] grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Right Column: 3 Tabs (Kas Detayı / İdmanlar / Program Oluştur) -->
-    <aside class="flex flex-col gap-4 lg:col-span-5">
-      <div class="glass-panel grid grid-cols-3 gap-1 rounded-2xl p-1">
-        <button id="tabMuscleDetail" type="button" class="rounded-xl bg-rose-600 px-2 py-2 text-[11px] font-bold text-white shadow transition">Kas Detayı</button>
-        <button id="tabWorkouts" type="button" class="rounded-xl px-2 py-2 text-[11px] font-bold text-slate-300 transition hover:text-white">İdmanlar</button>
-        <button id="tabBuilder" type="button" class="rounded-xl px-2 py-2 text-[11px] font-bold text-emerald-300 transition hover:text-white">+ Programım</button>
+    <!-- ==================== PAGE 3: FİTNESS ==================== -->
+    <section id="pageFitness" class="app-page space-y-4">
+      <!-- Clean Sub-Navigation -->
+      <div class="grid grid-cols-3 gap-1.5 rounded-2xl border border-slate-800 bg-slate-900/90 p-1">
+        <button id="fitTabPrograms" type="button" class="rounded-xl bg-amber-500 px-2 py-2 text-xs font-bold text-slate-950 transition">Programlar</button>
+        <button id="fitTabSimulator" type="button" class="rounded-xl px-2 py-2 text-xs font-bold text-slate-300 transition hover:text-white">3D Simülatör</button>
+        <button id="fitTabBuilder" type="button" class="rounded-xl px-2 py-2 text-xs font-bold text-emerald-300 transition hover:text-white">+ Programım</button>
       </div>
 
-      <!-- TAB 1: Muscle Detail -->
-      <div id="panelMuscleDetail" class="flex flex-col gap-4">
-        <div class="glass-panel flex flex-col rounded-2xl p-4 sm:p-5">
-          <div class="flex items-start justify-between gap-3">
+      <!-- SUB-TAB A: PROGRAMLAR -->
+      <div id="panelFitPrograms" class="space-y-4">
+        <div class="grid grid-cols-4 gap-1.5 rounded-xl border border-slate-800 bg-slate-900/70 p-1">
+          <button data-wcat="strength" class="wcat-btn rounded-lg bg-amber-500 py-2 text-[11px] font-bold text-slate-950">Güç</button>
+          <button data-wcat="ppl" class="wcat-btn rounded-lg py-2 text-[11px] font-bold text-slate-300">PPL</button>
+          <button data-wcat="conditioning" class="wcat-btn rounded-lg py-2 text-[11px] font-bold text-slate-300">Kondisyon</button>
+          <button data-wcat="custom" class="wcat-btn rounded-lg py-2 text-[11px] font-bold text-slate-300">Kayıtlı</button>
+        </div>
+
+        <div id="programSelectorList" class="grid grid-cols-1 gap-2.5 sm:grid-cols-2"></div>
+
+        <div class="rounded-3xl border border-slate-800/90 bg-slate-900/75 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div class="flex flex-wrap items-center gap-2">
-                <span id="infoRegionBadge" class="rounded-full bg-rose-500/20 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-rose-300 ring-1 ring-rose-500/40">Göğüs</span>
-                <span id="infoViewBadge" class="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] text-slate-300">Ön Yüz</span>
-              </div>
-              <h2 id="infoTitle" class="mt-2 text-xl font-bold leading-tight text-white">Büyük Göğüs Kası</h2>
-              <p id="infoLatin" class="text-xs italic text-sky-300">Pectoralis Major</p>
+              <h3 id="activeProgTitle" class="text-base font-extrabold text-white">Temel Kuvvet A</h3>
+              <p id="activeProgDesc" class="mt-0.5 text-xs text-slate-400"></p>
             </div>
-            <button id="btnFlipToMuscle" type="button" class="shrink-0 rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1.5 text-[11px] font-medium text-slate-200 transition hover:border-sky-400 hover:text-white">Vücutta Göster</button>
-          </div>
-          <div class="mt-3 space-y-2 text-xs leading-relaxed">
-            <div class="rounded-xl border border-slate-800/70 bg-slate-900/60 p-3"><h3 class="text-[10px] font-semibold uppercase tracking-wider text-sky-400">Konum</h3><p id="infoLocation" class="mt-1 text-slate-200"></p></div>
-            <div class="rounded-xl border border-slate-800/70 bg-slate-900/60 p-3"><h3 class="text-[10px] font-semibold uppercase tracking-wider text-rose-400">Ana Görev &amp; Fonksiyon</h3><p id="infoFunction" class="mt-1 text-slate-200"></p></div>
-            <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <div class="rounded-xl border border-slate-800/70 bg-slate-900/60 p-2.5"><h3 class="text-[10px] font-semibold uppercase tracking-wider text-amber-400">Origo</h3><p id="infoOrigin" class="mt-1 text-[11px] text-slate-300"></p></div>
-              <div class="rounded-xl border border-slate-800/70 bg-slate-900/60 p-2.5"><h3 class="text-[10px] font-semibold uppercase tracking-wider text-amber-400">İnsersiyo</h3><p id="infoInsertion" class="mt-1 text-[11px] text-slate-300"></p></div>
-            </div>
-            <div class="rounded-xl border border-slate-800/70 bg-slate-900/60 p-3">
-              <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">İlişkili Kaslar</span>
-              <div class="mt-2 flex flex-wrap gap-1.5" id="infoRelatedChips"></div>
+            <div class="flex items-center gap-2">
+              <button id="btnDeleteCustomProg" type="button" class="hidden rounded-xl border border-rose-500/40 bg-rose-500/15 px-3 py-2 text-xs font-bold text-rose-300">Sil</button>
+              <button id="btnSimulateProgram" type="button" class="rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-bold text-white shadow hover:bg-rose-500">▶ Simüle Et</button>
             </div>
           </div>
-        </div>
-        <div class="glass-panel flex flex-col rounded-2xl p-4">
-          <div class="mb-2 flex items-center justify-between gap-2">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Kas Rehberi</h3>
-            <span id="muscleCountBadge" class="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] text-slate-400">26 Kas</span>
-          </div>
-          <input id="searchInput" type="text" placeholder="Türkçe veya Latince kas ara..." class="mb-2.5 w-full rounded-xl border border-slate-700/80 bg-slate-900/90 px-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-sky-400" />
-          <div id="muscleList" class="grid max-h-48 grid-cols-1 gap-1.5 overflow-y-auto pr-1 sm:grid-cols-2"></div>
+          <div id="programExerciseList" class="space-y-2"></div>
         </div>
       </div>
 
-      <!-- TAB 2: Curated Programs (Güç / PPL / Kondisyon / Kayıtlılarım) -->
-      <div id="panelWorkouts" class="hidden flex-col gap-4">
-        <div class="glass-panel rounded-2xl p-4 sm:p-5">
-          <h2 class="text-base font-bold text-white">Hazır &amp; Kayıtlı İdman Programları</h2>
-          <p class="mt-0.5 text-[11px] text-slate-400">Bir harekete tıkladığınızda 360° 3D sporcu makinede canlı gösterir.</p>
-          <div class="mt-3 grid grid-cols-4 gap-1 rounded-xl bg-slate-950/70 p-1">
-            <button data-wcat="strength" class="wcat-btn rounded-lg bg-amber-500 px-1.5 py-1.5 text-[10px] font-bold text-slate-950 transition">Güç</button>
-            <button data-wcat="ppl" class="wcat-btn rounded-lg px-1.5 py-1.5 text-[10px] font-bold text-slate-300 transition hover:text-white">PPL</button>
-            <button data-wcat="conditioning" class="wcat-btn rounded-lg px-1.5 py-1.5 text-[10px] font-bold text-slate-300 transition hover:text-white">Kondisyon</button>
-            <button data-wcat="custom" class="wcat-btn rounded-lg px-1.5 py-1.5 text-[10px] font-bold text-emerald-300 transition hover:text-white">Kayıtlı</button>
-          </div>
-          <div id="programCards" class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2"></div>
-          <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-3">
+      <!-- SUB-TAB B: 3D SİMÜLATÖR (ZERO OVERLAP!) -->
+      <div id="panelFitSimulator" class="hidden space-y-3">
+        <!-- Active Exercise Info Header (OUTSIDE canvas so text never overlaps!) -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/85 p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-start justify-between gap-2">
             <div class="min-w-0">
-              <p id="selectedProgramTitle" class="truncate text-sm font-bold text-white"></p>
-              <p id="selectedProgramDesc" class="text-[11px] text-slate-400"></p>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span id="hudProgramBadge" class="rounded-full bg-amber-500/20 px-2.5 py-0.5 text-[10px] font-bold text-amber-300">Core</span>
+                <span id="hudStepCounter" class="text-[11px] font-semibold text-slate-400">1 / 5</span>
+                <span id="hudPhaseBadge" class="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">Konsantrik</span>
+                <span id="hudRepBadge" class="rounded-full bg-slate-800 px-2.5 py-0.5 font-mono text-[10px] font-bold text-amber-300">Tekrar: 1</span>
+              </div>
+              <h3 id="hudExerciseName" class="mt-1.5 text-base font-extrabold text-white">Plank (Statik Core)</h3>
+              <p id="hudExerciseMeta" class="text-xs text-slate-400">3 × 60 sn • Dinlenme: 45 sn</p>
             </div>
-            <div class="flex items-center gap-1.5">
-              <button id="btnDeleteCustomProg" type="button" class="hidden rounded-lg border border-rose-500/40 bg-rose-500/15 px-2.5 py-1.5 text-[11px] font-semibold text-rose-300 hover:bg-rose-500/30">Sil</button>
-              <button id="btnSimulateProgram" type="button" class="rounded-xl bg-gradient-to-r from-amber-500 to-rose-500 px-3 py-2 text-xs font-bold text-slate-950 shadow-lg hover:brightness-110">▶ 3D Simüle Et</button>
+            <div class="flex shrink-0 items-center gap-1.5">
+              <button id="btnHudPrev" type="button" class="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-bold text-white">◀</button>
+              <button id="btnHudPlay" type="button" class="rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-bold text-slate-950">▶ Oto</button>
+              <button id="btnHudNext" type="button" class="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-bold text-white">▶</button>
             </div>
           </div>
-          <div id="exerciseList" class="mt-3 max-h-[410px] space-y-2 overflow-y-auto pr-1"></div>
+          <!-- Dedicated Mixamo Status Banner -->
+          <div id="mixamoStatusBanner" class="hidden rounded-xl border border-emerald-500/35 bg-emerald-950/40 px-3 py-1.5 text-[11px] font-semibold text-emerald-300"></div>
+        </div>
+
+        <!-- Clean 3D Canvas Box -->
+        <div class="overflow-hidden rounded-3xl border border-slate-800 bg-[#050911]">
+          <div id="threeContainer" class="touch-canvas h-[380px] w-full sm:h-[460px]"></div>
+          <!-- Camera Preset Bar BELOW canvas (never collides on mobile!) -->
+          <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 bg-slate-950/95 px-3 py-2.5">
+            <div class="flex flex-wrap gap-1.5">
+              <button data-angle="front" class="cam-btn rounded-lg bg-slate-800 px-2.5 py-1.5 text-[11px] font-bold text-slate-200">Ön</button>
+              <button data-angle="side" class="cam-btn rounded-lg bg-slate-800 px-2.5 py-1.5 text-[11px] font-bold text-slate-200">Yan</button>
+              <button data-angle="back" class="cam-btn rounded-lg bg-slate-800 px-2.5 py-1.5 text-[11px] font-bold text-slate-200">Arka</button>
+              <button data-angle="iso" class="cam-btn rounded-lg bg-sky-600 px-2.5 py-1.5 text-[11px] font-bold text-white">Çapraz</button>
+            </div>
+            <button id="btnAutoOrbit" type="button" class="rounded-lg border border-sky-500/40 bg-sky-500/15 px-3 py-1.5 text-[11px] font-bold text-sky-300">↻ 360°</button>
+          </div>
+        </div>
+
+        <!-- Legend & Coaching Cards -->
+        <div class="flex flex-wrap gap-4 px-1 text-xs text-slate-300">
+          <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-rose-500"></span> Birincil (Ana Hedef)</span>
+          <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span> İkincil (Yardımcı)</span>
+        </div>
+
+        <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+          <div class="rounded-2xl border border-emerald-500/25 bg-emerald-950/25 p-3.5">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Doğru Form</p>
+            <p id="coachForm" class="mt-1 text-xs leading-relaxed text-slate-200"></p>
+          </div>
+          <div class="rounded-2xl border border-sky-500/25 bg-sky-950/25 p-3.5">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-sky-400">Nefes</p>
+            <p id="coachBreath" class="mt-1 text-xs leading-relaxed text-slate-200"></p>
+          </div>
+          <div class="rounded-2xl border border-rose-500/25 bg-rose-950/25 p-3.5">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-rose-400">Sık Yapılan Hata</p>
+            <p id="coachMistake" class="mt-1 text-xs leading-relaxed text-slate-200"></p>
+          </div>
         </div>
       </div>
 
-      <!-- TAB 3: Custom Program Builder -->
-      <div id="panelBuilder" class="hidden flex-col gap-4">
-        <div class="glass-panel rounded-2xl p-4 sm:p-5">
-          <h2 class="text-base font-bold text-white">Kendi Programını Oluştur &amp; Kaydet</h2>
-          <p class="mt-0.5 text-[11px] text-slate-400">Programına isim ver, bölgesel hareket kütüphanesinden istediğini seç ve kaydet.</p>
-
-          <div class="mt-3 flex gap-2">
-            <input id="builderProgName" type="text" placeholder="Program adı (örn: Hafta İçi Üst Vücut)" class="flex-1 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-emerald-400" />
-            <button id="btnSaveProgram" type="button" class="shrink-0 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-emerald-500">💾 Kaydet</button>
-          </div>
-
-          <!-- Selected Exercises in Draft -->
-          <div class="mt-3 rounded-xl border border-slate-800 bg-slate-950/60 p-2.5">
+      <!-- SUB-TAB C: KENDİ PROGRAMINI OLUŞTUR -->
+      <div id="panelFitBuilder" class="hidden space-y-4">
+        <div class="rounded-3xl border border-slate-800/90 bg-slate-900/75 p-4 space-y-3">
+          <h3 class="text-sm font-extrabold text-white">Yeni Program Oluştur</h3>
+          <input id="builderProgName" type="text" placeholder="Program adı (ör. Yaz Göğüs &amp; Kol)" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-emerald-500" />
+          <div class="space-y-2">
             <div class="flex items-center justify-between">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Seçili Hareketler</span>
-              <span id="draftCount" class="text-[10px] font-mono text-slate-400">0 hareket</span>
+              <p class="text-xs font-semibold text-slate-400">Seçili Hareketler</p>
+              <span id="draftCountBadge" class="text-xs font-bold text-emerald-400">0 hareket</span>
             </div>
-            <div id="draftList" class="mt-2 max-h-36 space-y-1.5 overflow-y-auto pr-1"></div>
+            <div id="draftList" class="space-y-1.5"></div>
           </div>
+          <button id="btnSaveProgram" type="button" class="w-full rounded-2xl bg-emerald-600 py-3 text-sm font-extrabold text-white shadow hover:bg-emerald-500">💾 Programı Kaydet</button>
+        </div>
 
-          <!-- Regional Exercise Library Browser -->
-          <div class="mt-3">
-            <div class="flex flex-wrap gap-1" id="libRegionFilter"></div>
-            <input id="libSearch" type="text" placeholder="Hareket ara... (örn: bench, squat, curl, pull)" class="mt-2 w-full rounded-xl border border-slate-700/80 bg-slate-900/90 px-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-sky-400" />
-            <div id="libraryList" class="mt-2 max-h-60 space-y-1.5 overflow-y-auto pr-1"></div>
-          </div>
+        <div class="rounded-3xl border border-slate-800/90 bg-slate-900/75 p-4 space-y-3">
+          <h3 class="text-sm font-extrabold text-white">Bölgesel Hareket Kütüphanesi</h3>
+          <input id="libSearch" type="search" placeholder="Hareket ara..." class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-xs text-white placeholder-slate-500 outline-none focus:border-sky-500" />
+          <div id="libRegionFilters" class="no-scrollbar flex gap-1.5 overflow-x-auto pb-1"></div>
+          <div id="libraryList" class="max-h-[420px] space-y-2 overflow-y-auto pr-1"></div>
         </div>
       </div>
-    </aside>
+    </section>
+
+    <!-- ==================== PAGE 4: AYARLAR ==================== -->
+    <section id="pageSettings" class="app-page space-y-4">
+      <div class="rounded-3xl border border-slate-800/90 bg-slate-900/75 p-4 space-y-4">
+        <h2 class="text-base font-extrabold text-white">Simülasyon Ayarları</h2>
+
+        <label class="flex items-center justify-between gap-3 rounded-2xl bg-slate-950/70 p-3.5">
+          <div>
+            <p class="text-sm font-semibold text-white">Kasılma Animasyonu</p>
+            <p class="text-xs text-slate-400">Seçili kasların ritmik parlaması ve hareketi</p>
+          </div>
+          <input id="chkSimRunning" type="checkbox" checked class="h-5 w-5 accent-rose-500" />
+        </label>
+
+        <label class="flex items-center justify-between gap-3 rounded-2xl bg-slate-950/70 p-3.5">
+          <div>
+            <p class="text-sm font-semibold text-white">Nefes Efekti</p>
+            <p class="text-xs text-slate-400">2D anatomi gövdesinde hafif solunum hareketi</p>
+          </div>
+          <input id="chkBreath" type="checkbox" checked class="h-5 w-5 accent-sky-500" />
+        </label>
+
+        <div class="rounded-2xl bg-slate-950/70 p-3.5 space-y-2">
+          <div class="flex items-center justify-between text-sm">
+            <span class="font-semibold text-white">Animasyon Hızı</span>
+            <span id="speedValue" class="font-mono font-bold text-amber-400">1.3s</span>
+          </div>
+          <input id="speedSlider" type="range" min="0.6" max="2.5" step="0.1" value="1.3" class="w-full accent-amber-400" />
+        </div>
+      </div>
+
+      <div class="rounded-3xl border border-slate-800/90 bg-slate-900/75 p-4 space-y-3">
+        <h2 class="text-base font-extrabold text-white">Araçlar &amp; Veri</h2>
+        <button id="btnQuizMode" type="button" class="flex w-full items-center justify-between rounded-2xl border border-sky-500/30 bg-sky-950/30 p-3.5 text-left">
+          <div>
+            <p class="text-sm font-bold text-white">Kas Bilgi Testini Başlat</p>
+            <p class="text-xs text-slate-400">Anatomi haritasında kendini test et</p>
+          </div>
+          <span class="text-sky-400 font-bold">→</span>
+        </button>
+        <button id="btnClearCustomPrograms" type="button" class="flex w-full items-center justify-between rounded-2xl border border-rose-500/30 bg-rose-950/20 p-3.5 text-left">
+          <div>
+            <p class="text-sm font-bold text-rose-300">Kayıtlı Özel Programları Temizle</p>
+            <p class="text-xs text-slate-400">Bu cihazda oluşturulan tüm özel programları siler</p>
+          </div>
+          <span class="text-rose-400 font-bold">Sil</span>
+        </button>
+      </div>
+
+      <div class="rounded-3xl border border-slate-800/80 bg-slate-900/50 p-4 text-center space-y-1">
+        <p class="text-sm font-bold text-white">Kas Atlası 3D Pro • v12</p>
+        <p class="text-xs text-slate-400">Gömülü Modeller: Mixamo Plank (FBX, 66 kemik) • Erkek Anatomi (GLB) • Kadın (GLB)</p>
+      </div>
+    </section>
+
   </main>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastBox" class="pointer-events-none fixed left-1/2 top-16 z-50 hidden -translate-x-1/2 rounded-2xl border border-emerald-500/40 bg-slate-950/95 px-4 py-2.5 text-xs font-bold text-emerald-300 shadow-2xl backdrop-blur"></div>
+
+  <!-- FIXED MOBILE BOTTOM NAVIGATION BAR -->
+  <nav class="nav-safe fixed bottom-0 left-0 right-0 z-40 border-t border-slate-800/90 bg-[#060b16]/95 backdrop-blur-xl">
+    <div class="mx-auto grid max-w-5xl grid-cols-4 gap-1 px-2 py-1.5">
+      <button data-nav="home" type="button" class="nav-btn flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-rose-400">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z"/></svg>
+        <span class="text-[11px] font-bold">Ana Sayfa</span>
+      </button>
+      <button data-nav="anatomy" type="button" class="nav-btn flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-slate-400">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4a2.5 2.5 0 100 5 2.5 2.5 0 000-5zm-6 7.5c2 0 4-.5 6-.5s4 .5 6 .5m-8.5 1L8 20m6.5-7.5L16 20"/></svg>
+        <span class="text-[11px] font-bold">Anatomi</span>
+      </button>
+      <button data-nav="fitness" type="button" class="nav-btn flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-slate-400">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12"/></svg>
+        <span class="text-[11px] font-bold">Fitness</span>
+      </button>
+      <button data-nav="settings" type="button" class="nav-btn flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-slate-400">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.3 4.3a1.8 1.8 0 013.4 0l.4 1.3a1.8 1.8 0 002.4 1.1l1.2-.5a1.8 1.8 0 012.3 2.3l-.5 1.2a1.8 1.8 0 001.1 2.4l1.3.4a1.8 1.8 0 010 3.4l-1.3.4a1.8 1.8 0 00-1.1 2.4l.5 1.2a1.8 1.8 0 01-2.3 2.3l-1.2-.5a1.8 1.8 0 00-2.4 1.1l-.4 1.3a1.8 1.8 0 01-3.4 0l-.4-1.3a1.8 1.8 0 00-2.4-1.1l-1.2.5a1.8 1.8 0 01-2.3-2.3l.5-1.2a1.8 1.8 0 00-1.1-2.4l-1.3-.4a1.8 1.8 0 010-3.4l1.3-.4a1.8 1.8 0 001.1-2.4l-.5-1.2a1.8 1.8 0 012.3-2.3l1.2.5a1.8 1.8 0 002.4-1.1l.4-1.3z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span class="text-[11px] font-bold">Ayarlar</span>
+      </button>
+    </div>
+  </nav>
 
   <script>
     const MUSCLES = {
@@ -623,134 +783,158 @@
     };
 
     const STORAGE_KEY = "kas_atlasi_custom_programs_v1";
+    const SETTINGS_KEY = "kas_atlasi_settings_v1";
     function loadCustomPrograms() {
       try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch { return []; }
     }
     function saveCustomPrograms(list) {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch {}
     }
+    function loadSettings() {
+      try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}"); } catch { return {}; }
+    }
+    function saveSettings() {
+      try {
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+          gender: STATE.currentGender, speed: STATE.speed, breath: STATE.breath
+        }));
+      } catch {}
+    }
 
+    const _savedSet = loadSettings();
     const STATE = {
-      currentGender: "male",
+      page: "home",
+      fitnessTab: "programs",
+      anatMode: "2d",
+      currentGender: _savedSet.gender === "female" ? "female" : "male",
       currentView: "anterior",
-      stageMode: "anatomy", // "anatomy" | "3d"
       selectedId: "pectoralis",
       activeRegion: "all",
       simRunning: true,
-      speed: 1.3,
+      breath: _savedSet.breath !== false,
+      speed: typeof _savedSet.speed === "number" ? _savedSet.speed : 1.3,
       searchQuery: "",
-      activeTab: "detail",
       workoutCat: "strength",
       workoutProgramId: "str_5x5_a",
       workoutSimActive: false,
       workoutExIndex: 0,
       workoutPlaying: false,
       workoutTimer: null,
+      overrideExId: null,
       customPrograms: loadCustomPrograms(),
-      draftIds: ["lat_pulldown", "bench_press", "back_squat"],
+      draftIds: [],
       libRegion: "Tümü",
       libSearch: "",
       quizMode: false,
       quizTargetId: null,
+      quizLocked: false,
       quizScore: 0,
-      quizTotal: 0,
-      quizLocked: false
+      quizTotal: 0
     };
 
-    // Helpers
+    const MUSCLE_DEFAULT_EX = {
+      frontalis: "plank", masseter: "plank", scm: "ohp", splenius: "face_pull",
+      trapezius: "barbell_shrug", deltoid: "lateral_raise", pectoralis: "bench_press",
+      serratus: "pushup", rectus_abd: "plank", obliques: "russian_twist",
+      biceps: "barbell_curl", brachialis: "hammer_curl", forearm_flex: "barbell_curl",
+      infraspinatus: "face_pull", teres: "lat_pulldown", latissimus: "lat_pulldown",
+      erector: "deadlift", triceps: "triceps_pushdown", forearm_ext: "triceps_pushdown",
+      iliopsoas: "hanging_leg_raise", adductors: "sumo_squat", sartorius: "walking_lunge",
+      quadriceps: "back_squat", tibialis: "standing_calf", gluteus_med: "walking_lunge",
+      gluteus_max: "hip_thrust", hamstrings: "seated_leg_curl",
+      gastrocnemius: "standing_calf", soleus: "standing_calf"
+    };
+
+    function getExerciseForMuscle(id) {
+      if (MUSCLE_DEFAULT_EX[id] && EXERCISE_LIBRARY[MUSCLE_DEFAULT_EX[id]]) return MUSCLE_DEFAULT_EX[id];
+      return "lat_pulldown";
+    }
+    function getAllProgramsForCat(cat) {
+      return cat === "custom" ? STATE.customPrograms : (BUILTIN_PROGRAMS[cat] || []);
+    }
+    function getCurrentProgram() {
+      const list = getAllProgramsForCat(STATE.workoutCat);
+      return list.find(p => p.id === STATE.workoutProgramId) || list[0] || BUILTIN_PROGRAMS.strength[0];
+    }
+    function getCurrentExercise() {
+      if (STATE.overrideExId && EXERCISE_LIBRARY[STATE.overrideExId]) return EXERCISE_LIBRARY[STATE.overrideExId];
+      const prog = getCurrentProgram();
+      const exId = (prog && prog.ids && prog.ids[STATE.workoutExIndex]) || (prog && prog.ids && prog.ids[0]) || "plank";
+      return EXERCISE_LIBRARY[exId] || EXERCISE_LIBRARY.plank;
+    }
+
     function showToast(msg) {
-      const el = document.getElementById("toast");
+      const el = document.getElementById("toastBox");
       el.textContent = msg;
       el.classList.remove("hidden");
       clearTimeout(el._t);
       el._t = setTimeout(() => el.classList.add("hidden"), 2500);
     }
 
-    function getAllProgramsInCat(cat) {
-      if (cat === "custom") return STATE.customPrograms;
-      return BUILTIN_PROGRAMS[cat] || [];
+    // ==================== NAVIGATION ====================
+    const PAGE_TITLES = { home: "Ana Sayfa", anatomy: "Anatomi Atlası", fitness: "Fitness & 3D Simülatör", settings: "Ayarlar" };
+    function navigate(page) {
+      STATE.page = page;
+      document.querySelectorAll(".app-page").forEach(p => p.classList.remove("active"));
+      const map = { home: "pageHome", anatomy: "pageAnatomy", fitness: "pageFitness", settings: "pageSettings" };
+      document.getElementById(map[page]).classList.add("active");
+      document.getElementById("headerSubtitle").textContent = PAGE_TITLES[page] || "Kas Atlası";
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        const active = b.dataset.nav === page;
+        b.className = active
+          ? "nav-btn flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-rose-400"
+          : "nav-btn flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-slate-400";
+      });
+      window.scrollTo({ top: 0, behavior: "instant" });
+      if (page === "home") {
+        document.getElementById("homeCustomCount").textContent = String(STATE.customPrograms.length);
+      }
+      if (page === "anatomy") {
+        syncAnatomyVisibility();
+        updateHighlights();
+        renderMuscleList();
+        if (STATE.anatMode === "3d") { initAnat3D(); loadGlbForAnatomy(STATE.currentGender); }
+      }
+      if (page === "fitness") {
+        renderWorkoutPrograms();
+        renderExercises();
+        if (STATE.fitnessTab === "simulator") {
+          initSim3D();
+          resizeSim3D();
+        }
+      }
     }
 
-    function getCurrentProgram() {
-      const all = [...BUILTIN_PROGRAMS.strength, ...BUILTIN_PROGRAMS.ppl, ...BUILTIN_PROGRAMS.conditioning, ...STATE.customPrograms];
-      return all.find(p => p.id === STATE.workoutProgramId) || BUILTIN_PROGRAMS.strength[0];
+    function switchFitnessTab(tab) {
+      STATE.fitnessTab = tab;
+      document.getElementById("panelFitPrograms").classList.toggle("hidden", tab !== "programs");
+      document.getElementById("panelFitSimulator").classList.toggle("hidden", tab !== "simulator");
+      document.getElementById("panelFitBuilder").classList.toggle("hidden", tab !== "builder");
+      document.getElementById("fitTabPrograms").className = tab === "programs" ? "rounded-xl bg-amber-500 px-2 py-2 text-xs font-bold text-slate-950" : "rounded-xl px-2 py-2 text-xs font-bold text-slate-300";
+      document.getElementById("fitTabSimulator").className = tab === "simulator" ? "rounded-xl bg-sky-600 px-2 py-2 text-xs font-bold text-white" : "rounded-xl px-2 py-2 text-xs font-bold text-slate-300";
+      document.getElementById("fitTabBuilder").className = tab === "builder" ? "rounded-xl bg-emerald-600 px-2 py-2 text-xs font-bold text-white" : "rounded-xl px-2 py-2 text-xs font-bold text-emerald-300";
+      if (tab === "programs") { renderWorkoutPrograms(); renderExercises(); }
+      if (tab === "builder") { renderLibRegions(); renderLibrary(); renderDraft(); }
+      if (tab === "simulator") {
+        initSim3D();
+        updateSimHud();
+        resizeSim3D();
+      }
     }
 
-    const MUSCLE_DEFAULT_EX = {
-      frontalis: "plank",
-      masseter: "plank",
-      scm: "ohp",
-      splenius: "face_pull",
-      trapezius: "barbell_shrug",
-      deltoid: "lateral_raise",
-      pectoralis: "bench_press",
-      serratus: "pushup",
-      rectus_abd: "hanging_leg_raise",
-      obliques: "russian_twist",
-      biceps: "barbell_curl",
-      brachialis: "hammer_curl",
-      forearm_flex: "barbell_curl",
-      infraspinatus: "face_pull",
-      teres: "lat_pulldown",
-      latissimus: "lat_pulldown",
-      erector: "deadlift",
-      triceps: "triceps_pushdown",
-      forearm_ext: "triceps_pushdown",
-      iliopsoas: "hanging_leg_raise",
-      adductors: "sumo_squat",
-      sartorius: "walking_lunge",
-      quadriceps: "back_squat",
-      tibialis: "standing_calf",
-      gluteus_med: "walking_lunge",
-      gluteus_max: "hip_thrust",
-      hamstrings: "seated_leg_curl",
-      gastrocnemius: "standing_calf",
-      soleus: "standing_calf"
-    };
-    function getExerciseForMuscle(muscleId) {
-      const directId = MUSCLE_DEFAULT_EX[muscleId];
-      if (directId && EXERCISE_LIBRARY[directId]) return directId;
-      for (const [id, ex] of Object.entries(EXERCISE_LIBRARY)) {
-        if ((ex.primary || []).includes(muscleId)) return id;
-      }
-      for (const [id, ex] of Object.entries(EXERCISE_LIBRARY)) {
-        if ((ex.secondary || []).includes(muscleId)) return id;
-      }
-      return "lat_pulldown";
-    }
-    function getCurrentExercise() {
-      if (STATE.overrideExId && EXERCISE_LIBRARY[STATE.overrideExId]) {
-        return EXERCISE_LIBRARY[STATE.overrideExId];
-      }
-      const prog = getCurrentProgram();
-      const exId = prog.ids[STATE.workoutExIndex] || prog.ids[0] || "lat_pulldown";
-      return EXERCISE_LIBRARY[exId] || EXERCISE_LIBRARY.lat_pulldown;
-    }
-
-    // ==================== DOM REFS ====================
+    // ==================== 2D ANATOMY ZOOM & PAN ====================
     const elViewAnt = document.getElementById("viewAnterior");
     const elViewPost = document.getElementById("viewPosterior");
     const elViewFemAnt = document.getElementById("viewFemaleAnterior");
     const elViewFemPost = document.getElementById("viewFemalePosterior");
     const elViewerStage = document.getElementById("viewerStage");
-    const elMotionStage = document.getElementById("motionStage");
     const elSvgViewport = document.getElementById("svgViewport");
-    const elViewBadge = document.getElementById("viewBadgeText");
-    const elBtnMale = document.getElementById("btnGenderMale");
-    const elBtnFemale = document.getElementById("btnGenderFemale");
-    const elBtnFront = document.getElementById("btnViewFront");
-    const elBtnBack = document.getElementById("btnViewBack");
-    const elBtnStageAnatomy = document.getElementById("btnStageAnatomy");
-    const elBtnStage3D = document.getElementById("btnStage3D");
-    const elWorkoutHud = document.getElementById("workoutHud");
-
-    // ==================== 2D ANATOMY & FOCAL-POINT CAMERA ====================
     let cam = { scale: 1, tx: 0, ty: 0 };
     function clampCam() {
-      if (cam.scale <= 1.01) { cam.scale = 1; cam.tx = 0; cam.ty = 0; return; }
+      if (cam.scale <= 1.01) { cam = { scale: 1, tx: 0, ty: 0 }; return; }
       const st = elViewerStage.getBoundingClientRect();
-      const maxX = (st.width * (cam.scale - 1)) * 0.58 + 40;
-      const maxY = (st.height * (cam.scale - 1)) * 0.62 + 50;
+      const maxX = st.width * (cam.scale - 1) * 0.58 + 40;
+      const maxY = st.height * (cam.scale - 1) * 0.62 + 50;
       cam.tx = Math.max(-maxX, Math.min(maxX, cam.tx));
       cam.ty = Math.max(-maxY, Math.min(maxY, cam.ty));
     }
@@ -758,73 +942,252 @@
       clampCam();
       elSvgViewport.style.transition = smooth ? "transform 0.25s cubic-bezier(0.22,1,0.36,1)" : "none";
       elSvgViewport.style.transform = `translate3d(${cam.tx.toFixed(1)}px, ${cam.ty.toFixed(1)}px, 0) scale(${cam.scale.toFixed(3)})`;
-      elViewerStage.classList.toggle("can-pan", cam.scale > 1.02);
     }
-    function zoomAtPoint(newScale, clientX, clientY, smooth = false) {
-      const clamped = Math.max(1, Math.min(3.2, newScale));
-      const rect = elViewerStage.getBoundingClientRect();
-      const cx = clientX - (rect.left + rect.width / 2);
-      const cy = clientY - (rect.top + rect.height / 2);
-      const ratio = clamped / cam.scale;
-      cam.tx = cx - (cx - cam.tx) * ratio;
-      cam.ty = cy - (cy - cam.ty) * ratio;
-      cam.scale = clamped;
+    function zoomAtPoint(ns, cx, cy, smooth = false) {
+      const cl = Math.max(1, Math.min(3.2, ns));
+      const r = elViewerStage.getBoundingClientRect();
+      const ox = cx - (r.left + r.width / 2), oy = cy - (r.top + r.height / 2);
+      const ratio = cl / cam.scale;
+      cam.tx = ox - (ox - cam.tx) * ratio; cam.ty = oy - (oy - cam.ty) * ratio; cam.scale = cl;
       applyCam(smooth);
     }
-    function getSelectedMuscleScreenPoint() {
-      const activeView = STATE.currentGender === "male"
-        ? (STATE.currentView === "anterior" ? elViewAnt : elViewPost)
-        : (STATE.currentView === "anterior" ? elViewFemAnt : elViewFemPost);
-      const target = activeView.querySelector(`.muscle-group[data-muscle="${STATE.selectedId}"]`);
-      if (target) {
-        const r = target.getBoundingClientRect();
-        if (r.width > 0 && r.height > 0) return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-      }
-      const st = elViewerStage.getBoundingClientRect();
-      return { x: st.left + st.width / 2, y: st.top + st.height / 2 };
-    }
-    document.getElementById("btnZoomIn").addEventListener("click", () => { const pt = getSelectedMuscleScreenPoint(); zoomAtPoint(cam.scale + 0.45, pt.x, pt.y, true); });
-    document.getElementById("btnZoomOut").addEventListener("click", () => { const pt = getSelectedMuscleScreenPoint(); zoomAtPoint(cam.scale - 0.45, pt.x, pt.y, true); });
+    document.getElementById("btnZoomIn").addEventListener("click", () => { const r = elViewerStage.getBoundingClientRect(); zoomAtPoint(cam.scale + 0.45, r.left + r.width / 2, r.top + r.height / 2, true); });
+    document.getElementById("btnZoomOut").addEventListener("click", () => { const r = elViewerStage.getBoundingClientRect(); zoomAtPoint(cam.scale - 0.45, r.left + r.width / 2, r.top + r.height / 2, true); });
     document.getElementById("btnZoomReset").addEventListener("click", () => { cam = { scale: 1, tx: 0, ty: 0 }; applyCam(true); });
     elViewerStage.addEventListener("wheel", (e) => { e.preventDefault(); zoomAtPoint(cam.scale + (e.deltaY < 0 ? 0.25 : -0.25), e.clientX, e.clientY, false); }, { passive: false });
-    let isDragging2D = false, dsx = 0, dsy = 0, pinchDist2D = null, ltx = 0, lty = 0;
-    elViewerStage.addEventListener("mousedown", (e) => { if (cam.scale <= 1.02 || e.target.closest("button,input,label")) return; isDragging2D = true; dsx = e.clientX - cam.tx; dsy = e.clientY - cam.ty; elViewerStage.classList.add("panning"); });
-    window.addEventListener("mousemove", (e) => { if (!isDragging2D) return; cam.tx = e.clientX - dsx; cam.ty = e.clientY - dsy; applyCam(false); });
-    window.addEventListener("mouseup", () => { isDragging2D = false; elViewerStage.classList.remove("panning"); });
+    let pDist2 = null, ltx = 0, lty = 0;
     elViewerStage.addEventListener("touchstart", (e) => {
-      if (e.target.closest("button,input,label")) return;
-      if (e.touches.length === 2) { const [a, b] = e.touches; pinchDist2D = Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY); e.preventDefault(); }
+      if (e.touches.length === 2) { pDist2 = Math.hypot(e.touches[1].clientX - e.touches[0].clientX, e.touches[1].clientY - e.touches[0].clientY); e.preventDefault(); }
       else if (e.touches.length === 1 && cam.scale > 1.02) { ltx = e.touches[0].clientX; lty = e.touches[0].clientY; }
     }, { passive: false });
     elViewerStage.addEventListener("touchmove", (e) => {
-      if (e.target.closest("button,input,label")) return;
-      if (e.touches.length === 2 && pinchDist2D) {
+      if (e.touches.length === 2 && pDist2) {
         e.preventDefault();
-        const [a, b] = e.touches;
-        const d = Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
-        const mx = (a.clientX + b.clientX) / 2, my = (a.clientY + b.clientY) / 2;
-        const f = d / pinchDist2D; pinchDist2D = d;
-        zoomAtPoint(cam.scale * f, mx, my, false);
+        const d = Math.hypot(e.touches[1].clientX - e.touches[0].clientX, e.touches[1].clientY - e.touches[0].clientY);
+        zoomAtPoint(cam.scale * (d / pDist2), (e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2, false);
+        pDist2 = d;
       } else if (e.touches.length === 1 && cam.scale > 1.02) {
         e.preventDefault();
         cam.tx += e.touches[0].clientX - ltx; cam.ty += e.touches[0].clientY - lty;
-        ltx = e.touches[0].clientX; lty = e.touches[0].clientY;
-        applyCam(false);
+        ltx = e.touches[0].clientX; lty = e.touches[0].clientY; applyCam(false);
       }
     }, { passive: false });
-    elViewerStage.addEventListener("touchend", () => { pinchDist2D = null; });
-    elViewerStage.addEventListener("dblclick", (e) => {
-      if (e.target.closest("button,input,label")) return;
-      if (cam.scale > 1.3) { cam = { scale: 1, tx: 0, ty: 0 }; applyCam(true); }
-      else zoomAtPoint(2.0, e.clientX, e.clientY, true);
-    });
+    elViewerStage.addEventListener("touchend", () => { pDist2 = null; });
 
-    // ==================== REAL 360° THREE.JS 3D SIMULATOR ====================
-    let threeInited = false, renderer, scene, camera, athlete = {}, machineGroup, autoOrbit = false;
-    let customGlbRoot = null, customMixer = null, customClips = [], customAction = null, customGlbUrl = null;
-    let realModelMode = true, bundledModels = { male: null, female: null }, bundledLoading = { male: false, female: false }, muscleHotspotGroup = null;
-    let orbitYaw = 0.72, orbitPitch = 0.24, orbitDist = 5.4;
-    let repCount = 1, prevRaw = 0, animTime = 0, lastFrame = 0;
+    function syncAnatomyVisibility() {
+      elViewAnt.classList.add("hidden"); elViewPost.classList.add("hidden");
+      elViewFemAnt.classList.add("hidden"); elViewFemPost.classList.add("hidden");
+      const m = STATE.currentGender === "male", a = STATE.currentView === "anterior";
+      if (m && a) elViewAnt.classList.remove("hidden");
+      else if (m) elViewPost.classList.remove("hidden");
+      else if (a) elViewFemAnt.classList.remove("hidden");
+      else elViewFemPost.classList.remove("hidden");
+      document.getElementById("viewBadgeText").textContent = `${m ? "ERKEK" : "KADIN"} • ${a ? "Ön Yüz" : "Arka Yüz"}`;
+    }
+
+    function updateHighlights() {
+      document.querySelectorAll(".muscle-group").forEach(el => el.classList.remove("selected", "related", "dimmed", "contracting", "workout-primary", "workout-secondary", "secondary-contract"));
+      if (STATE.quizMode) {
+        document.querySelectorAll(".muscle-group").forEach(el => {
+          const m = MUSCLES[el.dataset.muscle];
+          if (STATE.activeRegion !== "all" && m && m.region !== STATE.activeRegion) el.classList.add("dimmed");
+        });
+        return;
+      }
+      const sel = MUSCLES[STATE.selectedId];
+      const rel = new Set((sel?.related || []).map(r => r.id));
+      document.querySelectorAll(".muscle-group").forEach(el => {
+        const id = el.dataset.muscle, m = MUSCLES[id];
+        if (id === STATE.selectedId) { el.classList.add("selected"); if (STATE.simRunning) el.classList.add("contracting"); }
+        else if (rel.has(id)) el.classList.add("related");
+        else if (STATE.activeRegion !== "all" && m && m.region !== STATE.activeRegion) el.classList.add("dimmed");
+      });
+    }
+
+    function updateDetailPanel(id) {
+      const m = MUSCLES[id]; if (!m) return;
+      document.getElementById("infoRegionBadge").textContent = m.regionLabel;
+      document.getElementById("infoViewBadge").textContent = m.viewLabel;
+      document.getElementById("infoTitle").textContent = m.name;
+      document.getElementById("infoLatin").textContent = m.latin;
+      document.getElementById("infoLocation").textContent = m.location;
+      document.getElementById("infoFunction").textContent = m.function;
+      document.getElementById("infoOrigin").textContent = m.origin;
+      document.getElementById("infoInsertion").textContent = m.insertion;
+      const chips = document.getElementById("infoRelatedChips"); chips.innerHTML = "";
+      (m.related || []).forEach(rel => {
+        const t = MUSCLES[rel.id]; if (!t) return;
+        const b = document.createElement("button"); b.type = "button";
+        b.className = rel.role === "Antagonist" ? "rounded-full border border-rose-500/40 bg-rose-500/15 px-2.5 py-1 text-[11px] font-medium text-rose-200" : "rounded-full border border-sky-500/40 bg-sky-500/15 px-2.5 py-1 text-[11px] font-medium text-sky-200";
+        b.textContent = `${t.name} • ${rel.role}`;
+        b.addEventListener("click", () => selectMuscle(rel.id, true));
+        chips.appendChild(b);
+      });
+    }
+
+    function selectMuscle(id, autoFlip = false) {
+      if (!MUSCLES[id]) return;
+      STATE.selectedId = id;
+      if (autoFlip && MUSCLES[id].view !== STATE.currentView) setView(MUSCLES[id].view);
+      updateDetailPanel(id);
+      updateHighlights();
+      renderMuscleList();
+      if (STATE.anatMode === "3d") refreshAnatHotspots();
+    }
+
+    function renderMuscleList() {
+      const q = STATE.searchQuery.trim().toLowerCase();
+      const entries = Object.entries(MUSCLES).filter(([, m]) => (STATE.activeRegion === "all" || m.region === STATE.activeRegion) && (!q || m.name.toLowerCase().includes(q) || m.latin.toLowerCase().includes(q)));
+      document.getElementById("muscleCountBadge").textContent = `${entries.length} Kas`;
+      const box = document.getElementById("muscleList"); box.innerHTML = "";
+      entries.forEach(([id, m]) => {
+        const active = id === STATE.selectedId;
+        const btn = document.createElement("button"); btn.type = "button";
+        btn.className = active ? "flex flex-col items-start rounded-xl border border-rose-500/70 bg-rose-500/20 px-3 py-2 text-left" : "flex flex-col items-start rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2 text-left hover:border-slate-600";
+        btn.innerHTML = `<span class="text-xs font-bold ${active ? "text-white" : "text-slate-200"}">${m.name}</span><span class="text-[11px] italic text-slate-400">${m.latin}</span>`;
+        btn.addEventListener("click", () => selectMuscle(id, true));
+        box.appendChild(btn);
+      });
+    }
+
+    function setGender(g) {
+      STATE.currentGender = g;
+      saveSettings();
+      document.getElementById("btnGenderMale").className = g === "male" ? "rounded-lg bg-sky-600 px-3 py-1 text-xs font-bold text-white transition" : "rounded-lg px-3 py-1 text-xs font-bold text-slate-300 transition";
+      document.getElementById("btnGenderFemale").className = g === "female" ? "rounded-lg bg-pink-600 px-3 py-1 text-xs font-bold text-white transition" : "rounded-lg px-3 py-1 text-xs font-bold text-slate-300 transition";
+      syncAnatomyVisibility();
+      updateHighlights();
+      if (simInited) buildAthlete();
+      if (anat3dInited && STATE.anatMode === "3d") loadGlbForAnatomy(g);
+    }
+    function setView(v) {
+      STATE.currentView = v;
+      document.getElementById("btnViewFront").className = v === "anterior" ? "rounded-lg bg-slate-700 px-3 py-1.5 text-xs font-bold text-white" : "rounded-lg px-3 py-1.5 text-xs font-bold text-slate-300";
+      document.getElementById("btnViewBack").className = v === "posterior" ? "rounded-lg bg-slate-700 px-3 py-1.5 text-xs font-bold text-white" : "rounded-lg px-3 py-1.5 text-xs font-bold text-slate-300";
+      syncAnatomyVisibility();
+      updateHighlights();
+    }
+
+    // ==================== ANATOMY REAL 3D VIEWER (male.glb / female.glb) ====================
+    const MUSCLE_3D_POINTS = {
+      frontalis:     [[0, 1.66, 0.08]],
+      masseter:      [[-0.055, 1.56, 0.05], [0.055, 1.56, 0.05]],
+      scm:           [[-0.04, 1.48, 0.045], [0.04, 1.48, 0.045]],
+      splenius:      [[0, 1.50, -0.05]],
+      trapezius:     [[-0.085, 1.43, -0.05], [0.085, 1.43, -0.05]],
+      deltoid:       [[-0.22, 1.37, 0.0], [0.22, 1.37, 0.0]],
+      pectoralis:    [[-0.09, 1.31, 0.115], [0.09, 1.31, 0.115]],
+      serratus:      [[-0.135, 1.18, 0.06], [0.135, 1.18, 0.06]],
+      rectus_abd:    [[-0.04, 1.10, 0.105], [0.04, 1.10, 0.105], [-0.04, 1.00, 0.10], [0.04, 1.00, 0.10]],
+      obliques:      [[-0.12, 1.06, 0.07], [0.12, 1.06, 0.07]],
+      biceps:        [[-0.255, 1.20, 0.04], [0.255, 1.20, 0.04]],
+      brachialis:    [[-0.27, 1.12, 0.03], [0.27, 1.12, 0.03]],
+      forearm_flex:  [[-0.31, 1.00, 0.03], [0.31, 1.00, 0.03]],
+      infraspinatus: [[-0.09, 1.32, -0.105], [0.09, 1.32, -0.105]],
+      teres:         [[-0.13, 1.28, -0.095], [0.13, 1.28, -0.095]],
+      latissimus:    [[-0.115, 1.17, -0.095], [0.115, 1.17, -0.095]],
+      erector:       [[-0.04, 1.05, -0.085], [0.04, 1.05, -0.085]],
+      triceps:       [[-0.255, 1.21, -0.045], [0.255, 1.21, -0.045]],
+      forearm_ext:   [[-0.315, 1.00, -0.03], [0.315, 1.00, -0.03]],
+      iliopsoas:     [[-0.08, 0.94, 0.09], [0.08, 0.94, 0.09]],
+      adductors:     [[-0.055, 0.72, 0.02], [0.055, 0.72, 0.02]],
+      sartorius:     [[-0.09, 0.74, 0.06], [0.09, 0.74, 0.06]],
+      quadriceps:    [[-0.105, 0.68, 0.095], [0.105, 0.68, 0.095]],
+      tibialis:      [[-0.095, 0.31, 0.06], [0.095, 0.31, 0.06]],
+      gluteus_med:   [[-0.125, 0.94, -0.065], [0.125, 0.94, -0.065]],
+      gluteus_max:   [[-0.085, 0.87, -0.115], [0.085, 0.87, -0.115]],
+      hamstrings:    [[-0.10, 0.66, -0.085], [0.10, 0.66, -0.085]],
+      gastrocnemius: [[-0.095, 0.35, -0.065], [0.095, 0.35, -0.065]],
+      soleus:        [[-0.095, 0.24, -0.055], [0.095, 0.24, -0.055]]
+    };
+    let anat3dInited = false, anatRenderer, anatScene, anatCamera, anatHotspots, anatYaw = 0.35, anatPitch = 0.14, anatDist = 3.2;
+    let anatModels = { male: null, female: null }, anatLoading = { male: false, female: false };
+
+    function initAnat3D() {
+      if (anat3dInited || typeof THREE === "undefined") return;
+      anat3dInited = true;
+      const c = document.getElementById("anat3dContainer");
+      const w = c.clientWidth || 360, h = c.clientHeight || 420;
+      anatScene = new THREE.Scene();
+      anatScene.background = new THREE.Color(0x050911);
+      anatCamera = new THREE.PerspectiveCamera(40, w / h, 0.1, 30);
+      anatRenderer = new THREE.WebGLRenderer({ antialias: true });
+      anatRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      anatRenderer.setSize(w, h);
+      anatRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+      anatRenderer.toneMappingExposure = 1.15;
+      c.innerHTML = ""; c.appendChild(anatRenderer.domElement);
+      anatScene.add(new THREE.HemisphereLight(0xe2e8f0, 0x0f172a, 0.95));
+      const k = new THREE.DirectionalLight(0xffffff, 1.2); k.position.set(3, 5, 4); anatScene.add(k);
+      const r = new THREE.DirectionalLight(0x38bdf8, 0.75); r.position.set(-4, 3, -3); anatScene.add(r);
+      anatScene.add(new THREE.GridHelper(8, 12, 0x1e293b, 0x0b1220));
+      anatHotspots = new THREE.Group(); anatScene.add(anatHotspots);
+      refreshAnatHotspots();
+
+      let drag = false, lx = 0, ly = 0;
+      anatRenderer.domElement.addEventListener("pointerdown", e => { drag = true; lx = e.clientX; ly = e.clientY; });
+      window.addEventListener("pointermove", e => { if (!drag) return; anatYaw -= (e.clientX - lx) * 0.012; anatPitch = Math.max(-0.2, Math.min(0.95, anatPitch + (e.clientY - ly) * 0.008)); lx = e.clientX; ly = e.clientY; });
+      window.addEventListener("pointerup", () => drag = false);
+      anatRenderer.domElement.addEventListener("wheel", e => { e.preventDefault(); anatDist = Math.max(1.8, Math.min(6.0, anatDist + e.deltaY * 0.003)); }, { passive: false });
+
+      (function loop() {
+        if (STATE.page === "anatomy" && STATE.anatMode === "3d" && anatRenderer) {
+          const t = performance.now() * 0.004;
+          const pulse = 0.88 + Math.sin(t) * 0.25;
+          anatHotspots.children.forEach(m => m.scale.setScalar(pulse));
+          anatCamera.position.set(Math.sin(anatYaw) * Math.cos(anatPitch) * anatDist, 0.95 + Math.sin(anatPitch) * anatDist, Math.cos(anatYaw) * Math.cos(anatPitch) * anatDist);
+          anatCamera.lookAt(0, 0.95, 0);
+          anatRenderer.render(anatScene, anatCamera);
+        }
+        requestAnimationFrame(loop);
+      })();
+    }
+
+    function refreshAnatHotspots() {
+      if (!anatHotspots) return;
+      while (anatHotspots.children.length) anatHotspots.remove(anatHotspots.children[0]);
+      const mat = new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.78, depthTest: false });
+      const geo = new THREE.SphereGeometry(0.042, 12, 10);
+      (MUSCLE_3D_POINTS[STATE.selectedId] || []).forEach(([x, y, z]) => {
+        const s = new THREE.Mesh(geo, mat); s.position.set(x, y, z); s.renderOrder = 999; anatHotspots.add(s);
+      });
+    }
+
+    function loadGlbForAnatomy(gender) {
+      if (!anat3dInited || typeof THREE.GLTFLoader === "undefined") return;
+      if (anatModels.male) anatModels.male.visible = (gender === "male");
+      if (anatModels.female) anatModels.female.visible = (gender === "female");
+      if (anatModels[gender] || anatLoading[gender]) return;
+      anatLoading[gender] = true;
+      const st = document.getElementById("anat3dStatus");
+      const label = gender === "female" ? "Kadın 3D" : "Erkek Anatomi 3D";
+      st.textContent = `Yükleniyor: ${label}...`;
+      new THREE.GLTFLoader().load(
+        gender === "female" ? "./models/female.glb" : "./models/male.glb",
+        (gltf) => {
+          anatLoading[gender] = false;
+          const root = gltf.scene || gltf.scenes[0];
+          const box = new THREE.Box3().setFromObject(root);
+          const sz = new THREE.Vector3(); box.getSize(sz);
+          root.scale.setScalar(1.78 / Math.max(sz.y, 0.001));
+          root.updateMatrixWorld(true);
+          const sb = new THREE.Box3().setFromObject(root);
+          const sc = new THREE.Vector3(); sb.getCenter(sc);
+          root.position.set(-sc.x, -sb.min.y, -sc.z);
+          root.visible = (STATE.currentGender === gender);
+          anatScene.add(root);
+          anatModels[gender] = root;
+          st.textContent = `✓ ${label} hazır • 360° sürükleyin`;
+        },
+        (xhr) => { if (xhr.total > 0) st.textContent = `Yükleniyor: ${label} (%${Math.min(99, Math.round((xhr.loaded / xhr.total) * 100))})`; },
+        () => { anatLoading[gender] = false; st.textContent = "3D model dosyası bulunamadı (models/ klasörünü yükleyin)"; }
+      );
+    }
+
+    // ==================== FITNESS 3D SIMULATOR (MIXAMO FBX + PROCEDURAL) ====================
+    let simInited = false, renderer, scene, camera, athlete = {}, machineGroup, autoOrbit = false;
+    let orbitYaw = 0.72, orbitPitch = 0.22, orbitDist = 4.9, repCount = 1, prevRaw = 0, animTime = 0, lastFrame = 0;
+    let mixamoPlankRoot = null, mixamoPlankMixer = null, mixamoLoading = false, mixamoFailed = false;
 
     // App-Icon-Inspired Procedural Striated Muscle Fiber PBR Textures
     function createFiberTexture(baseHex, lineHex, accentHex) {
@@ -896,89 +1259,7 @@
       return m;
     }
 
-    function initThree() {
-      if (threeInited || typeof THREE === "undefined") return;
-      threeInited = true;
-      const container = document.getElementById("threeContainer");
-      const w = container.clientWidth || 640, h = container.clientHeight || 480;
 
-      scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x050911);
-      scene.fog = new THREE.Fog(0x050911, 8.5, 21);
-
-      camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 45);
-      renderer = new THREE.WebGLRenderer({ antialias: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setSize(w, h);
-      renderer.shadowMap.enabled = true;
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.18;
-      container.innerHTML = "";
-      container.appendChild(renderer.domElement);
-
-      // Dramatic Obsidian + Cyan Rim Studio Lighting matching the app icon
-      scene.add(new THREE.HemisphereLight(0xcbd5e1, 0x090f1d, 0.72));
-      const key = new THREE.DirectionalLight(0xfff1f2, 1.35);
-      key.position.set(3.5, 6.2, 4.8);
-      key.castShadow = true;
-      scene.add(key);
-      const cyanRimL = new THREE.DirectionalLight(0x38bdf8, 0.95);
-      cyanRimL.position.set(-4.8, 3.6, -2.5);
-      scene.add(cyanRimL);
-      const amberRimR = new THREE.DirectionalLight(0xf59e0b, 0.52);
-      amberRimR.position.set(4.2, 2.2, -4.0);
-      scene.add(amberRimR);
-
-      // Minimal Dark Gym Floor
-      const grid = new THREE.GridHelper(14, 18, 0x1e293b, 0x0b1220);
-      scene.add(grid);
-      const floor = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.MeshStandardMaterial({ color: 0x060a13, roughness: 0.92 }));
-      floor.rotation.x = -Math.PI / 2;
-      floor.position.y = -0.008;
-      floor.receiveShadow = true;
-      scene.add(floor);
-
-      machineGroup = new THREE.Group();
-      scene.add(machineGroup);
-
-      buildAthlete();
-      muscleHotspotGroup = new THREE.Group();
-      scene.add(muscleHotspotGroup);
-      if (realModelMode) loadBundledModel(STATE.currentGender);
-
-      // Orbit drag & pinch zoom
-      let drag3d = false, lx = 0, ly = 0, pDist = null;
-      const dom = renderer.domElement;
-      dom.addEventListener("pointerdown", (e) => { drag3d = true; lx = e.clientX; ly = e.clientY; autoOrbit = false; document.getElementById("btnAutoOrbit").classList.remove("bg-sky-500", "text-white"); });
-      window.addEventListener("pointermove", (e) => {
-        if (!drag3d) return;
-        orbitYaw -= (e.clientX - lx) * 0.011;
-        orbitPitch = Math.max(-0.22, Math.min(1.05, orbitPitch + (e.clientY - ly) * 0.008));
-        lx = e.clientX; ly = e.clientY;
-      });
-      window.addEventListener("pointerup", () => { drag3d = false; });
-      dom.addEventListener("wheel", (e) => { e.preventDefault(); orbitDist = Math.max(2.3, Math.min(8.5, orbitDist + e.deltaY * 0.003)); }, { passive: false });
-      dom.addEventListener("touchstart", (e) => { if (e.touches.length === 2) { pDist = Math.hypot(e.touches[1].clientX - e.touches[0].clientX, e.touches[1].clientY - e.touches[0].clientY); e.preventDefault(); } }, { passive: false });
-      dom.addEventListener("touchmove", (e) => {
-        if (e.touches.length === 2 && pDist) {
-          e.preventDefault();
-          const d = Math.hypot(e.touches[1].clientX - e.touches[0].clientX, e.touches[1].clientY - e.touches[0].clientY);
-          orbitDist = Math.max(2.3, Math.min(8.5, orbitDist * (pDist / d)));
-          pDist = d;
-        }
-      }, { passive: false });
-      dom.addEventListener("touchend", () => { pDist = null; });
-
-      window.addEventListener("resize", () => {
-        if (!threeInited) return;
-        const nw = container.clientWidth || 640, nh = container.clientHeight || 480;
-        camera.aspect = nw / nh; camera.updateProjectionMatrix();
-        renderer.setSize(nw, nh);
-      });
-
-      lastFrame = performance.now();
-      requestAnimationFrame(render3dLoop);
-    }
 
     const _tmpV1 = new THREE.Vector3();
     const _tmpV2 = new THREE.Vector3();
@@ -1750,50 +2031,143 @@
       applyMuscleHighlights3D(ex, p);
     }
 
+    function initSim3D() {
+      if (simInited || typeof THREE === "undefined") return;
+      simInited = true;
+      const container = document.getElementById("threeContainer");
+      const w = container.clientWidth || 360, h = container.clientHeight || 380;
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x050911);
+      scene.fog = new THREE.Fog(0x050911, 8.5, 22);
+      camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 45);
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(w, h);
+      renderer.shadowMap.enabled = true;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.18;
+      container.innerHTML = ""; container.appendChild(renderer.domElement);
+
+      scene.add(new THREE.HemisphereLight(0xdbeafe, 0x090f1d, 0.85));
+      const key = new THREE.DirectionalLight(0xfff1f2, 1.35); key.position.set(3.5, 6.2, 4.8); key.castShadow = true; scene.add(key);
+      const cyan = new THREE.DirectionalLight(0x38bdf8, 0.9); cyan.position.set(-4.8, 3.6, -2.5); scene.add(cyan);
+      const amb = new THREE.DirectionalLight(0xf59e0b, 0.5); amb.position.set(4.2, 2.2, -4.0); scene.add(amb);
+      scene.add(new THREE.GridHelper(14, 18, 0x1e293b, 0x0b1220));
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.MeshStandardMaterial({ color: 0x060a13, roughness: 0.92 }));
+      floor.rotation.x = -Math.PI / 2; floor.position.y = -0.008; floor.receiveShadow = true; scene.add(floor);
+
+      machineGroup = new THREE.Group(); scene.add(machineGroup);
+      buildAthlete();
+
+      let drag3d = false, lx = 0, ly = 0, pDist = null;
+      const dom = renderer.domElement;
+      dom.addEventListener("pointerdown", (e) => { drag3d = true; lx = e.clientX; ly = e.clientY; autoOrbit = false; document.getElementById("btnAutoOrbit").classList.remove("bg-sky-500", "text-white"); });
+      window.addEventListener("pointermove", (e) => { if (!drag3d) return; orbitYaw -= (e.clientX - lx) * 0.011; orbitPitch = Math.max(-0.2, Math.min(1.05, orbitPitch + (e.clientY - ly) * 0.008)); lx = e.clientX; ly = e.clientY; });
+      window.addEventListener("pointerup", () => { drag3d = false; });
+      dom.addEventListener("wheel", (e) => { e.preventDefault(); orbitDist = Math.max(2.0, Math.min(8.5, orbitDist + e.deltaY * 0.003)); }, { passive: false });
+      dom.addEventListener("touchstart", (e) => { if (e.touches.length === 2) { pDist = Math.hypot(e.touches[1].clientX - e.touches[0].clientX, e.touches[1].clientY - e.touches[0].clientY); e.preventDefault(); } }, { passive: false });
+      dom.addEventListener("touchmove", (e) => {
+        if (e.touches.length === 2 && pDist) {
+          e.preventDefault();
+          const d = Math.hypot(e.touches[1].clientX - e.touches[0].clientX, e.touches[1].clientY - e.touches[0].clientY);
+          orbitDist = Math.max(2.0, Math.min(8.5, orbitDist * (pDist / d))); pDist = d;
+        }
+      }, { passive: false });
+      dom.addEventListener("touchend", () => { pDist = null; });
+      window.addEventListener("resize", resizeSim3D);
+
+      lastFrame = performance.now();
+      requestAnimationFrame(render3dLoop);
+    }
+
+    function resizeSim3D() {
+      if (!simInited) return;
+      const c = document.getElementById("threeContainer");
+      const w = c.clientWidth || 360, h = c.clientHeight || 380;
+      if (w > 0 && h > 0) {
+        camera.aspect = w / h; camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      }
+    }
+
+    function ensureMixamoPlankLoaded() {
+      if (mixamoPlankRoot || mixamoLoading || mixamoFailed) return;
+      if (typeof THREE === "undefined" || typeof THREE.FBXLoader === "undefined") { mixamoFailed = true; return; }
+      mixamoLoading = true;
+      const b = document.getElementById("mixamoStatusBanner");
+      b.textContent = "Gerçek 3D Mixamo Plank modeli yükleniyor...";
+      b.classList.remove("hidden");
+      new THREE.FBXLoader().load(
+        "./models/plank.fbx",
+        (fbx) => {
+          mixamoLoading = false;
+          // Normalize Mixamo FBX scale (~1.75m length/height)
+          const box = new THREE.Box3().setFromObject(fbx);
+          const sz = new THREE.Vector3(); box.getSize(sz);
+          const maxDim = Math.max(sz.x, sz.y, sz.z, 0.001);
+          const sc = 1.75 / maxDim;
+          fbx.scale.setScalar(sc);
+          fbx.updateMatrixWorld(true);
+          const sb = new THREE.Box3().setFromObject(fbx);
+          const ct = new THREE.Vector3(); sb.getCenter(ct);
+          fbx.position.set(-ct.x, -sb.min.y, -ct.z);
+          fbx.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+          fbx.visible = false;
+          scene.add(fbx);
+          mixamoPlankRoot = fbx;
+          if (fbx.animations && fbx.animations.length > 0) {
+            mixamoPlankMixer = new THREE.AnimationMixer(fbx);
+            const act = mixamoPlankMixer.clipAction(fbx.animations[0]);
+            act.play();
+          }
+          b.textContent = "✓ Gerçek Mixamo 66-Kemikli 3D İnsan Modeli Aktif (Plank)";
+        },
+        undefined,
+        () => {
+          mixamoLoading = false; mixamoFailed = true;
+          b.textContent = "Mixamo FBX dosyası yüklenemedi — Yerleşik 3D model aktif.";
+        }
+      );
+    }
+
     function render3dLoop(now) {
       const dt = Math.min(0.05, (now - lastFrame) / 1000);
       lastFrame = now;
-      if (STATE.stageMode === "3d" && renderer) {
+      if (STATE.page === "fitness" && STATE.fitnessTab === "simulator" && renderer) {
         if (STATE.simRunning) animTime += dt * (1.3 / STATE.speed) * 1.15;
         if (autoOrbit) orbitYaw += dt * 0.65;
         const raw = (Math.sin(animTime * 2.1 - Math.PI / 2) + 1) / 2;
         const p = raw * raw * (3 - 2 * raw);
-        if (raw < 0.08 && prevRaw >= 0.08) {
-          repCount += 1;
-          document.getElementById("hudRepBadge").textContent = `Tekrar: ${repCount}`;
-        }
+        if (raw < 0.08 && prevRaw >= 0.08) { repCount += 1; document.getElementById("hudRepBadge").textContent = `Tekrar: ${repCount}`; }
         prevRaw = raw;
-        const goingUp = Math.cos(animTime * 2.1 - Math.PI / 2) >= 0;
-        document.getElementById("hudPhaseBadge").textContent = p > 0.88 ? "Zirve Sıkıştırma" : p < 0.12 ? "Esneme" : goingUp ? "Konsantrik" : "Eksantrik";
+        const up = Math.cos(animTime * 2.1 - Math.PI / 2) >= 0;
+        document.getElementById("hudPhaseBadge").textContent = p > 0.88 ? "Zirve Sıkıştırma" : p < 0.12 ? "Esneme" : up ? "Konsantrik" : "Eksantrik";
 
-        if (customGlbRoot) {
-          if (athlete.root) athlete.root.visible = false;
-          if (machineGroup) machineGroup.visible = false;
-          if (muscleHotspotGroup) muscleHotspotGroup.visible = false;
-          if (bundledModels.male) bundledModels.male.visible = false;
-          if (bundledModels.female) bundledModels.female.visible = false;
-          if (customMixer && STATE.simRunning) {
-            customMixer.update(dt * (1.3 / STATE.speed));
-          }
-        } else if (realModelMode && bundledModels[STATE.currentGender]) {
-          if (athlete.root) athlete.root.visible = false;
-          if (machineGroup) machineGroup.visible = false;
-          if (bundledModels.male) bundledModels.male.visible = (STATE.currentGender === "male");
-          if (bundledModels.female) bundledModels.female.visible = (STATE.currentGender === "female");
-          if (muscleHotspotGroup) {
-            muscleHotspotGroup.visible = true;
-            updateMuscleHotspots3D(getCurrentExercise(), p);
+        const ex = getCurrentExercise();
+        const banner = document.getElementById("mixamoStatusBanner");
+        const useMixamo = (ex.anim === "plank");
+        if (useMixamo) {
+          ensureMixamoPlankLoaded();
+          if (mixamoPlankRoot) {
+            if (athlete.root) athlete.root.visible = false;
+            if (machineGroup) machineGroup.visible = false;
+            mixamoPlankRoot.visible = true;
+            banner.classList.remove("hidden");
+            if (mixamoPlankMixer && STATE.simRunning) mixamoPlankMixer.update(dt * (1.3 / STATE.speed));
+          } else {
+            if (athlete.root) athlete.root.visible = true;
+            if (machineGroup) machineGroup.visible = true;
+            renderMachineAndPose(ex, p);
           }
         } else {
-          if (bundledModels.male) bundledModels.male.visible = false;
-          if (bundledModels.female) bundledModels.female.visible = false;
-          if (muscleHotspotGroup) muscleHotspotGroup.visible = false;
+          banner.classList.add("hidden");
+          if (mixamoPlankRoot) mixamoPlankRoot.visible = false;
           if (athlete.root) athlete.root.visible = true;
           if (machineGroup) machineGroup.visible = true;
-          renderMachineAndPose(getCurrentExercise(), p);
+          renderMachineAndPose(ex, p);
         }
 
-        const targetY = 1.08;
+        const targetY = useMixamo && mixamoPlankRoot ? 0.45 : 0.95;
         camera.position.set(
           Math.sin(orbitYaw) * Math.cos(orbitPitch) * orbitDist,
           targetY + Math.sin(orbitPitch) * orbitDist,
@@ -1805,304 +2179,126 @@
       requestAnimationFrame(render3dLoop);
     }
 
-    // ==================== UI & STATE CONTROLLERS ====================
-    function setStageMode(mode) {
-      STATE.stageMode = mode;
-      if (mode === "anatomy") {
-        elViewerStage.classList.remove("hidden");
-        elMotionStage.classList.add("hidden"); elMotionStage.classList.remove("flex");
-        elBtnStageAnatomy.className = "rounded-md bg-rose-600 px-2.5 py-1 text-[10px] font-bold text-white transition";
-        elBtnStage3D.className = "rounded-md px-2.5 py-1 text-[10px] font-bold text-sky-300 transition hover:text-white";
-      } else {
-        elViewerStage.classList.add("hidden");
-        elMotionStage.classList.remove("hidden"); elMotionStage.classList.add("flex");
-        elBtnStage3D.className = "rounded-md bg-sky-600 px-2.5 py-1 text-[10px] font-bold text-white transition";
-        elBtnStageAnatomy.className = "rounded-md px-2.5 py-1 text-[10px] font-bold text-slate-300 transition hover:text-white";
-        const ex = getCurrentExercise();
-        document.getElementById("coachForm").textContent = ex.form;
-        document.getElementById("coachBreath").textContent = ex.breath;
-        document.getElementById("coachMistake").textContent = ex.mistake;
-        initThree();
-      }
+    function updateSimHud() {
+      const ex = getCurrentExercise();
+      const prog = getCurrentProgram();
+      document.getElementById("hudProgramBadge").textContent = STATE.overrideExId ? `${MUSCLES[STATE.selectedId]?.name || "Kas"} • 3D` : (prog ? prog.badge : "Program");
+      document.getElementById("hudStepCounter").textContent = STATE.overrideExId ? "Kas Odaklı" : `${STATE.workoutExIndex + 1} / ${prog.ids.length}`;
+      document.getElementById("hudExerciseName").textContent = ex.name;
+      document.getElementById("hudExerciseMeta").textContent = `${ex.sets} • Dinlenme: ${ex.rest}`;
+      document.getElementById("coachForm").textContent = ex.form;
+      document.getElementById("coachBreath").textContent = ex.breath;
+      document.getElementById("coachMistake").textContent = ex.mistake;
     }
 
-    function syncAnatomyVisibility() {
-      elViewAnt.classList.add("hidden"); elViewPost.classList.add("hidden");
-      elViewFemAnt.classList.add("hidden"); elViewFemPost.classList.add("hidden");
-      const isMale = STATE.currentGender === "male", isAnt = STATE.currentView === "anterior";
-      if (isMale && isAnt) elViewAnt.classList.remove("hidden");
-      else if (isMale) elViewPost.classList.remove("hidden");
-      else if (isAnt) elViewFemAnt.classList.remove("hidden");
-      else elViewFemPost.classList.remove("hidden");
-      elViewBadge.textContent = `${isMale ? "ERKEK" : "KADIN"} • ${isAnt ? "Ön Yüz (Anterior)" : "Arka Yüz (Posterior)"}`;
-    }
-
-    function setGender(g) {
-      STATE.currentGender = g;
-      elBtnMale.className = g === "male" ? "rounded-md bg-sky-600 px-2.5 py-1 text-xs font-semibold text-white shadow-sm" : "rounded-md px-2.5 py-1 text-xs font-semibold text-slate-300";
-      elBtnFemale.className = g === "female" ? "rounded-md bg-pink-600 px-2.5 py-1 text-xs font-semibold text-white shadow-sm" : "rounded-md px-2.5 py-1 text-xs font-semibold text-slate-300";
-      syncAnatomyVisibility();
-      if (threeInited) { buildAthlete(); if (realModelMode && !customGlbRoot) loadBundledModel(g); }
-      updateHighlights();
-    }
-
-    function setView(v) {
-      STATE.currentView = v;
-      elBtnFront.className = v === "anterior" ? "rounded-lg bg-rose-600 px-2.5 py-1.5 text-xs font-semibold text-white" : "rounded-lg border border-slate-700 bg-slate-800/70 px-2.5 py-1.5 text-xs font-semibold text-slate-300";
-      elBtnBack.className = v === "posterior" ? "rounded-lg bg-rose-600 px-2.5 py-1.5 text-xs font-semibold text-white" : "rounded-lg border border-slate-700 bg-slate-800/70 px-2.5 py-1.5 text-xs font-semibold text-slate-300";
-      syncAnatomyVisibility();
-      updateHighlights();
-    }
-
-    function switchTab(tab) {
-      STATE.activeTab = tab;
-      document.getElementById("panelMuscleDetail").classList.toggle("hidden", tab !== "detail");
-      document.getElementById("panelWorkouts").classList.toggle("hidden", tab !== "workouts");
-      document.getElementById("panelWorkouts").classList.toggle("flex", tab === "workouts");
-      document.getElementById("panelBuilder").classList.toggle("hidden", tab !== "builder");
-      document.getElementById("panelBuilder").classList.toggle("flex", tab === "builder");
-      document.getElementById("tabMuscleDetail").className = tab === "detail" ? "rounded-xl bg-rose-600 px-2 py-2 text-[11px] font-bold text-white shadow" : "rounded-xl px-2 py-2 text-[11px] font-bold text-slate-300";
-      document.getElementById("tabWorkouts").className = tab === "workouts" ? "rounded-xl bg-amber-500 px-2 py-2 text-[11px] font-bold text-slate-950 shadow" : "rounded-xl px-2 py-2 text-[11px] font-bold text-slate-300";
-      document.getElementById("tabBuilder").className = tab === "builder" ? "rounded-xl bg-emerald-600 px-2 py-2 text-[11px] font-bold text-white shadow" : "rounded-xl px-2 py-2 text-[11px] font-bold text-emerald-300";
-      if (tab === "workouts") { renderWorkoutPrograms(); renderExercises(); }
-      if (tab === "builder") { renderLibRegions(); renderLibrary(); renderDraft(); }
-    }
-
-    function updateHighlights() {
-      document.querySelectorAll(".muscle-group").forEach(el => el.classList.remove("selected", "related", "dimmed", "contracting", "workout-primary", "workout-secondary", "secondary-contract"));
-      if (STATE.workoutSimActive) {
-        const ex = getCurrentExercise();
-        const pSet = new Set(ex.primary || []), sSet = new Set(ex.secondary || []);
-        document.querySelectorAll(".muscle-group").forEach(el => {
-          const id = el.dataset.muscle;
-          if (pSet.has(id)) { el.classList.add("workout-primary"); if (STATE.simRunning) el.classList.add("contracting"); }
-          else if (sSet.has(id)) { el.classList.add("workout-secondary"); if (STATE.simRunning) el.classList.add("secondary-contract"); }
-          else el.classList.add("dimmed");
-        });
-        return;
-      }
-      if (STATE.quizMode) {
-        document.querySelectorAll(".muscle-group").forEach(el => {
-          const m = MUSCLES[el.dataset.muscle];
-          if (STATE.activeRegion !== "all" && m && m.region !== STATE.activeRegion) el.classList.add("dimmed");
-        });
-        return;
-      }
-      const sel = MUSCLES[STATE.selectedId];
-      const relSet = new Set((sel?.related || []).map(r => r.id));
-      document.querySelectorAll(".muscle-group").forEach(el => {
-        const id = el.dataset.muscle, m = MUSCLES[id];
-        if (id === STATE.selectedId) { el.classList.add("selected"); if (STATE.simRunning) el.classList.add("contracting"); }
-        else if (relSet.has(id)) el.classList.add("related");
-        else if (STATE.activeRegion !== "all" && m && m.region !== STATE.activeRegion) el.classList.add("dimmed");
-      });
-    }
-
-    function updateDetailPanel(id) {
-      const m = MUSCLES[id]; if (!m) return;
-      document.getElementById("infoRegionBadge").textContent = m.regionLabel;
-      document.getElementById("infoViewBadge").textContent = m.viewLabel;
-      document.getElementById("infoTitle").textContent = m.name;
-      document.getElementById("infoLatin").textContent = m.latin;
-      document.getElementById("infoLocation").textContent = m.location;
-      document.getElementById("infoFunction").textContent = m.function;
-      document.getElementById("infoOrigin").textContent = m.origin;
-      document.getElementById("infoInsertion").textContent = m.insertion;
-      const chips = document.getElementById("infoRelatedChips"); chips.innerHTML = "";
-      (m.related || []).forEach(rel => {
-        const t = MUSCLES[rel.id]; if (!t) return;
-        const b = document.createElement("button"); b.type = "button";
-        b.className = rel.role === "Antagonist" ? "rounded-full border border-rose-500/40 bg-rose-500/15 px-2.5 py-1 text-[11px] text-rose-200" : "rounded-full border border-sky-500/40 bg-sky-500/15 px-2.5 py-1 text-[11px] text-sky-200";
-        b.textContent = `${t.name} • ${rel.role}`;
-        b.addEventListener("click", () => selectMuscle(rel.id, true));
-        chips.appendChild(b);
-      });
-    }
-
-    function selectMuscle(id, autoFlip = false) {
-      if (!MUSCLES[id]) return;
-      stopWorkoutSim(); setStageMode("anatomy");
-      STATE.selectedId = id;
-      if (autoFlip && MUSCLES[id].view !== STATE.currentView) setView(MUSCLES[id].view);
-      updateDetailPanel(id); updateHighlights(); renderMuscleList();
-      if (STATE.activeTab !== "detail") switchTab("detail");
-    }
-
-    function renderMuscleList() {
-      const q = STATE.searchQuery.trim().toLowerCase();
-      const entries = Object.entries(MUSCLES).filter(([, m]) => (STATE.activeRegion === "all" || m.region === STATE.activeRegion) && (!q || m.name.toLowerCase().includes(q) || m.latin.toLowerCase().includes(q)));
-      document.getElementById("muscleCountBadge").textContent = `${entries.length} Kas`;
-      const box = document.getElementById("muscleList"); box.innerHTML = "";
-      entries.forEach(([id, m]) => {
-        const active = id === STATE.selectedId && !STATE.workoutSimActive;
-        const btn = document.createElement("button"); btn.type = "button";
-        btn.className = active ? "flex flex-col items-start rounded-xl border border-rose-500/70 bg-rose-500/20 px-3 py-2 text-left" : "flex flex-col items-start rounded-xl border border-slate-800 bg-slate-900/60 px-3 py-2 text-left hover:border-slate-600";
-        btn.innerHTML = `<span class="text-xs font-semibold ${active ? "text-white" : "text-slate-200"}">${m.name}</span><span class="text-[10px] italic text-slate-400">${m.latin}</span>`;
-        btn.addEventListener("click", () => selectMuscle(id, true));
-        box.appendChild(btn);
-      });
-    }
-
+    // ==================== PROGRAMS & BUILDER ====================
     function renderWorkoutPrograms() {
-      const box = document.getElementById("programCards"); box.innerHTML = "";
-      const list = getAllProgramsInCat(STATE.workoutCat);
-      if (list.length === 0) {
-        box.innerHTML = `<div class="col-span-full rounded-xl border border-dashed border-slate-700 p-4 text-center text-xs text-slate-400">Henüz kayıtlı programınız yok. <b>+ Programım</b> sekmesinden ilk programınızı oluşturun!</div>`;
+      const list = getAllProgramsForCat(STATE.workoutCat);
+      const box = document.getElementById("programSelectorList"); box.innerHTML = "";
+      if (STATE.workoutCat === "custom" && list.length === 0) {
+        box.innerHTML = `<div class="rounded-2xl border border-dashed border-slate-700 p-4 text-center text-xs text-slate-400">Henüz kayıtlı özel programınız yok. <b>+ Programım</b> sekmesinden oluşturabilirsiniz.</div>`;
         return;
       }
-      if (!list.some(p => p.id === STATE.workoutProgramId)) STATE.workoutProgramId = list[0].id;
+      if (!list.find(p => p.id === STATE.workoutProgramId) && list[0]) STATE.workoutProgramId = list[0].id;
       list.forEach(p => {
         const active = p.id === STATE.workoutProgramId;
-        const btn = document.createElement("button"); btn.type = "button";
-        btn.className = active ? "rounded-xl border border-amber-400/70 bg-amber-500/15 p-3 text-left" : "rounded-xl border border-slate-800 bg-slate-900/70 p-3 text-left hover:border-slate-600";
-        btn.innerHTML = `<span class="rounded bg-slate-800 px-1.5 py-0.5 text-[9px] font-bold uppercase ${active ? "text-amber-300" : "text-slate-400"}">${p.badge}</span><p class="mt-1.5 text-xs font-bold text-white">${p.title}</p><p class="mt-0.5 text-[10px] text-slate-400">${p.ids.length} hareket</p>`;
-        btn.addEventListener("click", () => { STATE.workoutProgramId = p.id; STATE.workoutExIndex = 0; renderWorkoutPrograms(); renderExercises(); if (STATE.workoutSimActive) activateWorkoutExercise(0, false); });
-        box.appendChild(btn);
+        const b = document.createElement("button"); b.type = "button";
+        b.className = active ? "rounded-2xl border border-amber-500/80 bg-amber-500/15 p-3.5 text-left" : "rounded-2xl border border-slate-800 bg-slate-900/70 p-3.5 text-left hover:border-slate-600";
+        b.innerHTML = `<span class="text-[10px] font-bold uppercase tracking-wider text-amber-400">${p.badge}</span><p class="mt-0.5 text-sm font-extrabold text-white">${p.title}</p><p class="mt-0.5 text-xs text-slate-400">${p.ids.length} hareket</p>`;
+        b.addEventListener("click", () => { STATE.workoutProgramId = p.id; STATE.workoutExIndex = 0; renderWorkoutPrograms(); renderExercises(); });
+        box.appendChild(b);
       });
     }
 
     function renderExercises() {
-      const prog = getCurrentProgram();
-      document.getElementById("selectedProgramTitle").textContent = prog.title;
-      document.getElementById("selectedProgramDesc").textContent = prog.desc || `${prog.ids.length} seçili hareket`;
-      const isCustom = STATE.customPrograms.some(p => p.id === prog.id);
-      document.getElementById("btnDeleteCustomProg").classList.toggle("hidden", !isCustom);
-      const list = document.getElementById("exerciseList"); list.innerHTML = "";
+      const list = getAllProgramsForCat(STATE.workoutCat);
+      const prog = list.find(p => p.id === STATE.workoutProgramId) || list[0];
+      const box = document.getElementById("programExerciseList"); box.innerHTML = "";
+      const delBtn = document.getElementById("btnDeleteCustomProg");
+      delBtn.classList.toggle("hidden", STATE.workoutCat !== "custom" || !prog);
+      if (!prog) {
+        document.getElementById("activeProgTitle").textContent = "Program Seçin";
+        document.getElementById("activeProgDesc").textContent = "";
+        return;
+      }
+      document.getElementById("activeProgTitle").textContent = prog.title;
+      document.getElementById("activeProgDesc").textContent = prog.desc;
       prog.ids.forEach((exId, idx) => {
         const ex = EXERCISE_LIBRARY[exId]; if (!ex) return;
-        const isCurrent = STATE.workoutSimActive && STATE.workoutExIndex === idx;
-        const card = document.createElement("div");
-        card.className = isCurrent ? "cursor-pointer rounded-xl border border-sky-400/80 bg-gradient-to-r from-sky-500/20 to-rose-500/10 p-3" : "cursor-pointer rounded-xl border border-slate-800 bg-slate-900/65 p-3 hover:border-sky-500/50";
-        const pTags = ex.primary.map(id => `<span class="rounded-full bg-rose-500/25 px-2 py-0.5 text-[10px] text-rose-200">${MUSCLES[id]?.name || id}</span>`).join("");
-        const sTags = ex.secondary.map(id => `<span class="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] text-amber-200">${MUSCLES[id]?.name || id}</span>`).join("");
-        card.innerHTML = `<div class="flex items-start justify-between gap-2"><div><p class="text-xs font-bold text-white">${idx + 1}. ${ex.name}</p><p class="mt-0.5 text-[10px] text-slate-400">${ex.region} • Set: <b class="text-slate-200">${ex.sets}</b> • ${ex.rest}</p></div><span class="shrink-0 rounded-lg bg-slate-800 px-2 py-1 text-[10px] font-semibold text-sky-300">${isCurrent ? "● 3D Canlı" : "▶ 3D Göster"}</span></div><div class="mt-2 flex flex-wrap gap-1">${pTags}${sTags}</div>`;
-        card.addEventListener("click", () => { STATE.workoutPlaying = false; clearWorkoutInterval(); repCount = 1; activateWorkoutExercise(idx, false); });
-        list.appendChild(card);
+        const row = document.createElement("button"); row.type = "button";
+        row.className = "flex w-full items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-950/70 px-3.5 py-3 text-left transition hover:border-sky-500/60";
+        row.innerHTML = `<div class="min-w-0"><p class="truncate text-sm font-bold text-white">${idx + 1}. ${ex.name}</p><p class="text-xs text-slate-400">${ex.region} • ${ex.sets} • ${ex.rest}</p></div><span class="shrink-0 rounded-xl bg-sky-600/20 px-2.5 py-1 text-[11px] font-bold text-sky-300">3D ▶</span>`;
+        row.addEventListener("click", () => activateWorkoutExercise(idx, false));
+        box.appendChild(row);
       });
     }
 
-    // ==================== CUSTOM PROGRAM BUILDER ====================
+    function clearWorkoutInterval() { if (STATE.workoutTimer) { clearInterval(STATE.workoutTimer); STATE.workoutTimer = null; } }
+    function activateWorkoutExercise(idx, autoplay) {
+      STATE.overrideExId = null;
+      animTime = 0; repCount = 1;
+      const prog = getCurrentProgram(); if (!prog || !prog.ids.length) return;
+      STATE.workoutSimActive = true;
+      STATE.workoutExIndex = (idx + prog.ids.length) % prog.ids.length;
+      document.getElementById("hudRepBadge").textContent = "Tekrar: 1";
+      document.getElementById("btnHudPlay").textContent = autoplay ? "⏸ Dur" : "▶ Oto";
+      navigate("fitness");
+      switchFitnessTab("simulator");
+      updateSimHud();
+      if (autoplay) startAutoplay();
+    }
+    function startAutoplay() {
+      clearWorkoutInterval(); STATE.workoutPlaying = true;
+      document.getElementById("btnHudPlay").textContent = "⏸ Dur";
+      STATE.workoutTimer = setInterval(() => activateWorkoutExercise(STATE.workoutExIndex + 1, false), 7000);
+    }
+
     function renderLibRegions() {
-      const box = document.getElementById("libRegionFilter"); box.innerHTML = "";
+      const box = document.getElementById("libRegionFilters"); box.innerHTML = "";
       LIB_REGIONS.forEach(r => {
-        const active = r === STATE.libRegion;
+        const act = STATE.libRegion === r;
         const b = document.createElement("button"); b.type = "button";
-        b.className = active ? "rounded-full bg-sky-500/25 px-2.5 py-1 text-[10px] font-bold text-sky-200 ring-1 ring-sky-400/50" : "rounded-full bg-slate-800 px-2.5 py-1 text-[10px] text-slate-300 hover:bg-slate-700";
+        b.className = act ? "shrink-0 rounded-full bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white" : "shrink-0 rounded-full bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300";
         b.textContent = r;
         b.addEventListener("click", () => { STATE.libRegion = r; renderLibRegions(); renderLibrary(); });
         box.appendChild(b);
       });
     }
-
     function renderDraft() {
+      document.getElementById("draftCountBadge").textContent = `${STATE.draftIds.length} hareket`;
       const box = document.getElementById("draftList"); box.innerHTML = "";
-      document.getElementById("draftCount").textContent = `${STATE.draftIds.length} hareket`;
-      if (STATE.draftIds.length === 0) {
-        box.innerHTML = `<p class="py-2 text-center text-[11px] text-slate-500">Aşağıdan hareket ekleyin.</p>`;
-        return;
-      }
-      STATE.draftIds.forEach((id, idx) => {
+      STATE.draftIds.forEach((id, i) => {
         const ex = EXERCISE_LIBRARY[id]; if (!ex) return;
         const row = document.createElement("div");
-        row.className = "flex items-center justify-between gap-2 rounded-lg bg-slate-900 px-2.5 py-1.5 text-[11px]";
-        row.innerHTML = `<span class="truncate text-white"><b>${idx + 1}.</b> ${ex.name} <span class="text-slate-400">(${ex.region})</span></span><button type="button" class="text-rose-400 hover:text-rose-300">Kaldır</button>`;
-        row.querySelector("button").addEventListener("click", () => { STATE.draftIds.splice(idx, 1); renderDraft(); });
+        row.className = "flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2";
+        row.innerHTML = `<span class="text-xs font-bold text-white">${i + 1}. ${ex.name}</span><button type="button" class="text-xs font-bold text-rose-400">Kaldır</button>`;
+        row.querySelector("button").addEventListener("click", () => { STATE.draftIds.splice(i, 1); renderDraft(); renderLibrary(); });
         box.appendChild(row);
       });
     }
-
     function renderLibrary() {
       const q = STATE.libSearch.trim().toLowerCase();
       const box = document.getElementById("libraryList"); box.innerHTML = "";
-      Object.entries(EXERCISE_LIBRARY).filter(([, ex]) => {
-        const matchR = STATE.libRegion === "Tümü" || ex.region === STATE.libRegion;
-        const matchQ = !q || ex.name.toLowerCase().includes(q) || ex.region.toLowerCase().includes(q);
-        return matchR && matchQ;
-      }).forEach(([id, ex]) => {
+      Object.entries(EXERCISE_LIBRARY).filter(([, ex]) => (STATE.libRegion === "Tümü" || ex.region === STATE.libRegion) && (!q || ex.name.toLowerCase().includes(q) || ex.region.toLowerCase().includes(q))).forEach(([id, ex]) => {
         const added = STATE.draftIds.includes(id);
         const row = document.createElement("div");
-        row.className = "flex items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900/70 px-3 py-2";
-        row.innerHTML = `<div class="min-w-0"><p class="truncate text-xs font-semibold text-white">${ex.name}</p><p class="text-[10px] text-slate-400">${ex.region} • ${ex.sets}</p></div><button type="button" class="shrink-0 rounded-lg ${added ? "bg-emerald-600/30 text-emerald-300" : "bg-sky-600 text-white hover:bg-sky-500"} px-2.5 py-1 text-[10px] font-bold">${added ? "✓ Eklendi" : "+ Ekle"}</button>`;
-        row.querySelector("button").addEventListener("click", () => {
-          if (!added) STATE.draftIds.push(id);
-          renderDraft(); renderLibrary();
-        });
+        row.className = "flex items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2.5";
+        row.innerHTML = `<div class="min-w-0"><p class="truncate text-xs font-bold text-white">${ex.name}</p><p class="text-[11px] text-slate-400">${ex.region} • ${ex.sets}</p></div><button type="button" class="shrink-0 rounded-lg ${added ? "bg-emerald-600/30 text-emerald-300" : "bg-sky-600 text-white"} px-3 py-1.5 text-[11px] font-bold">${added ? "✓ Eklendi" : "+ Ekle"}</button>`;
+        row.querySelector("button").addEventListener("click", () => { if (!added) STATE.draftIds.push(id); renderDraft(); renderLibrary(); });
         box.appendChild(row);
       });
     }
 
-    document.getElementById("btnSaveProgram").addEventListener("click", () => {
-      const name = document.getElementById("builderProgName").value.trim();
-      if (!name) { showToast("Lütfen programınıza bir isim verin!"); return; }
-      if (STATE.draftIds.length === 0) { showToast("En az 1 hareket eklemelisiniz!"); return; }
-      const newProg = { id: "custom_" + Date.now(), badge: "Özel Program", title: name, desc: `Sizin oluşturduğunuz ${STATE.draftIds.length} hareketli program.`, ids: [...STATE.draftIds] };
-      STATE.customPrograms.unshift(newProg);
-      saveCustomPrograms(STATE.customPrograms);
-      STATE.workoutCat = "custom";
-      STATE.workoutProgramId = newProg.id;
-      document.getElementById("builderProgName").value = "";
-      document.querySelectorAll(".wcat-btn").forEach(b => b.className = b.dataset.wcat === "custom" ? "wcat-btn rounded-lg bg-emerald-600 px-1.5 py-1.5 text-[10px] font-bold text-white" : "wcat-btn rounded-lg px-1.5 py-1.5 text-[10px] font-bold text-slate-300");
-      switchTab("workouts");
-      showToast(`"${name}" programı kaydedildi!`);
-    });
-
-    document.getElementById("btnDeleteCustomProg").addEventListener("click", () => {
-      STATE.customPrograms = STATE.customPrograms.filter(p => p.id !== STATE.workoutProgramId);
-      saveCustomPrograms(STATE.customPrograms);
-      renderWorkoutPrograms(); renderExercises();
-      showToast("Program silindi.");
-    });
-
-    function clearWorkoutInterval() { if (STATE.workoutTimer) { clearInterval(STATE.workoutTimer); STATE.workoutTimer = null; } }
-    function activateWorkoutExercise(index, autoAdvance) {
-      if (STATE.quizMode) toggleQuizMode(false);
-      STATE.overrideExId = null;
-      animTime = 0;
-      repCount = 1;
-      const prog = getCurrentProgram();
-      if (!prog || !prog.ids.length) return;
-      STATE.workoutSimActive = true;
-      STATE.workoutExIndex = (index + prog.ids.length) % prog.ids.length;
-      const ex = getCurrentExercise();
-      elWorkoutHud.classList.remove("hidden");
-      document.getElementById("hudProgramBadge").textContent = prog.badge;
-      document.getElementById("hudStepCounter").textContent = `${STATE.workoutExIndex + 1} / ${prog.ids.length}`;
-      document.getElementById("hudExerciseName").textContent = ex.name;
-      document.getElementById("hudExerciseMeta").textContent = `${ex.sets} • Dinlenme: ${ex.rest}`;
-      document.getElementById("btnHudPlay").textContent = STATE.workoutPlaying ? "⏸ Duraklat" : "▶ Otomatik";
-      document.getElementById("coachForm").textContent = ex.form;
-      document.getElementById("coachBreath").textContent = ex.breath;
-      document.getElementById("coachMistake").textContent = ex.mistake;
-      if (!STATE.simRunning) toggleSimulation();
-      updateHighlights();
-      set3DRealMode(false);
-      setStageMode("3d");
-      renderExercises();
-      if (autoAdvance) startWorkoutAutoplay();
-    }
-    function startWorkoutAutoplay() {
-      clearWorkoutInterval(); STATE.workoutPlaying = true;
-      document.getElementById("btnHudPlay").textContent = "⏸ Duraklat";
-      STATE.workoutTimer = setInterval(() => { activateWorkoutExercise(STATE.workoutExIndex + 1, false); }, 7000);
-    }
-    function stopWorkoutSim() { clearWorkoutInterval(); STATE.overrideExId = null; STATE.workoutSimActive = false; STATE.workoutPlaying = false; elWorkoutHud.classList.add("hidden"); updateHighlights(); if (STATE.activeTab === "workouts") renderExercises(); }
-
-    function toggleSimulation() {
-      STATE.simRunning = !STATE.simRunning;
-      document.getElementById("simDot").className = STATE.simRunning ? "h-2 w-2 rounded-full bg-rose-400 animate-pulse" : "h-2 w-2 rounded-full bg-slate-500";
-      document.getElementById("simLabel").textContent = STATE.simRunning ? "Kasılma: Açık" : "Kasılma: Durduruldu";
-      updateHighlights();
-    }
-
-    function clearQuizClasses() { document.querySelectorAll(".muscle-group").forEach(el => el.classList.remove("quiz-correct", "quiz-wrong")); }
+    // ==================== QUIZ ====================
+    function clearQuizClasses() { document.querySelectorAll(".muscle-group").forEach(e => e.classList.remove("quiz-correct", "quiz-wrong")); }
     function startQuizQuestion() {
       clearQuizClasses(); STATE.quizLocked = false;
       const keys = Object.keys(MUSCLES); STATE.quizTargetId = keys[Math.floor(Math.random() * keys.length)];
       const t = MUSCLES[STATE.quizTargetId];
-      document.getElementById("quizPrompt").textContent = `Vücut üzerinde "${t.name}" (${t.latin}) kasını bulun ve tıklayın.`;
+      document.getElementById("quizPrompt").textContent = `Harita üzerinde "${t.name}" (${t.latin}) kasını bulup tıklayın.`;
       document.getElementById("quizFeedback").textContent = "";
       if (t.view !== STATE.currentView) setView(t.view);
-      setStageMode("anatomy"); updateHighlights();
+      updateHighlights();
     }
     function handleQuizClick(id) {
       if (STATE.quizLocked) return; STATE.quizLocked = true; STATE.quizTotal += 1;
@@ -2119,347 +2315,121 @@
       }
       document.getElementById("quizScore").textContent = `${STATE.quizScore} / ${STATE.quizTotal}`;
     }
-    function toggleQuizMode(enable) {
-      if (enable && STATE.workoutSimActive) stopWorkoutSim();
-      STATE.quizMode = enable; clearQuizClasses();
-      document.getElementById("quizBanner").classList.toggle("hidden", !enable);
-      if (enable) { STATE.quizScore = 0; STATE.quizTotal = 0; document.getElementById("quizScore").textContent = "0 / 0"; startQuizQuestion(); }
-      else updateHighlights();
+    function setQuizMode(on) {
+      STATE.quizMode = on; clearQuizClasses();
+      document.getElementById("quizBanner").classList.toggle("hidden", !on);
+      if (on) {
+        STATE.quizScore = 0; STATE.quizTotal = 0;
+        document.getElementById("quizScore").textContent = "0 / 0";
+        STATE.anatMode = "2d"; syncAnatModeUI();
+        navigate("anatomy"); startQuizQuestion();
+      } else updateHighlights();
     }
 
-    // Bindings
-    elBtnMale.addEventListener("click", () => setGender("male"));
-    elBtnFemale.addEventListener("click", () => setGender("female"));
-    elBtnFront.addEventListener("click", () => setView("anterior"));
-    elBtnBack.addEventListener("click", () => setView("posterior"));
-    document.getElementById("btnToggleSim").addEventListener("click", toggleSimulation);
-    elBtnStageAnatomy.addEventListener("click", () => setStageMode("anatomy"));
-    elBtnStage3D.addEventListener("click", () => {
-      if (!STATE.workoutSimActive && STATE.selectedId) {
-        const matchedExId = getExerciseForMuscle(STATE.selectedId);
-        STATE.overrideExId = matchedExId;
-        repCount = 1;
-        animTime = 0;
-        const ex = EXERCISE_LIBRARY[matchedExId];
-        const m = MUSCLES[STATE.selectedId];
-        if (ex) {
-          elWorkoutHud.classList.remove("hidden");
-          document.getElementById("hudProgramBadge").textContent = m ? `${m.name} • 3D` : "3D Simülatör";
-          document.getElementById("hudStepCounter").textContent = "Kas Odaklı";
-          document.getElementById("hudExerciseName").textContent = ex.name;
-          document.getElementById("hudExerciseMeta").textContent = `${ex.sets || "3 × 10–12"} • Dinlenme: ${ex.rest || "60–90 sn"}`;
-          document.getElementById("hudRepBadge").textContent = "Tekrar: 1";
-        }
-      }
-      setStageMode("3d");
-    });
-    document.getElementById("tabMuscleDetail").addEventListener("click", () => switchTab("detail"));
-    document.getElementById("tabWorkouts").addEventListener("click", () => switchTab("workouts"));
-    document.getElementById("tabBuilder").addEventListener("click", () => switchTab("builder"));
-    document.getElementById("btnHeaderWorkouts").addEventListener("click", () => { switchTab("workouts"); });
-    document.getElementById("btnFlipToMuscle").addEventListener("click", () => { const m = MUSCLES[STATE.selectedId]; if (m) { stopWorkoutSim(); setStageMode("anatomy"); setView(m.view); } });
-    document.getElementById("btnQuizMode").addEventListener("click", () => toggleQuizMode(!STATE.quizMode));
-    document.getElementById("btnQuizNext").addEventListener("click", startQuizQuestion);
-    document.getElementById("btnQuizExit").addEventListener("click", () => toggleQuizMode(false));
-
-    document.querySelectorAll(".cam-btn").forEach(b => {
-      b.addEventListener("click", () => {
-        autoOrbit = false;
-        const a = b.dataset.angle;
-        if (a === "front") { orbitYaw = 0; orbitPitch = 0.16; }
-        else if (a === "side") { orbitYaw = Math.PI / 2; orbitPitch = 0.16; }
-        else if (a === "back") { orbitYaw = Math.PI; orbitPitch = 0.18; }
-        else { orbitYaw = 0.72; orbitPitch = 0.24; }
-        document.querySelectorAll(".cam-btn").forEach(x => x.className = "cam-btn rounded-lg px-2 py-1 text-[10px] font-bold text-slate-300 hover:text-white");
-        b.className = "cam-btn rounded-lg bg-sky-600 px-2 py-1 text-[10px] font-bold text-white";
-      });
-    });
-
-
-    // ==================== BUNDLED REAL MALE / FEMALE .GLB MODELS ====================
-    const MUSCLE_3D_POINTS = {
-      frontalis:     [[0, 1.66, 0.08]],
-      masseter:      [[-0.055, 1.56, 0.05], [0.055, 1.56, 0.05]],
-      scm:           [[-0.04, 1.48, 0.045], [0.04, 1.48, 0.045]],
-      splenius:      [[0, 1.50, -0.05]],
-      trapezius:     [[-0.085, 1.43, -0.05], [0.085, 1.43, -0.05]],
-      deltoid:       [[-0.22, 1.37, 0.0], [0.22, 1.37, 0.0]],
-      pectoralis:    [[-0.09, 1.31, 0.115], [0.09, 1.31, 0.115]],
-      serratus:      [[-0.135, 1.18, 0.06], [0.135, 1.18, 0.06]],
-      rectus_abd:    [[-0.04, 1.10, 0.105], [0.04, 1.10, 0.105], [-0.04, 1.00, 0.10], [0.04, 1.00, 0.10]],
-      obliques:      [[-0.12, 1.06, 0.07], [0.12, 1.06, 0.07]],
-      biceps:        [[-0.255, 1.20, 0.04], [0.255, 1.20, 0.04]],
-      brachialis:    [[-0.27, 1.12, 0.03], [0.27, 1.12, 0.03]],
-      forearm_flex:  [[-0.31, 1.00, 0.03], [0.31, 1.00, 0.03]],
-      infraspinatus: [[-0.09, 1.32, -0.105], [0.09, 1.32, -0.105]],
-      teres:         [[-0.13, 1.28, -0.095], [0.13, 1.28, -0.095]],
-      latissimus:    [[-0.115, 1.17, -0.095], [0.115, 1.17, -0.095]],
-      erector:       [[-0.04, 1.05, -0.085], [0.04, 1.05, -0.085]],
-      triceps:       [[-0.255, 1.21, -0.045], [0.255, 1.21, -0.045]],
-      forearm_ext:   [[-0.315, 1.00, -0.03], [0.315, 1.00, -0.03]],
-      iliopsoas:     [[-0.08, 0.94, 0.09], [0.08, 0.94, 0.09]],
-      adductors:     [[-0.055, 0.72, 0.02], [0.055, 0.72, 0.02]],
-      sartorius:     [[-0.09, 0.74, 0.06], [0.09, 0.74, 0.06]],
-      quadriceps:    [[-0.105, 0.68, 0.095], [0.105, 0.68, 0.095]],
-      tibialis:      [[-0.095, 0.31, 0.06], [0.095, 0.31, 0.06]],
-      gluteus_med:   [[-0.125, 0.94, -0.065], [0.125, 0.94, -0.065]],
-      gluteus_max:   [[-0.085, 0.87, -0.115], [0.085, 0.87, -0.115]],
-      hamstrings:    [[-0.10, 0.66, -0.085], [0.10, 0.66, -0.085]],
-      gastrocnemius: [[-0.095, 0.35, -0.065], [0.095, 0.35, -0.065]],
-      soleus:        [[-0.095, 0.24, -0.055], [0.095, 0.24, -0.055]]
-    };
-
-    const matGlowPrimary = new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.72, depthTest: false });
-    const matGlowSecondary = new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.58, depthTest: false });
-    const _hotspotGeo = new THREE.SphereGeometry(0.042, 12, 10);
-    let _lastHotspotKey = "";
-
-    function updateMuscleHotspots3D(ex, p) {
-      if (!muscleHotspotGroup) return;
-      const key = STATE.workoutSimActive || STATE.overrideExId
-        ? `ex:${ex.name}:${STATE.currentGender}`
-        : `m:${STATE.selectedId}:${STATE.currentGender}`;
-      if (key !== _lastHotspotKey) {
-        _lastHotspotKey = key;
-        while (muscleHotspotGroup.children.length) muscleHotspotGroup.remove(muscleHotspotGroup.children[0]);
-        const pList = (STATE.workoutSimActive || STATE.overrideExId) ? (ex.primary || []) : [STATE.selectedId];
-        const sList = (STATE.workoutSimActive || STATE.overrideExId) ? (ex.secondary || []) : [];
-        const addMarkers = (ids, mat) => {
-          ids.forEach(id => {
-            (MUSCLE_3D_POINTS[id] || []).forEach(([x, y, z]) => {
-              const s = new THREE.Mesh(_hotspotGeo, mat);
-              s.position.set(x, y, z);
-              s.renderOrder = 999;
-              muscleHotspotGroup.add(s);
-            });
-          });
-        };
-        addMarkers(pList, matGlowPrimary);
-        addMarkers(sList, matGlowSecondary);
-      }
-      const pulse = 0.88 + 0.34 * p;
-      muscleHotspotGroup.children.forEach(c => c.scale.setScalar(pulse));
+    function syncAnatModeUI() {
+      const is2d = STATE.anatMode === "2d";
+      document.getElementById("viewerStage").classList.toggle("hidden", !is2d);
+      document.getElementById("anat2dBottomBar").classList.toggle("hidden", !is2d);
+      document.getElementById("anat2dViewBtns").classList.toggle("hidden", !is2d);
+      document.getElementById("anat3dStage").classList.toggle("hidden", is2d);
+      document.getElementById("btnAnatMode2D").className = is2d ? "rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-bold text-white" : "rounded-lg px-3 py-1.5 text-xs font-bold text-slate-300";
+      document.getElementById("btnAnatMode3D").className = !is2d ? "rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-bold text-white" : "rounded-lg px-3 py-1.5 text-xs font-bold text-slate-300";
+      if (!is2d) { initAnat3D(); loadGlbForAnatomy(STATE.currentGender); refreshAnatHotspots(); }
     }
 
-    function set3DRealMode(enabled) {
-      realModelMode = enabled;
-      const bReal = document.getElementById("btnRealModelMode");
-      const bSim = document.getElementById("btnMotionSimMode");
-      if (enabled) {
-        bReal.className = "rounded-lg bg-rose-600 px-2 py-1 text-[10px] font-bold text-white transition hover:bg-rose-500";
-        bSim.className = "rounded-lg px-2 py-1 text-[10px] font-bold text-slate-300 transition hover:text-white";
-        clearCustomGlb();
-        if (threeInited) loadBundledModel(STATE.currentGender);
-      } else {
-        bSim.className = "rounded-lg bg-sky-600 px-2 py-1 text-[10px] font-bold text-white transition hover:bg-sky-500";
-        bReal.className = "rounded-lg px-2 py-1 text-[10px] font-bold text-slate-300 transition hover:text-white";
-      }
-    }
+    // ==================== EVENT BINDINGS ====================
+    document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => navigate(b.dataset.nav)));
+    document.getElementById("btnGenderMale").addEventListener("click", () => setGender("male"));
+    document.getElementById("btnGenderFemale").addEventListener("click", () => setGender("female"));
+    document.getElementById("btnViewFront").addEventListener("click", () => setView("anterior"));
+    document.getElementById("btnViewBack").addEventListener("click", () => setView("posterior"));
+    document.getElementById("btnAnatMode2D").addEventListener("click", () => { STATE.anatMode = "2d"; syncAnatModeUI(); });
+    document.getElementById("btnAnatMode3D").addEventListener("click", () => { STATE.anatMode = "3d"; syncAnatModeUI(); });
 
-    function loadBundledModel(gender) {
-      if (bundledModels[gender] || bundledLoading[gender]) return;
-      if (typeof THREE === "undefined" || typeof THREE.GLTFLoader === "undefined") return;
-      bundledLoading[gender] = true;
-      const url = gender === "female" ? "./models/female.glb" : "./models/male.glb";
-      const label = gender === "female" ? "Kadın 3D Model" : "Erkek Anatomi 3D";
-      const statusEl = document.getElementById("glbStatusBadge");
-      statusEl.textContent = `Yükleniyor: ${label}...`;
-      statusEl.classList.remove("hidden");
+    // Home quick actions
+    document.getElementById("homeBtnStartSim").addEventListener("click", () => { navigate("fitness"); switchFitnessTab("simulator"); });
+    document.getElementById("homeBtnOpenAnatomy").addEventListener("click", () => navigate("anatomy"));
+    document.getElementById("homeBtnMixamoPlank").addEventListener("click", () => {
+      STATE.overrideExId = "plank";
+      animTime = 0; repCount = 1;
+      navigate("fitness"); switchFitnessTab("simulator"); updateSimHud();
+    });
+    document.getElementById("homeBtnBuildProg").addEventListener("click", () => { navigate("fitness"); switchFitnessTab("builder"); });
+    document.getElementById("homeBtnOpenPPL").addEventListener("click", () => {
+      STATE.workoutCat = "ppl";
+      document.querySelectorAll(".wcat-btn").forEach(x => x.className = x.dataset.wcat === "ppl" ? "wcat-btn rounded-lg bg-amber-500 py-2 text-[11px] font-bold text-slate-950" : "wcat-btn rounded-lg py-2 text-[11px] font-bold text-slate-300");
+      navigate("fitness"); switchFitnessTab("programs");
+    });
+    document.getElementById("homeBtnOpenQuiz").addEventListener("click", () => setQuizMode(true));
 
-      const loader = new THREE.GLTFLoader();
-      loader.load(
-        url,
-        (gltf) => {
-          bundledLoading[gender] = false;
-          const mRoot = gltf.scene || gltf.scenes[0];
-          const box = new THREE.Box3().setFromObject(mRoot);
-          const size = new THREE.Vector3();
-          box.getSize(size);
-          const scale = 1.78 / Math.max(size.y, 0.001);
-          mRoot.scale.setScalar(scale);
-          mRoot.updateMatrixWorld(true);
-          const sb = new THREE.Box3().setFromObject(mRoot);
-          const sc = new THREE.Vector3();
-          sb.getCenter(sc);
-          mRoot.position.x -= sc.x;
-          mRoot.position.z -= sc.z;
-          mRoot.position.y -= sb.min.y;
-          mRoot.traverse((obj) => {
-            if (obj.isMesh) { obj.castShadow = true; obj.receiveShadow = true; }
-          });
-          mRoot.visible = (realModelMode && STATE.currentGender === gender && !customGlbRoot);
-          scene.add(mRoot);
-          bundledModels[gender] = mRoot;
-          statusEl.textContent = `✓ ${label} hazır`;
-          setTimeout(() => { if (statusEl.textContent.startsWith("✓")) statusEl.classList.add("hidden"); }, 2600);
-        },
-        (xhr) => {
-          if (xhr.total > 0) {
-            const pct = Math.min(99, Math.round((xhr.loaded / xhr.total) * 100));
-            statusEl.textContent = `Yükleniyor: ${label} (%${pct})`;
-          }
-        },
-        () => {
-          bundledLoading[gender] = false;
-          statusEl.textContent = "Gerçek model bulunamadı — Hareket Sim. aktif";
-          set3DRealMode(false);
-        }
-      );
-    }
-
-    // ==================== CUSTOM .GLB / .GLTF MODEL LOADER ====================
-    function clearCustomGlb() {
-      if (customMixer) { customMixer.stopAllAction(); customMixer = null; }
-      customAction = null;
-      customClips = [];
-      if (customGlbRoot && scene) {
-        scene.remove(customGlbRoot);
-        customGlbRoot.traverse((obj) => {
-          if (obj.geometry) obj.geometry.dispose();
-          if (obj.material) {
-            if (Array.isArray(obj.material)) obj.material.forEach(m => m.dispose());
-            else obj.material.dispose();
-          }
-        });
-      }
-      customGlbRoot = null;
-      if (customGlbUrl) { URL.revokeObjectURL(customGlbUrl); customGlbUrl = null; }
-      if (athlete.root) athlete.root.visible = true;
-      if (machineGroup) machineGroup.visible = true;
-      document.getElementById("glbAnimSelect").classList.add("hidden");
-      document.getElementById("glbAnimSelect").innerHTML = "";
-      document.getElementById("btnResetGlb").classList.add("hidden");
-      document.getElementById("glbStatusBadge").classList.add("hidden");
-    }
-
-    function playCustomClip(idx) {
-      if (!customMixer || !customClips[idx]) return;
-      if (customAction) customAction.fadeOut(0.2);
-      customAction = customMixer.clipAction(customClips[idx]);
-      customAction.reset().fadeIn(0.2).play();
-    }
-
-    document.getElementById("glbFileInput").addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      setStageMode("3d");
-      initThree();
-      if (typeof THREE === "undefined" || typeof THREE.GLTFLoader === "undefined") {
-        showToast("3D yükleyici (GLTFLoader) yüklenemedi. İnternet bağlantınızı kontrol edin.");
-        return;
-      }
-      clearCustomGlb();
-      const statusEl = document.getElementById("glbStatusBadge");
-      statusEl.textContent = `Yükleniyor: ${file.name}`;
-      statusEl.classList.remove("hidden");
-
-      customGlbUrl = URL.createObjectURL(file);
-      const loader = new THREE.GLTFLoader();
-      loader.load(
-        customGlbUrl,
-        (gltf) => {
-          customGlbRoot = gltf.scene || gltf.scenes[0];
-          // Auto-normalize height to ~1.78m and plant feet cleanly on floor y=0
-          const box = new THREE.Box3().setFromObject(customGlbRoot);
-          const size = new THREE.Vector3();
-          const center = new THREE.Vector3();
-          box.getSize(size);
-          box.getCenter(center);
-          const maxDim = Math.max(size.y, 0.001);
-          const scale = 1.78 / maxDim;
-          customGlbRoot.scale.setScalar(scale);
-          customGlbRoot.updateMatrixWorld(true);
-          const scaledBox = new THREE.Box3().setFromObject(customGlbRoot);
-          const scaledCenter = new THREE.Vector3();
-          scaledBox.getCenter(scaledCenter);
-          customGlbRoot.position.x -= scaledCenter.x;
-          customGlbRoot.position.z -= scaledCenter.z;
-          customGlbRoot.position.y -= scaledBox.min.y;
-          customGlbRoot.traverse((obj) => {
-            if (obj.isMesh) { obj.castShadow = true; obj.receiveShadow = true; }
-          });
-          scene.add(customGlbRoot);
-          if (athlete.root) athlete.root.visible = false;
-          if (machineGroup) machineGroup.visible = false;
-
-          document.getElementById("btnResetGlb").classList.remove("hidden");
-          const sel = document.getElementById("glbAnimSelect");
-          if (gltf.animations && gltf.animations.length > 0) {
-            customClips = gltf.animations;
-            customMixer = new THREE.AnimationMixer(customGlbRoot);
-            sel.innerHTML = "";
-            customClips.forEach((clip, i) => {
-              const opt = document.createElement("option");
-              opt.value = i;
-              opt.textContent = clip.name || `Animasyon ${i + 1}`;
-              sel.appendChild(opt);
-            });
-            sel.classList.remove("hidden");
-            playCustomClip(0);
-            statusEl.textContent = `✓ ${file.name} • ${customClips.length} animasyon`;
-          } else {
-            sel.classList.add("hidden");
-            statusEl.textContent = `✓ ${file.name} (360° Statik)`;
-          }
-          orbitYaw = 0.55; orbitPitch = 0.18; orbitDist = 3.6;
-          showToast(`3D model yüklendi: ${file.name}`);
-        },
-        undefined,
-        () => {
-          statusEl.textContent = "Model okunamadı (.glb / .gltf seçin)";
-          showToast("Dosya yüklenemedi. Geçerli bir .glb veya .gltf modeli seçin.");
-        }
-      );
-      e.target.value = "";
+    // Muscle -> 3D movement jump
+    document.getElementById("btnShowMuscleIn3D").addEventListener("click", () => {
+      STATE.overrideExId = getExerciseForMuscle(STATE.selectedId);
+      animTime = 0; repCount = 1;
+      document.getElementById("hudRepBadge").textContent = "Tekrar: 1";
+      navigate("fitness"); switchFitnessTab("simulator"); updateSimHud();
     });
 
-    document.getElementById("glbAnimSelect").addEventListener("change", (e) => {
-      playCustomClip(parseInt(e.target.value, 10) || 0);
-    });
-    document.getElementById("btnResetGlb").addEventListener("click", () => {
-      clearCustomGlb();
-      orbitYaw = 0.72; orbitPitch = 0.24; orbitDist = 5.4;
-      showToast("Varsayılan 3D modele dönüldü.");
-    });
+    // Fitness sub-tabs & categories
+    document.getElementById("fitTabPrograms").addEventListener("click", () => switchFitnessTab("programs"));
+    document.getElementById("fitTabSimulator").addEventListener("click", () => switchFitnessTab("simulator"));
+    document.getElementById("fitTabBuilder").addEventListener("click", () => switchFitnessTab("builder"));
+    document.querySelectorAll(".wcat-btn").forEach(b => b.addEventListener("click", () => {
+      STATE.workoutCat = b.dataset.wcat;
+      document.querySelectorAll(".wcat-btn").forEach(x => x.className = "wcat-btn rounded-lg py-2 text-[11px] font-bold text-slate-300");
+      b.className = `wcat-btn rounded-lg ${b.dataset.wcat === "custom" ? "bg-emerald-600 text-white" : "bg-amber-500 text-slate-950"} py-2 text-[11px] font-bold`;
+      renderWorkoutPrograms(); renderExercises();
+    }));
+    document.getElementById("btnSimulateProgram").addEventListener("click", () => { STATE.workoutPlaying = true; activateWorkoutExercise(0, true); });
+    document.getElementById("btnHudPrev").addEventListener("click", () => { clearWorkoutInterval(); STATE.workoutPlaying = false; activateWorkoutExercise(STATE.workoutExIndex - 1, false); });
+    document.getElementById("btnHudNext").addEventListener("click", () => { clearWorkoutInterval(); STATE.workoutPlaying = false; activateWorkoutExercise(STATE.workoutExIndex + 1, false); });
+    document.getElementById("btnHudPlay").addEventListener("click", () => { if (STATE.workoutPlaying) { clearWorkoutInterval(); STATE.workoutPlaying = false; document.getElementById("btnHudPlay").textContent = "▶ Oto"; } else startAutoplay(); });
 
-    document.getElementById("btnRealModelMode").addEventListener("click", () => set3DRealMode(true));
-    document.getElementById("btnMotionSimMode").addEventListener("click", () => set3DRealMode(false));
-    document.getElementById("btnAutoOrbit").addEventListener("click", (e) => {
-      autoOrbit = !autoOrbit;
-      e.currentTarget.classList.toggle("bg-sky-500", autoOrbit);
-      e.currentTarget.classList.toggle("text-white", autoOrbit);
-    });
+    // Camera presets
+    document.querySelectorAll(".cam-btn").forEach(b => b.addEventListener("click", () => {
+      autoOrbit = false;
+      const a = b.dataset.angle;
+      if (a === "front") { orbitYaw = 0; orbitPitch = 0.14; }
+      else if (a === "side") { orbitYaw = Math.PI / 2; orbitPitch = 0.14; }
+      else if (a === "back") { orbitYaw = Math.PI; orbitPitch = 0.16; }
+      else { orbitYaw = 0.72; orbitPitch = 0.22; }
+      document.querySelectorAll(".cam-btn").forEach(x => x.className = "cam-btn rounded-lg bg-slate-800 px-2.5 py-1.5 text-[11px] font-bold text-slate-200");
+      b.className = "cam-btn rounded-lg bg-sky-600 px-2.5 py-1.5 text-[11px] font-bold text-white";
+    }));
+    document.querySelectorAll(".anat-cam-btn").forEach(b => b.addEventListener("click", () => {
+      const a = b.dataset.aangle;
+      anatYaw = a === "front" ? 0 : a === "side" ? Math.PI / 2 : Math.PI;
+    }));
+    document.getElementById("btnAutoOrbit").addEventListener("click", (e) => { autoOrbit = !autoOrbit; e.currentTarget.classList.toggle("bg-sky-500", autoOrbit); e.currentTarget.classList.toggle("text-white", autoOrbit); });
 
-    document.querySelectorAll(".wcat-btn").forEach(b => {
-      b.addEventListener("click", () => {
-        STATE.workoutCat = b.dataset.wcat;
-        document.querySelectorAll(".wcat-btn").forEach(x => x.className = "wcat-btn rounded-lg px-1.5 py-1.5 text-[10px] font-bold text-slate-300 hover:text-white");
-        b.className = `wcat-btn rounded-lg ${b.dataset.wcat === "custom" ? "bg-emerald-600 text-white" : "bg-amber-500 text-slate-950"} px-1.5 py-1.5 text-[10px] font-bold`;
-        renderWorkoutPrograms(); renderExercises();
-      });
-    });
-
-    document.getElementById("btnSimulateProgram").addEventListener("click", () => { repCount = 1; STATE.workoutPlaying = true; activateWorkoutExercise(0, true); });
-    document.getElementById("btnHudPrev").addEventListener("click", () => { clearWorkoutInterval(); STATE.workoutPlaying = false; repCount = 1; activateWorkoutExercise(STATE.workoutExIndex - 1, false); });
-    document.getElementById("btnHudNext").addEventListener("click", () => { clearWorkoutInterval(); STATE.workoutPlaying = false; repCount = 1; activateWorkoutExercise(STATE.workoutExIndex + 1, false); });
-    document.getElementById("btnHudPlay").addEventListener("click", () => { if (STATE.workoutPlaying) { clearWorkoutInterval(); STATE.workoutPlaying = false; document.getElementById("btnHudPlay").textContent = "▶ Otomatik"; } else startWorkoutAutoplay(); });
-    document.getElementById("btnHudStop").addEventListener("click", stopWorkoutSim);
-
-    document.getElementById("speedSlider").addEventListener("input", (e) => { STATE.speed = parseFloat(e.target.value); document.documentElement.style.setProperty("--contract-speed", `${STATE.speed}s`); document.getElementById("speedValue").textContent = `${STATE.speed.toFixed(1)}s`; });
-    document.getElementById("chkBreath").addEventListener("change", (e) => elSvgViewport.classList.toggle("breathing", e.target.checked));
-    document.getElementById("searchInput").addEventListener("input", (e) => { STATE.searchQuery = e.target.value; renderMuscleList(); });
+    // Builder
     document.getElementById("libSearch").addEventListener("input", (e) => { STATE.libSearch = e.target.value; renderLibrary(); });
-
-    document.querySelectorAll(".region-chip").forEach(chip => {
-      chip.addEventListener("click", () => {
-        stopWorkoutSim(); setStageMode("anatomy");
-        STATE.activeRegion = chip.dataset.region;
-        document.querySelectorAll(".region-chip").forEach(c => c.className = "region-chip rounded-full bg-slate-800/80 px-2 py-0.5 text-[10px] font-medium text-slate-300 transition hover:bg-slate-700 sm:px-2.5 sm:py-1 sm:text-[11px]");
-        chip.className = "region-chip active rounded-full bg-sky-500/20 px-2 py-0.5 text-[10px] font-medium text-sky-300 ring-1 ring-sky-400/50 transition sm:px-2.5 sm:py-1 sm:text-[11px]";
-        updateHighlights(); renderMuscleList();
-      });
+    document.getElementById("btnSaveProgram").addEventListener("click", () => {
+      const name = document.getElementById("builderProgName").value.trim();
+      if (!name) { showToast("Lütfen programınıza bir isim verin!"); return; }
+      if (!STATE.draftIds.length) { showToast("En az 1 hareket seçin!"); return; }
+      const prog = { id: "custom_" + Date.now(), badge: "Özel Program", title: name, desc: `${STATE.draftIds.length} hareketlik kişisel program.`, ids: [...STATE.draftIds] };
+      STATE.customPrograms.unshift(prog); saveCustomPrograms(STATE.customPrograms);
+      STATE.draftIds = []; document.getElementById("builderProgName").value = "";
+      STATE.workoutCat = "custom"; STATE.workoutProgramId = prog.id;
+      document.querySelectorAll(".wcat-btn").forEach(x => x.className = x.dataset.wcat === "custom" ? "wcat-btn rounded-lg bg-emerald-600 py-2 text-[11px] font-bold text-white" : "wcat-btn rounded-lg py-2 text-[11px] font-bold text-slate-300");
+      switchFitnessTab("programs");
+      showToast(`"${name}" kaydedildi!`);
+    });
+    document.getElementById("btnDeleteCustomProg").addEventListener("click", () => {
+      STATE.customPrograms = STATE.customPrograms.filter(p => p.id !== STATE.workoutProgramId);
+      saveCustomPrograms(STATE.customPrograms); renderWorkoutPrograms(); renderExercises();
+      showToast("Program silindi.");
     });
 
+    // Filters, Search, SVG Muscle Clicks
+    document.getElementById("searchInput").addEventListener("input", (e) => { STATE.searchQuery = e.target.value; renderMuscleList(); });
+    document.querySelectorAll(".region-chip").forEach(c => c.addEventListener("click", () => {
+      STATE.activeRegion = c.dataset.region;
+      document.querySelectorAll(".region-chip").forEach(x => x.className = "region-chip shrink-0 rounded-full bg-slate-800/80 px-3 py-1.5 text-xs font-semibold text-slate-300");
+      c.className = "region-chip shrink-0 rounded-full bg-sky-500/20 px-3 py-1.5 text-xs font-semibold text-sky-300 ring-1 ring-sky-400/50";
+      updateHighlights(); renderMuscleList();
+    }));
     document.querySelectorAll(".muscle-group").forEach(el => {
       const id = el.dataset.muscle;
       el.addEventListener("click", () => { if (STATE.quizMode) handleQuizClick(id); else selectMuscle(id, false); });
@@ -2472,21 +2442,29 @@
       el.addEventListener("mouseleave", () => document.getElementById("hoverTooltip").classList.add("hidden"));
     });
 
-    window.addEventListener("keydown", (e) => {
-      if (["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
-      if (e.code === "Space") { e.preventDefault(); toggleSimulation(); }
-      else if (e.key === "1") setView("anterior");
-      else if (e.key === "2") setView("posterior");
-      else if (e.key === "e" || e.key === "E") setGender("male");
-      else if (e.key === "k" || e.key === "K") setGender("female");
+    // Settings & Quiz
+    document.getElementById("chkSimRunning").addEventListener("change", (e) => { STATE.simRunning = e.target.checked; updateHighlights(); });
+    document.getElementById("chkBreath").addEventListener("change", (e) => { STATE.breath = e.target.checked; elSvgViewport.classList.toggle("breathing", e.target.checked); saveSettings(); });
+    document.getElementById("speedSlider").addEventListener("input", (e) => { STATE.speed = parseFloat(e.target.value); document.documentElement.style.setProperty("--contract-speed", `${STATE.speed}s`); document.getElementById("speedValue").textContent = `${STATE.speed.toFixed(1)}s`; saveSettings(); });
+    document.getElementById("btnQuizMode").addEventListener("click", () => setQuizMode(true));
+    document.getElementById("btnQuizNext").addEventListener("click", startQuizQuestion);
+    document.getElementById("btnQuizExit").addEventListener("click", () => setQuizMode(false));
+    document.getElementById("btnClearCustomPrograms").addEventListener("click", () => {
+      STATE.customPrograms = []; saveCustomPrograms([]);
+      document.getElementById("homeCustomCount").textContent = "0";
+      showToast("Tüm kayıtlı özel programlar temizlendi.");
     });
 
     if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 
-    // Init
+    // INIT
+    setGender(STATE.currentGender);
+    document.getElementById("speedSlider").value = String(STATE.speed);
+    document.getElementById("speedValue").textContent = `${STATE.speed.toFixed(1)}s`;
+    document.getElementById("chkBreath").checked = STATE.breath;
+    elSvgViewport.classList.toggle("breathing", STATE.breath);
     selectMuscle("pectoralis", false);
-    renderWorkoutPrograms();
-    renderExercises();
+    document.getElementById("homeCustomCount").textContent = String(STATE.customPrograms.length);
   </script>
 </body>
 </html>
