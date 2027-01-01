@@ -953,6 +953,64 @@
           <div id="libraryList" class="max-h-[420px] space-y-2 overflow-y-auto pr-1"></div>
         </div>
       </div>
+
+      <!-- In-Place Program Exercise Modal (never loses program context!) -->
+      <div id="programExerciseModal" class="hidden fixed inset-0 z-50 flex items-end justify-center bg-black/80 p-0 backdrop-blur-sm sm:items-center sm:p-4">
+        <div class="surface-card safe-pb max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-slate-700 bg-[#0b1325] p-5 space-y-4 sm:rounded-3xl">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span id="pemBadge" class="rounded-full bg-amber-500/20 px-2.5 py-0.5 text-[10px] font-bold text-amber-300">Program</span>
+                <span id="pemStep" class="rounded-full border border-slate-700 bg-slate-900 px-2 py-0.5 font-mono text-[10px] font-bold text-slate-300">1 / 7</span>
+              </div>
+              <h3 id="pemTitle" class="mt-1.5 text-lg font-extrabold leading-snug text-white"></h3>
+              <p id="pemMeta" class="mt-0.5 text-xs text-slate-300"></p>
+            </div>
+            <button id="btnPemClose" type="button" aria-label="Kapat" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-700 bg-slate-900 text-sm font-bold text-slate-300 hover:text-white">✕</button>
+          </div>
+
+          <!-- Animation inside modal -->
+          <div id="pemAnimWrap" class="hidden flex items-center gap-4 rounded-2xl border border-slate-800 bg-slate-950/70 p-3">
+            <div id="pemAnimStage" class="ex-anim-stage" style="width:128px;height:128px;">
+              <img id="pemAnimStart" class="ex-pose-start" alt="Başlangıç pozisyonu" loading="lazy" />
+              <img id="pemAnimPeak" class="ex-pose-peak" alt="Bitiş pozisyonu" loading="lazy" />
+            </div>
+            <div class="min-w-0 flex-1 space-y-2 text-xs">
+              <p id="pemAnimCaption" class="font-semibold text-slate-200">Başlangıç ↔ Bitiş</p>
+              <button id="btnPemAnimToggle" type="button" class="rounded-xl border border-amber-400/40 bg-amber-500/15 px-3 py-1.5 text-[11px] font-bold text-amber-200 transition hover:bg-amber-500/25">⏸ Duraklat</button>
+              <p><a href="https://repdb.co" target="_blank" rel="nofollow noopener" class="text-[10px] text-slate-500 underline hover:text-slate-300">Exercise data by RepDB (repdb.co)</a></p>
+            </div>
+          </div>
+
+          <!-- Target Muscles -->
+          <div class="space-y-2">
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-wider text-rose-400">Birincil Hedef Kaslar</p>
+              <div id="pemPrimary" class="mt-1 flex flex-wrap gap-1.5"></div>
+            </div>
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-wider text-amber-400">İkincil Destek Kaslar</p>
+              <div id="pemSecondary" class="mt-1 flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+
+          <!-- Form, Breath & Mistake -->
+          <div class="space-y-2 rounded-2xl border border-slate-800 bg-slate-950/60 p-3.5 text-xs leading-relaxed">
+            <p class="text-slate-200"><b class="text-emerald-400">Doğru form:</b> <span id="pemForm"></span></p>
+            <p class="text-slate-200"><b class="text-sky-400">Nefes:</b> <span id="pemBreath"></span></p>
+            <p class="text-slate-200"><b class="text-rose-400">Sık hata:</b> <span id="pemMistake"></span></p>
+          </div>
+
+          <!-- Optional Jump to Anatomy Map -->
+          <button id="btnPemOpenMap" type="button" class="w-full rounded-xl border border-slate-700 bg-slate-900 py-2.5 text-xs font-bold text-sky-300 transition hover:border-sky-500/60">Anatomi Haritasında İncele →</button>
+
+          <!-- Big Clear Prev / Next Navigation -->
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button id="btnPemPrev" type="button" class="rounded-2xl border border-slate-700 bg-slate-800 py-3 text-xs font-extrabold text-white transition hover:bg-slate-700 disabled:opacity-35">‹ Önceki Hareket</button>
+            <button id="btnPemNext" type="button" class="rounded-2xl bg-amber-500 py-3 text-xs font-extrabold text-slate-950 transition hover:bg-amber-400 disabled:opacity-35">Sonraki Hareket ›</button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- ==================== PAGE 4: GELİŞMİŞ AYARLAR ==================== -->
@@ -1060,7 +1118,7 @@
       </div>
 
       <div class="surface-card rounded-3xl p-4 text-center space-y-1">
-        <p class="text-sm font-bold text-white">Kas Atlası Pro • v25</p>
+        <p class="text-sm font-bold text-white">Kas Atlası Pro • v26</p>
         <p class="text-xs text-slate-400">Ultra hafif • Çevrimdışı hazır • iPhone & Samsung cihazlara tam uyumlu</p>
         <p class="text-[10px] text-slate-500">Exercise data by <a href="https://repdb.co" target="_blank" rel="nofollow noopener" class="underline hover:text-slate-300">RepDB (repdb.co)</a></p>
       </div>
@@ -2022,8 +2080,8 @@
         const prim = (ex.primary || []).map(x => MUSCLES[x]?.name || x).join(", ");
         const row = document.createElement("button"); row.type = "button";
         row.className = "flex w-full items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-950/70 px-3.5 py-3 text-left hover:border-rose-500/60";
-        row.innerHTML = `<div class="min-w-0"><p class="truncate text-sm font-bold text-white">${idx + 1}. ${ex.name}</p><p class="truncate text-[11px] text-rose-300">Hedef: ${prim}</p><p class="text-[11px] text-slate-400">${ex.sets} • Dinlenme: ${ex.rest}</p></div><span class="shrink-0 rounded-xl bg-rose-600/20 px-2.5 py-1 text-[11px] font-bold text-rose-300">Haritada Gör</span>`;
-        row.addEventListener("click", () => showExerciseOnMap(exId, prog.badge, idx));
+        row.innerHTML = `<div class="min-w-0"><p class="truncate text-sm font-bold text-white">${idx + 1}. ${ex.name}</p><p class="truncate text-[11px] text-rose-300">Hedef: ${prim}</p><p class="text-[11px] text-slate-400">${ex.sets} • Dinlenme: ${ex.rest}</p></div><span class="shrink-0 rounded-xl bg-rose-600/20 px-2.5 py-1 text-[11px] font-bold text-rose-300">İncele →</span>`;
+        row.addEventListener("click", () => openProgramExerciseModal(exId, prog.badge, idx));
         box.appendChild(row);
       });
     }
@@ -3047,9 +3105,9 @@ ${bestK.text}`, actions: [] };
       incline_pushup: ["incline push up"],
       db_bench_press: ["dumbbell bench press"],
       db_pullover: ["dumbbell pullover"],
-      zbar_close_press: ["close grip bench press", "ez bar press"],
-      zbar_skull_crusher: ["ez bar skull crusher", "skull crusher", "lying triceps extension"],
-      db_kickback_tri: ["triceps kickback", "dumbbell kickback"],
+      zbar_close_press: ["barbell close grip bench press", "close grip barbell bench press"],
+      zbar_skull_crusher: ["lying ez bar triceps extension", "ez bar skull crusher", "lying barbell triceps extension"],
+      db_kickback_tri: ["dumbbell triceps kickback", "bent over dumbbell kickback"],
       lat_pulldown: ["lat pulldown"],
       pullup: ["pull up", "wide grip pull up"],
       barbell_row: ["barbell bent over row", "barbell row"],
@@ -3059,8 +3117,8 @@ ${bestK.text}`, actions: [] };
       t_bar_row: ["t bar row"],
       single_arm_db_row: ["one arm dumbbell row", "single arm dumbbell row"],
       straight_arm_pulldown: ["straight arm pulldown"],
-      zbar_bent_row: ["bent over row", "ez bar row", "barbell row"],
-      db_chest_supported_row: ["chest supported dumbbell row", "incline dumbbell row"],
+      zbar_bent_row: ["barbell bent over row", "ez bar bent over row", "underhand barbell row"],
+      db_chest_supported_row: ["chest supported dumbbell row", "incline bench dumbbell row"],
       ohp: ["overhead press", "barbell shoulder press"],
       db_shoulder_press: ["dumbbell shoulder press"],
       lateral_raise: ["dumbbell lateral raise", "lateral raise"],
@@ -3069,14 +3127,14 @@ ${bestK.text}`, actions: [] };
       arnold_press: ["arnold press"],
       rear_delt_fly: ["rear delt fly", "bent over lateral raise"],
       cable_lateral_raise: ["cable lateral raise"],
-      zbar_upright_row: ["upright row", "ez bar upright row"],
+      zbar_upright_row: ["barbell upright row", "ez bar upright row"],
       barbell_curl: ["barbell curl", "barbell biceps curl"],
       hammer_curl: ["hammer curl", "dumbbell hammer curl"],
       chinup: ["chin up"],
       preacher_curl: ["preacher curl"],
       incline_db_curl: ["incline dumbbell curl"],
-      zbar_curl: ["ez bar curl", "ez bar biceps curl"],
-      zbar_reverse_curl: ["reverse curl", "ez bar reverse curl"],
+      zbar_curl: ["standing ez bar curl", "ez bar bicep curl", "barbell bicep curl"],
+      zbar_reverse_curl: ["barbell reverse curl", "ez bar reverse curl", "reverse barbell curl"],
       triceps_pushdown: ["triceps pushdown", "cable pushdown"],
       skull_crusher: ["skull crusher", "ez bar skull crusher"],
       overhead_triceps: ["overhead triceps extension"],
@@ -3142,9 +3200,20 @@ ${bestK.text}`, actions: [] };
       if (!repdbIndex || !repdbIndex.length) return null;
       const queries = [...(EX_SEARCH_ALIASES[exId] || []), normTr(exName)].map(normTr).filter(Boolean);
       let best = null, bestScore = 0;
+      const isFreeWeight = exId.startsWith("zbar_") || exId.startsWith("db_") || exId.startsWith("barbell_") || ["standing_calf", "wrist_curl", "reverse_wrist_curl", "lateral_raise", "rear_delt_fly", "arnold_press", "hammer_curl", "single_arm_db_row", "bulgarian_split_squat", "incline_db_press", "glute_bridge", "skull_crusher", "close_grip_bench", "overhead_triceps"].includes(exId);
+      const isCableIntent = exId.includes("cable") || ["lat_pulldown", "seated_cable_row", "triceps_pushdown", "rope_pushdown", "face_pull", "straight_arm_pulldown", "glute_kickback"].includes(exId);
+      const isMachineIntent = ["pec_deck", "leg_press", "seated_leg_curl", "leg_extension", "cardio_elliptical", "cardio_bike", "cardio_row"].includes(exId);
+
       for (const item of repdbIndex) {
         const ename = normTr(item.name_en || "");
+        const equip = normTr(item.equipment || "");
         if (!ename) continue;
+        // Strictly block cable/station/machine images for free-weight & home Z-Bar/dumbbell exercises!
+        if (isFreeWeight && !isCableIntent && !isMachineIntent) {
+          if (/(cable|pulley|machine|smith|station|band|resistance)/.test(ename) || /(cable|machine|smith|band)/.test(equip)) {
+            continue;
+          }
+        }
         let score = 0;
         for (const q of queries) {
           if (ename === q) score = Math.max(score, 100);
@@ -3156,6 +3225,8 @@ ${bestK.text}`, actions: [] };
             if (hits > 0 && qw.length > 0) score = Math.max(score, (hits / qw.length) * 40);
           }
         }
+        if (exId.startsWith("zbar_") && /(ez|barbell|curl bar)/.test(ename + " " + equip)) score += 18;
+        if (exId.startsWith("db_") && /(dumbbell)/.test(ename + " " + equip)) score += 18;
         if (score > bestScore) { bestScore = score; best = item; }
       }
       return bestScore >= 24 ? best : null;
@@ -3209,6 +3280,104 @@ ${bestK.text}`, actions: [] };
       const btn = document.getElementById("btnExAnimToggle");
       if (stage) stage.classList.toggle("is-paused", exAnimPaused);
       if (btn) btn.textContent = exAnimPaused ? "▶ Oynat" : "⏸ Duraklat";
+    });
+
+    // ==================== v26: IN-PLACE PROGRAM EXERCISE MODAL ====================
+    let pemActiveExId = null;
+    let pemActiveBadge = "";
+    let pemActiveIdx = 0;
+    let pemAnimPaused = false;
+
+    async function updatePemAnimation(exId) {
+      const wrap = document.getElementById("pemAnimWrap");
+      const stage = document.getElementById("pemAnimStage");
+      const imgStart = document.getElementById("pemAnimStart");
+      const imgPeak = document.getElementById("pemAnimPeak");
+      const cap = document.getElementById("pemAnimCaption");
+      const btn = document.getElementById("btnPemAnimToggle");
+      if (!wrap || !stage || !imgStart || !imgPeak) return;
+      const ex = EXERCISE_LIBRARY[exId];
+      if (!ex) { wrap.classList.add("hidden"); return; }
+      wrap.classList.remove("hidden");
+      if (cap) cap.textContent = "Hareket görseli yükleniyor...";
+      await loadRepDbIndex();
+      if (pemActiveExId !== exId) return;
+      const matched = matchRepDbExercise(exId, ex.name);
+      const flat = matched?.images?.flat;
+      if (!flat || (!flat.start && !flat.main)) { wrap.classList.add("hidden"); return; }
+      const startSrc = REPDB_IMG_BASE + (flat.start || flat.main);
+      const peakSrc = flat.peak ? (REPDB_IMG_BASE + flat.peak) : startSrc;
+      imgStart.src = startSrc;
+      imgPeak.src = peakSrc;
+      if (flat.start && flat.peak) {
+        stage.classList.add("is-animated");
+        stage.classList.toggle("is-paused", pemAnimPaused);
+        if (btn) { btn.classList.remove("hidden"); btn.textContent = pemAnimPaused ? "▶ Oynat" : "⏸ Duraklat"; }
+        if (cap) cap.textContent = "Başlangıç ↔ Bitiş animasyonu";
+      } else {
+        stage.classList.remove("is-animated", "is-paused");
+        if (btn) btn.classList.add("hidden");
+        if (cap) cap.textContent = "Statik pozisyon rehberi";
+      }
+    }
+
+    function openProgramExerciseModal(exId, badgeLabel, idx) {
+      const ex = EXERCISE_LIBRARY[exId];
+      if (!ex) return;
+      pemActiveExId = exId;
+      pemActiveBadge = badgeLabel || ex.region;
+      pemActiveIdx = typeof idx === "number" ? idx : 0;
+
+      const curProg = getAllProgs(STATE.workoutCat).find(p => p.id === STATE.workoutProgramId);
+      const ids = curProg?.ids || [];
+      if (ids.includes(exId)) pemActiveIdx = ids.indexOf(exId);
+
+      document.getElementById("pemBadge").textContent = pemActiveBadge;
+      document.getElementById("pemStep").textContent = ids.length ? `${pemActiveIdx + 1} / ${ids.length}` : ex.region;
+      document.getElementById("pemTitle").textContent = ex.name;
+      document.getElementById("pemMeta").textContent = `${ex.sets} • Dinlenme: ${ex.rest}`;
+      document.getElementById("pemForm").textContent = ex.form || "";
+      document.getElementById("pemBreath").textContent = ex.breath || "";
+      document.getElementById("pemMistake").textContent = ex.mistake || "";
+
+      const primBox = document.getElementById("pemPrimary");
+      const secBox = document.getElementById("pemSecondary");
+      primBox.innerHTML = (ex.primary || []).map(k => `<span class="rounded-lg border border-rose-500/40 bg-rose-500/15 px-2.5 py-1 text-[11px] font-bold text-rose-200">${MUSCLES[k]?.name || k}</span>`).join("") || `<span class="text-xs text-slate-400">—</span>`;
+      secBox.innerHTML = (ex.secondary || []).map(k => `<span class="rounded-lg border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 text-[11px] font-bold text-amber-200">${MUSCLES[k]?.name || k}</span>`).join("") || `<span class="text-xs text-slate-400">—</span>`;
+
+      document.getElementById("btnPemPrev").disabled = !ids.length || pemActiveIdx <= 0;
+      document.getElementById("btnPemNext").disabled = !ids.length || pemActiveIdx >= ids.length - 1;
+
+      document.getElementById("programExerciseModal").classList.remove("hidden");
+      updatePemAnimation(exId);
+    }
+
+    function closeProgramExerciseModal() {
+      document.getElementById("programExerciseModal")?.classList.add("hidden");
+    }
+
+    document.getElementById("btnPemClose")?.addEventListener("click", closeProgramExerciseModal);
+    document.getElementById("programExerciseModal")?.addEventListener("click", (e) => {
+      if (e.target.id === "programExerciseModal") closeProgramExerciseModal();
+    });
+    document.getElementById("btnPemPrev")?.addEventListener("click", () => {
+      const curProg = getAllProgs(STATE.workoutCat).find(p => p.id === STATE.workoutProgramId);
+      if (curProg && pemActiveIdx > 0) openProgramExerciseModal(curProg.ids[pemActiveIdx - 1], curProg.badge, pemActiveIdx - 1);
+    });
+    document.getElementById("btnPemNext")?.addEventListener("click", () => {
+      const curProg = getAllProgs(STATE.workoutCat).find(p => p.id === STATE.workoutProgramId);
+      if (curProg && pemActiveIdx < curProg.ids.length - 1) openProgramExerciseModal(curProg.ids[pemActiveIdx + 1], curProg.badge, pemActiveIdx + 1);
+    });
+    document.getElementById("btnPemOpenMap")?.addEventListener("click", () => {
+      closeProgramExerciseModal();
+      if (pemActiveExId) showExerciseOnMap(pemActiveExId, pemActiveBadge, pemActiveIdx);
+    });
+    document.getElementById("btnPemAnimToggle")?.addEventListener("click", () => {
+      pemAnimPaused = !pemAnimPaused;
+      const stage = document.getElementById("pemAnimStage");
+      const btn = document.getElementById("btnPemAnimToggle");
+      if (stage) stage.classList.toggle("is-paused", pemAnimPaused);
+      if (btn) btn.textContent = pemAnimPaused ? "▶ Oynat" : "⏸ Duraklat";
     });
 
     // INIT
