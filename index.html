@@ -219,6 +219,29 @@
     .ex-anim-stage.is-paused .ex-pose-peak {
       animation-play-state: paused;
     }
+  
+    /* v27 Bulletproof Modal Scroll Lock (iOS Safari & Android) */
+    html.modal-open,
+    body.modal-open {
+      overflow: hidden !important;
+      overscroll-behavior: none !important;
+    }
+    body.modal-open {
+      position: fixed !important;
+      left: 0 !important;
+      right: 0 !important;
+      width: 100% !important;
+      touch-action: none;
+    }
+    .modal-backdrop {
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+    }
+    .modal-scroll-panel {
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+    }
   </style>
 </head>
 <body data-theme="obsidian" data-font="md" class="min-h-screen antialiased">
@@ -335,8 +358,8 @@
       </div>
 
       <!-- Activity Detail Modal / Drawer -->
-      <div id="activityDetailModal" class="hidden fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4">
-        <div class="surface-card safe-pb max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-slate-700 bg-[#0b1325] p-5 space-y-4 sm:rounded-3xl">
+      <div id="activityDetailModal" class="modal-backdrop hidden fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4">
+        <div class="surface-card safe-pb modal-scroll-panel max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-slate-700 bg-[#0b1325] p-5 space-y-4 sm:rounded-3xl">
           <div class="flex items-center justify-between">
             <div>
               <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Sağlık &amp; Aktivite</p>
@@ -955,8 +978,8 @@
       </div>
 
       <!-- In-Place Program Exercise Modal (never loses program context!) -->
-      <div id="programExerciseModal" class="hidden fixed inset-0 z-50 flex items-end justify-center bg-black/80 p-0 backdrop-blur-sm sm:items-center sm:p-4">
-        <div class="surface-card safe-pb max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-slate-700 bg-[#0b1325] p-5 space-y-4 sm:rounded-3xl">
+      <div id="programExerciseModal" class="modal-backdrop hidden fixed inset-0 z-50 flex items-end justify-center bg-black/80 p-0 backdrop-blur-sm sm:items-center sm:p-4">
+        <div class="surface-card safe-pb modal-scroll-panel max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-slate-700 bg-[#0b1325] p-5 space-y-4 sm:rounded-3xl">
           <div class="flex items-start justify-between gap-3">
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-1.5">
@@ -1118,7 +1141,7 @@
       </div>
 
       <div class="surface-card rounded-3xl p-4 text-center space-y-1">
-        <p class="text-sm font-bold text-white">Kas Atlası Pro • v26</p>
+        <p class="text-sm font-bold text-white">Kas Atlası Pro • v27</p>
         <p class="text-xs text-slate-400">Ultra hafif • Çevrimdışı hazır • iPhone & Samsung cihazlara tam uyumlu</p>
         <p class="text-[10px] text-slate-500">Exercise data by <a href="https://repdb.co" target="_blank" rel="nofollow noopener" class="underline hover:text-slate-300">RepDB (repdb.co)</a></p>
       </div>
@@ -1569,6 +1592,7 @@
           ? `nav-btn flex flex-col items-center gap-0.5 rounded-xl py-1.5 ${page === "assistant" ? "text-violet-400" : "text-rose-400"}`
           : "nav-btn flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-slate-400";
       });
+      if (typeof syncModalScrollLock === "function") syncModalScrollLock();
       window.scrollTo({ top: 0, behavior: "instant" });
       if (page === "anatomy") { syncAnatomyVisibility(); updateHighlights(); renderMuscleList(); }
       if (page === "programs") { renderWorkoutPrograms(); renderExercises(); }
@@ -2395,10 +2419,10 @@
 
     document.getElementById("btnOpenActivityDetail").addEventListener("click", () => {
       renderActivityWidgets();
-      document.getElementById("activityDetailModal").classList.remove("hidden");
+      document.getElementById("activityDetailModal").classList.remove("hidden"); syncModalScrollLock();
     });
     document.getElementById("btnCloseActivityModal").addEventListener("click", () => {
-      document.getElementById("activityDetailModal").classList.add("hidden");
+      document.getElementById("activityDetailModal").classList.add("hidden"); syncModalScrollLock();
     });
     document.getElementById("btnSaveActivity").addEventListener("click", () => {
       const steps = Math.max(0, parseInt(document.getElementById("inpSteps").value || "0", 10));
@@ -2459,7 +2483,8 @@
       const THRESHOLD = 64;
 
       function modalIsOpen() {
-        return !document.getElementById("activityDetailModal")?.classList.contains("hidden");
+        return !document.getElementById("activityDetailModal")?.classList.contains("hidden")
+          || !document.getElementById("programExerciseModal")?.classList.contains("hidden");
       }
 
       window.addEventListener("touchstart", (e) => {
@@ -3348,12 +3373,17 @@ ${bestK.text}`, actions: [] };
       document.getElementById("btnPemPrev").disabled = !ids.length || pemActiveIdx <= 0;
       document.getElementById("btnPemNext").disabled = !ids.length || pemActiveIdx >= ids.length - 1;
 
-      document.getElementById("programExerciseModal").classList.remove("hidden");
+      const _pemEl = document.getElementById("programExerciseModal");
+      _pemEl.classList.remove("hidden");
+      const _pemPanel = _pemEl.querySelector(".modal-scroll-panel");
+      if (_pemPanel) _pemPanel.scrollTop = 0;
+      syncModalScrollLock();
       updatePemAnimation(exId);
     }
 
     function closeProgramExerciseModal() {
       document.getElementById("programExerciseModal")?.classList.add("hidden");
+      syncModalScrollLock();
     }
 
     document.getElementById("btnPemClose")?.addEventListener("click", closeProgramExerciseModal);
@@ -3378,6 +3408,42 @@ ${bestK.text}`, actions: [] };
       const btn = document.getElementById("btnPemAnimToggle");
       if (stage) stage.classList.toggle("is-paused", pemAnimPaused);
       if (btn) btn.textContent = pemAnimPaused ? "▶ Oynat" : "⏸ Duraklat";
+    });
+
+    // ==================== v27: BODY SCROLL LOCK & MODAL HYGIENE ====================
+    let _lockedScrollY = 0;
+    function syncModalScrollLock() {
+      const anyOpen = !document.getElementById("activityDetailModal")?.classList.contains("hidden")
+        || !document.getElementById("programExerciseModal")?.classList.contains("hidden");
+      const isLocked = document.body.classList.contains("modal-open");
+      if (anyOpen && !isLocked) {
+        _lockedScrollY = window.scrollY || window.pageYOffset || 0;
+        document.body.style.top = `-${_lockedScrollY}px`;
+        document.documentElement.classList.add("modal-open");
+        document.body.classList.add("modal-open");
+      } else if (!anyOpen && isLocked) {
+        document.documentElement.classList.remove("modal-open");
+        document.body.classList.remove("modal-open");
+        document.body.style.top = "";
+        window.scrollTo({ top: _lockedScrollY, behavior: "instant" });
+      }
+    }
+    window.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (!document.getElementById("programExerciseModal")?.classList.contains("hidden")) {
+        closeProgramExerciseModal();
+      } else if (!document.getElementById("activityDetailModal")?.classList.contains("hidden")) {
+        document.getElementById("activityDetailModal")?.classList.add("hidden");
+        syncModalScrollLock();
+      }
+    });
+    // Graceful image error fallback so broken icons never appear offline
+    ["exAnimStart", "exAnimPeak", "pemAnimStart", "pemAnimPeak"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("error", () => {
+        const wrap = id.startsWith("pem") ? document.getElementById("pemAnimWrap") : document.getElementById("exAnimWrap");
+        if (wrap) wrap.classList.add("hidden");
+      });
     });
 
     // INIT
