@@ -179,6 +179,46 @@
       to { opacity: 1; transform: translateY(0); }
     }
     .rec-refresh-anim { animation: recFadeIn 0.35s ease; }
+  
+    /* v25 Exercise Animation (2-pose RepDB crossfade loop) */
+    @keyframes exPoseFade {
+      0%, 38% { opacity: 1; }
+      50%, 88% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+    @keyframes exPoseFadeAlt {
+      0%, 38% { opacity: 0; }
+      50%, 88% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+    .ex-anim-stage {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      flex-shrink: 0;
+    }
+    .ex-anim-stage img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 4px;
+    }
+    .ex-anim-stage.is-animated .ex-pose-start {
+      animation: exPoseFade 2.4s ease-in-out infinite;
+    }
+    .ex-anim-stage.is-animated .ex-pose-peak {
+      animation: exPoseFadeAlt 2.4s ease-in-out infinite;
+    }
+    .ex-anim-stage.is-paused .ex-pose-start,
+    .ex-anim-stage.is-paused .ex-pose-peak {
+      animation-play-state: paused;
+    }
   </style>
 </head>
 <body data-theme="obsidian" data-font="md" class="min-h-screen antialiased">
@@ -416,6 +456,17 @@
             <span id="exBannerBadge" class="rounded-full bg-amber-500/20 px-2.5 py-0.5 text-[10px] font-bold text-amber-300">Program Hareketi</span>
             <h3 id="exBannerTitle" class="mt-1 text-base font-extrabold text-white"></h3>
             <p id="exBannerMeta" class="text-xs text-slate-300"></p>
+            <div id="exAnimWrap" class="hidden mt-2.5 flex items-center gap-3">
+              <div id="exAnimStage" class="ex-anim-stage">
+                <img id="exAnimStart" class="ex-pose-start" alt="Başlangıç pozisyonu" loading="lazy" />
+                <img id="exAnimPeak" class="ex-pose-peak" alt="Bitiş pozisyonu" loading="lazy" />
+              </div>
+              <div class="space-y-1.5 text-[11px] text-slate-300">
+                <button id="btnExAnimToggle" type="button" class="rounded-lg border border-amber-400/40 bg-amber-500/15 px-2.5 py-1 font-bold text-amber-200 transition hover:bg-amber-500/25">⏸ Duraklat</button>
+                <p id="exAnimCaption" class="text-[10px] leading-snug text-slate-400">Canlı hareket döngüsü</p>
+                <a href="https://repdb.co" target="_blank" rel="nofollow noopener" class="inline-block text-[9px] text-slate-500 underline hover:text-slate-300">Exercise data by RepDB (repdb.co)</a>
+              </div>
+            </div>
           </div>
           <div class="flex shrink-0 items-center gap-1">
             <button id="btnExBackProg" type="button" class="rounded-lg border border-slate-700/80 bg-slate-900/70 px-2 py-1 text-[11px] font-semibold text-slate-300 transition hover:text-white" title="Programa Dön">← Geri</button>
@@ -855,6 +906,7 @@
           <button data-wcat="strength" class="wcat-btn shrink-0 rounded-lg bg-amber-500 px-3 py-2 text-[11px] font-bold text-slate-950">Güç</button>
           <button data-wcat="ppl" class="wcat-btn shrink-0 rounded-lg px-3 py-2 text-[11px] font-bold text-slate-300">PPL</button>
           <button data-wcat="bbsplit" class="wcat-btn shrink-0 rounded-lg px-3 py-2 text-[11px] font-bold text-slate-300">BB Split</button>
+          <button data-wcat="homegear" class="wcat-btn shrink-0 rounded-lg px-3 py-2 text-[11px] font-bold text-slate-300">Evde (Dambıl/Z-Bar)</button>
           <button data-wcat="cardio" class="wcat-btn shrink-0 rounded-lg px-3 py-2 text-[11px] font-bold text-slate-300">Kardiyo</button>
           <button data-wcat="conditioning" class="wcat-btn shrink-0 rounded-lg px-3 py-2 text-[11px] font-bold text-slate-300">Kondisyon</button>
           <button data-wcat="custom" class="wcat-btn shrink-0 rounded-lg px-3 py-2 text-[11px] font-bold text-slate-300">Kayıtlı</button>
@@ -1008,8 +1060,9 @@
       </div>
 
       <div class="surface-card rounded-3xl p-4 text-center space-y-1">
-        <p class="text-sm font-bold text-white">Kas Atlası Pro • v24</p>
+        <p class="text-sm font-bold text-white">Kas Atlası Pro • v25</p>
         <p class="text-xs text-slate-400">Ultra hafif • Çevrimdışı hazır • iPhone & Samsung cihazlara tam uyumlu</p>
+        <p class="text-[10px] text-slate-500">Exercise data by <a href="https://repdb.co" target="_blank" rel="nofollow noopener" class="underline hover:text-slate-300">RepDB (repdb.co)</a></p>
       </div>
     </section>
 
@@ -1219,10 +1272,32 @@
       glute_kickback: { name: "Cable Glute Kickback", region: "Kalça", anim: "lunge", sets: "3 × 12-15 / bacak", rest: "60 sn", view: "posterior", primary: ["gluteus_max"], secondary: ["hamstrings", "gluteus_med"], form: "Beli bükmeden bacağı geriye ve hafif yukarı kontrollü itin.", breath: "Dönerken alın, iterken verin.", mistake: "Belde aşırı kavis oluşturmak." },
       cat_cow: { name: "Cat-Cow (Omurga Mobilite)", region: "Mobilite", anim: "stretch", sets: "2 × 10 tekrar", rest: "30 sn", view: "posterior", primary: ["erector"], secondary: ["rectus_abd", "trapezius"], form: "Dört ayak üstünde omurgayı nefesle yavaşça çukurlaştırıp kamburlaştırın.", breath: "Çukurlaşırken alın, kamburlaşırken verin.", mistake: "Boynu çok hızlı zorlamak." },
       hip_flexor_stretch: { name: "Hip Flexor Esneme", region: "Mobilite", anim: "stretch", sets: "2 × 40 sn / yön", rest: "20 sn", view: "anterior", primary: ["iliopsoas"], secondary: ["quadriceps", "gluteus_max"], form: "Yarım diz çöküşte kalçayı hafif öne iterek ön kasık gerilimini hissedin.", breath: "Derin ve sakin burun nefesi alın.", mistake: "Beli gereğinden fazla bükmek." },
+      db_bench_press: { name: "Dumbbell Bench Press (Sehpa)", region: "Göğüs", anim: "bench", sets: "4 × 8-12", rest: "90 sn", view: "anterior", primary: ["pectoralis"], secondary: ["triceps", "deltoid"], form: "Dambılları göğüs yanına kontrollü indirip tepede çarpıştırmadan itin.", breath: "İndirirken alın, iterken verin.", mistake: "Dirsekleri 90° açıyla dışa fazla açmak." },
+      db_pullover: { name: "Dumbbell Pullover (Sehpa)", region: "Göğüs", anim: "fly", sets: "3 × 10-12", rest: "75 sn", view: "anterior", primary: ["pectoralis", "latissimus"], secondary: ["serratus", "triceps"], form: "Sehpada üst sırt sabit, dambılı baş gerisine kontrollü uzatıp göğüs üstüne çekin.", breath: "Uzatırken alın, çekerken verin.", mistake: "Belin aşırı yukarı kalkması." },
+      zbar_close_press: { name: "Z-Bar Dar Tutuş Bench Press", region: "Triceps", anim: "bench", sets: "4 × 8-12", rest: "90 sn", view: "anterior", primary: ["triceps", "pectoralis"], secondary: ["deltoid"], form: "Z-Bar'ı iç eğimli tutuşta göğüs altına indirip dirsekler gövdeye yakın itin.", breath: "İndirirken alın, iterken verin.", mistake: "Dirsekleri yanlara açmak." },
+      zbar_skull_crusher: { name: "Z-Bar Skull Crusher (Sehpa)", region: "Triceps", anim: "ext", sets: "3 × 10-12", rest: "75 sn", view: "posterior", primary: ["triceps"], secondary: ["forearm_flex"], form: "Z-Bar'ı alın hizasına kontrollü indirip üst kolları oynatmadan itin.", breath: "İndirirken alın, iterken verin.", mistake: "Dirsekleri yanlara açıp ağırlığı savurmak." },
+      db_kickback_tri: { name: "Dumbbell Triceps Kickback", region: "Triceps", anim: "ext", sets: "3 × 12-15", rest: "60 sn", view: "posterior", primary: ["triceps"], secondary: ["deltoid"], form: "Sehpada öne eğik, üst kol yere paralel sabitken ön kolu geriye kilitleyin.", breath: "Dönerken alın, geriye iterken verin.", mistake: "Üst kolu sallayarak ivme almak." },
+      zbar_bent_row: { name: "Z-Bar Bent-Over Row (Sırt)", region: "Sırt", anim: "row", sets: "4 × 8-12", rest: "90 sn", view: "posterior", primary: ["latissimus", "trapezius"], secondary: ["rhomboids", "biceps", "erector"], form: "Omurga düz 45° eğimde Z-Bar'ı alt karına doğru çekip kürek kemiklerini sıkın.", breath: "İndirirken alın, çekerken verin.", mistake: "Sırtı yuvarlayarak ağır kaldırmak." },
+      db_chest_supported_row: { name: "Eğimli Sehpa Dambıl Row", region: "Sırt", anim: "row", sets: "3 × 10-12", rest: "75 sn", view: "posterior", primary: ["latissimus", "rhomboids"], secondary: ["trapezius", "biceps", "teres"], form: "Göğüs eğimli sehpada sabit, dambılları kalça hizasına doğru çekin.", breath: "İndirirken alın, çekerken verin.", mistake: "Göğsü sehpadan kaldırıp bel kullanmak." },
+      zbar_curl: { name: "Z-Bar Biceps Curl", region: "Biceps", anim: "curl", sets: "4 × 8-12", rest: "75 sn", view: "anterior", primary: ["biceps", "brachialis"], secondary: ["forearm_flex"], form: "Dirsekler gövde yanında sabit, Z-Bar'ı kontrollü kaldırıp yavaşça indirin.", breath: "İndirirken alın, kaldırırken verin.", mistake: "Gövdeyi geriye sallayarak kaldırmak." },
+      zbar_reverse_curl: { name: "Z-Bar Ters Tutuş Ön Kol Curl", region: "Ön Kol", anim: "curl", sets: "3 × 12-15", rest: "60 sn", view: "anterior", primary: ["forearm_ext", "brachialis"], secondary: ["biceps", "forearm_flex"], form: "Avuç içleri aşağı dönük Z-Bar'ı bilekleri bükmeden yukarı kaldırın.", breath: "İndirirken alın, kaldırırken verin.", mistake: "Bilekleri aşağı sarkıtmak." },
+      zbar_upright_row: { name: "Z-Bar Upright Row (Omuz/Trapez)", region: "Omuz", anim: "row", sets: "3 × 10-12", rest: "75 sn", view: "anterior", primary: ["deltoid", "trapezius"], secondary: ["biceps", "supraspinatus"], form: "Z-Bar'ı gövdeye yakın tutup dirsekleri göğüs/omuz hizasına kadar çekin.", breath: "İndirirken alın, çekerken verin.", mistake: "Omuz sıkışması için çenenin üstüne çok çekmek." },
+      db_goblet_squat: { name: "Dumbbell Goblet Squat", region: "Bacak", anim: "squat", sets: "4 × 10-12", rest: "90 sn", view: "anterior", primary: ["quadriceps", "gluteus_max"], secondary: ["hamstrings", "adductors", "rectus_abd"], form: "Dambılı göğüs önünde dikey tutup kalçayı diz altına kontrollü indirin.", breath: "İnerken alın, kalkarken verin.", mistake: "Dizlerin içe kapanması ve topukların kalkması." },
+      db_rdl: { name: "Dumbbell Romanian Deadlift (RDL)", region: "Bacak", anim: "rdl", sets: "4 × 10-12", rest: "90 sn", view: "posterior", primary: ["hamstrings", "gluteus_max"], secondary: ["erector", "forearm_flex"], form: "Dizler hafif bükülü, dambılları bacaklara yakın kaydırarak kalçayı geriye itin.", breath: "İnerken alın, kalkarken verin.", mistake: "Sırtı kamburlaştırmak." },
       glute_bridge: { name: "Glute Bridge", region: "Kalça", anim: "glute_bridge", sets: "3 × 15", rest: "60 sn", view: "posterior", primary: ["gluteus_max"], secondary: ["hamstrings"], form: "Topuklardan yere bastırarak kalçayı tepeye kaldırın.", breath: "Kaldırırken verin.", mistake: "Belden aşırı yükseltmek." }
     };
 
     const BUILTIN_PROGRAMS = {
+      homegear: [
+        // ERKEK — Evde Dambıl, Sehpa & Z-Bar
+        { id: "hm_chest_tri", badge: "Evde • Gün 1", title: "Göğüs & Arka Kol (Dambıl • Sehpa • Z-Bar)", desc: "Evde sehpa, dambıl ve Z-Bar ile eksiksiz göğüs ve triceps hacim programı.", genders: ["male"], levels: ["beginner", "intermediate", "advanced"], levelLabel: "Tüm Seviyeler", ids: ["db_bench_press", "incline_db_press", "db_fly", "db_pullover", "zbar_close_press", "zbar_skull_crusher", "db_kickback_tri"] },
+        { id: "hm_back_bi", badge: "Evde • Gün 2", title: "Sırt & Ön Kol (Dambıl • Sehpa • Z-Bar)", desc: "Sırt kalınlığı, biceps zirve ve ön kol tutuş gücü için ev split günü.", genders: ["male"], levels: ["beginner", "intermediate", "advanced"], levelLabel: "Tüm Seviyeler", ids: ["zbar_bent_row", "db_chest_supported_row", "single_arm_db_row", "zbar_curl", "hammer_curl", "zbar_reverse_curl", "wrist_curl"] },
+        { id: "hm_shld_leg", badge: "Evde • Gün 3", title: "Omuz & Bacak (Dambıl • Sehpa • Z-Bar)", desc: "Evde omuz genişliği ve ön/arka bacak hipertrofisi sağlayan bileşik gün.", genders: ["male"], levels: ["beginner", "intermediate", "advanced"], levelLabel: "Tüm Seviyeler", ids: ["db_shoulder_press", "arnold_press", "lateral_raise", "rear_delt_fly", "zbar_upright_row", "db_goblet_squat", "bulgarian_split_squat", "db_rdl", "standing_calf"] },
+        // KADIN — Evde Dambıl, Sehpa & Z-Bar
+        { id: "hf_chest_tri", badge: "Evde Kadın • Gün 1", title: "Göğüs Üst Hat & Arka Kol (Dambıl • Z-Bar)", desc: "Üst göğüs desteği, sıkı arka kollar ve zarif omuz hattı için ev programı.", genders: ["female"], levels: ["beginner", "intermediate", "advanced"], levelLabel: "Tüm Seviyeler", ids: ["incline_db_press", "db_bench_press", "db_fly", "zbar_skull_crusher", "db_kickback_tri", "plank"] },
+        { id: "hf_back_bi", badge: "Evde Kadın • Gün 2", title: "Sırt, Postür & Ön Kol (Dambıl • Z-Bar)", desc: "Dik duruş, sırt tonlama ve dengeli kol şekillendirme günü.", genders: ["female"], levels: ["beginner", "intermediate", "advanced"], levelLabel: "Tüm Seviyeler", ids: ["db_chest_supported_row", "single_arm_db_row", "zbar_bent_row", "zbar_curl", "hammer_curl", "zbar_reverse_curl"] },
+        { id: "hf_shld_leg", badge: "Evde Kadın • Gün 3", title: "Omuz, Kalça & Bacak (Dambıl • Sehpa • Z-Bar)", desc: "Kalça aktivasyonu, bacak sıkılaştırma ve omuz dengesi odaklı ev günü.", genders: ["female"], levels: ["beginner", "intermediate", "advanced"], levelLabel: "Tüm Seviyeler", ids: ["db_goblet_squat", "bulgarian_split_squat", "db_rdl", "glute_bridge", "db_shoulder_press", "lateral_raise", "rear_delt_fly", "standing_calf"] }
+      ],
       strength: [
         // ERKEK
         { id: "m_str_beg", badge: "Erkek • Başlangıç", title: "Temel Kuvvet (Başlangıç)", desc: "Form öğrenimi ve tüm vücut temel güç inşası (haftada 3 gün).", genders: ["male"], levels: ["beginner"], levelLabel: "Başlangıç", ids: ["back_squat", "pushup", "lat_pulldown", "db_shoulder_press", "rdl", "plank"] },
@@ -1593,6 +1668,7 @@
       }
       document.getElementById("exBannerBadge").textContent = badgeLabel || ex.region;
       document.getElementById("exBannerTitle").textContent = ex.name;
+      updateExerciseAnimation(exId);
       document.getElementById("exBannerMeta").textContent = `${ex.sets} • Dinlenme: ${ex.rest}`;
       document.getElementById("exBannerForm").textContent = ex.form;
       document.getElementById("exBannerBreath").textContent = ex.breath;
@@ -2182,7 +2258,7 @@
 
       // Build smart pool strictly matched to active gender & readiness level
       const candidates = [];
-      ["bbsplit", "ppl", "strength", "conditioning", "cardio"].forEach(cat => {
+      ["homegear", "bbsplit", "ppl", "strength", "conditioning", "cardio"].forEach(cat => {
         const progs = BUILTIN_PROGRAMS[cat] || [];
         progs.forEach(p => {
           if (p.genders && !p.genders.includes(STATE.currentGender)) return;
@@ -2951,6 +3027,189 @@ ${bestK.text}`, actions: [] };
         });
       }
     })();
+
+    // ==================== v25: REPDB FREE EXERCISE ANIMATIONS (2-POSE LOOP) ====================
+    const REPDB_INDEX_URL = "https://exercise-dataset.com/exercises.json";
+    const REPDB_IMG_BASE = "https://exercise-dataset.com/";
+    let repdbIndex = null;
+    let repdbLoadingPromise = null;
+    let exAnimPaused = false;
+
+    const EX_SEARCH_ALIASES = {
+      bench_press: ["barbell bench press", "flat bench press"],
+      incline_db_press: ["incline dumbbell bench press", "incline dumbbell press"],
+      db_fly: ["dumbbell fly", "dumbbell chest fly"],
+      cable_crossover: ["cable crossover", "cable fly"],
+      chest_dip: ["chest dip", "dips"],
+      pushup: ["push up", "pushup"],
+      decline_bench: ["decline barbell bench press", "decline bench press"],
+      pec_deck: ["pec deck", "butterfly", "machine fly"],
+      incline_pushup: ["incline push up"],
+      db_bench_press: ["dumbbell bench press"],
+      db_pullover: ["dumbbell pullover"],
+      zbar_close_press: ["close grip bench press", "ez bar press"],
+      zbar_skull_crusher: ["ez bar skull crusher", "skull crusher", "lying triceps extension"],
+      db_kickback_tri: ["triceps kickback", "dumbbell kickback"],
+      lat_pulldown: ["lat pulldown"],
+      pullup: ["pull up", "wide grip pull up"],
+      barbell_row: ["barbell bent over row", "barbell row"],
+      seated_cable_row: ["seated cable row"],
+      deadlift: ["barbell deadlift", "deadlift"],
+      hyperext: ["hyperextension", "back extension"],
+      t_bar_row: ["t bar row"],
+      single_arm_db_row: ["one arm dumbbell row", "single arm dumbbell row"],
+      straight_arm_pulldown: ["straight arm pulldown"],
+      zbar_bent_row: ["bent over row", "ez bar row", "barbell row"],
+      db_chest_supported_row: ["chest supported dumbbell row", "incline dumbbell row"],
+      ohp: ["overhead press", "barbell shoulder press"],
+      db_shoulder_press: ["dumbbell shoulder press"],
+      lateral_raise: ["dumbbell lateral raise", "lateral raise"],
+      face_pull: ["face pull", "cable face pull"],
+      barbell_shrug: ["barbell shrug"],
+      arnold_press: ["arnold press"],
+      rear_delt_fly: ["rear delt fly", "bent over lateral raise"],
+      cable_lateral_raise: ["cable lateral raise"],
+      zbar_upright_row: ["upright row", "ez bar upright row"],
+      barbell_curl: ["barbell curl", "barbell biceps curl"],
+      hammer_curl: ["hammer curl", "dumbbell hammer curl"],
+      chinup: ["chin up"],
+      preacher_curl: ["preacher curl"],
+      incline_db_curl: ["incline dumbbell curl"],
+      zbar_curl: ["ez bar curl", "ez bar biceps curl"],
+      zbar_reverse_curl: ["reverse curl", "ez bar reverse curl"],
+      triceps_pushdown: ["triceps pushdown", "cable pushdown"],
+      skull_crusher: ["skull crusher", "ez bar skull crusher"],
+      overhead_triceps: ["overhead triceps extension"],
+      close_grip_bench: ["close grip bench press"],
+      dip_triceps: ["triceps dip", "bench dip"],
+      rope_pushdown: ["rope pushdown", "cable rope pushdown"],
+      wrist_curl: ["wrist curl"],
+      reverse_wrist_curl: ["reverse wrist curl"],
+      farmers_walk: ["farmer walk", "farmers walk"],
+      hanging_leg_raise: ["hanging leg raise"],
+      plank: ["plank"],
+      russian_twist: ["russian twist"],
+      mountain_climber: ["mountain climber"],
+      cable_crunch: ["cable crunch"],
+      side_plank: ["side plank"],
+      dead_bug: ["dead bug"],
+      back_squat: ["barbell squat", "back squat"],
+      front_squat: ["front squat"],
+      leg_press: ["leg press"],
+      rdl: ["romanian deadlift"],
+      seated_leg_curl: ["seated leg curl", "leg curl"],
+      walking_lunge: ["walking lunge", "dumbbell lunge"],
+      standing_calf: ["standing calf raise", "calf raise"],
+      bulgarian_split_squat: ["bulgarian split squat"],
+      leg_extension: ["leg extension"],
+      db_goblet_squat: ["goblet squat", "dumbbell goblet squat"],
+      db_rdl: ["dumbbell romanian deadlift", "romanian deadlift"],
+      hip_thrust: ["barbell hip thrust", "hip thrust"],
+      sumo_squat: ["sumo squat"],
+      kettlebell_swing: ["kettlebell swing"],
+      glute_bridge: ["glute bridge"],
+      glute_kickback: ["glute kickback", "cable kickback"],
+      cardio_run: ["treadmill", "running", "jogging"],
+      cardio_incline: ["incline walk", "treadmill"],
+      cardio_sprint: ["sprint"],
+      cardio_bike: ["stationary bike", "cycling"],
+      cardio_row: ["rowing machine", "rower"],
+      cardio_rope: ["jump rope"],
+      cardio_burpee: ["burpee"],
+      cardio_jj: ["jumping jack"],
+      cardio_elliptical: ["elliptical"],
+      cat_cow: ["cat cow"],
+      hip_flexor_stretch: ["hip flexor stretch", "kneeling hip flexor"]
+    };
+
+    function loadRepDbIndex() {
+      if (repdbIndex) return Promise.resolve(repdbIndex);
+      if (repdbLoadingPromise) return repdbLoadingPromise;
+      repdbLoadingPromise = fetch(REPDB_INDEX_URL)
+        .then(r => r.json())
+        .then(data => {
+          repdbIndex = Array.isArray(data?.exercises) ? data.exercises : [];
+          return repdbIndex;
+        })
+        .catch(() => {
+          repdbIndex = [];
+          return repdbIndex;
+        });
+      return repdbLoadingPromise;
+    }
+
+    function matchRepDbExercise(exId, exName) {
+      if (!repdbIndex || !repdbIndex.length) return null;
+      const queries = [...(EX_SEARCH_ALIASES[exId] || []), normTr(exName)].map(normTr).filter(Boolean);
+      let best = null, bestScore = 0;
+      for (const item of repdbIndex) {
+        const ename = normTr(item.name_en || "");
+        if (!ename) continue;
+        let score = 0;
+        for (const q of queries) {
+          if (ename === q) score = Math.max(score, 100);
+          else if (ename.includes(q)) score = Math.max(score, 60 - Math.abs(ename.length - q.length) * 0.2);
+          else if (q.includes(ename) && ename.length >= 5) score = Math.max(score, 45);
+          else {
+            const qw = q.split(" ").filter(w => w.length >= 3);
+            const hits = qw.filter(w => ename.includes(w)).length;
+            if (hits > 0 && qw.length > 0) score = Math.max(score, (hits / qw.length) * 40);
+          }
+        }
+        if (score > bestScore) { bestScore = score; best = item; }
+      }
+      return bestScore >= 24 ? best : null;
+    }
+
+    async function updateExerciseAnimation(exId) {
+      const wrap = document.getElementById("exAnimWrap");
+      const stage = document.getElementById("exAnimStage");
+      const imgStart = document.getElementById("exAnimStart");
+      const imgPeak = document.getElementById("exAnimPeak");
+      const cap = document.getElementById("exAnimCaption");
+      const btn = document.getElementById("btnExAnimToggle");
+      if (!wrap || !stage || !imgStart || !imgPeak) return;
+
+      const ex = EXERCISE_LIBRARY[exId];
+      if (!ex) { wrap.classList.add("hidden"); return; }
+
+      wrap.classList.remove("hidden");
+      if (cap) cap.textContent = "Hareket görseli yükleniyor...";
+      await loadRepDbIndex();
+      // Bail out if user already switched to another exercise
+      if (STATE.activeExerciseId !== exId) return;
+
+      const matched = matchRepDbExercise(exId, ex.name);
+      const flat = matched?.images?.flat;
+      if (!flat || (!flat.start && !flat.main)) {
+        wrap.classList.add("hidden");
+        return;
+      }
+
+      const startSrc = REPDB_IMG_BASE + (flat.start || flat.main);
+      const peakSrc = flat.peak ? (REPDB_IMG_BASE + flat.peak) : startSrc;
+      imgStart.src = startSrc;
+      imgPeak.src = peakSrc;
+
+      if (flat.start && flat.peak) {
+        stage.classList.add("is-animated");
+        stage.classList.toggle("is-paused", exAnimPaused);
+        if (btn) { btn.classList.remove("hidden"); btn.textContent = exAnimPaused ? "▶ Oynat" : "⏸ Duraklat"; }
+        if (cap) cap.textContent = "Başlangıç ↔ Bitiş animasyonu";
+      } else {
+        stage.classList.remove("is-animated", "is-paused");
+        if (btn) btn.classList.add("hidden");
+        if (cap) cap.textContent = "Statik pozisyon rehberi";
+      }
+    }
+
+    document.getElementById("btnExAnimToggle")?.addEventListener("click", () => {
+      exAnimPaused = !exAnimPaused;
+      const stage = document.getElementById("exAnimStage");
+      const btn = document.getElementById("btnExAnimToggle");
+      if (stage) stage.classList.toggle("is-paused", exAnimPaused);
+      if (btn) btn.textContent = exAnimPaused ? "▶ Oynat" : "⏸ Duraklat";
+    });
 
     // INIT
     const hmEl = document.getElementById("homeMuscleCount");
