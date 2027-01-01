@@ -70,12 +70,17 @@
     #stage3dWrap:active { cursor: grabbing; }
     #svgViewport { transform-origin: center center; will-change: transform; }
   
-    html, body {
+    html {
       background: #060b16;
       color: #f1f5f9;
-      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       -webkit-tap-highlight-color: transparent;
-      overscroll-behavior: none;
+    }
+    body {
+      overflow-x: clip;
+      touch-action: pan-y;
+      overscroll-behavior-y: contain;
     }
     .safe-pb { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
     .nav-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
@@ -121,10 +126,10 @@
     html, body {
       background: var(--app-bg);
       color: #f1f5f9;
-      overflow-x: hidden;
       -webkit-tap-highlight-color: transparent;
-      overscroll-behavior: none;
     }
+    html { overflow-y: auto; }
+    body { overflow-x: clip; touch-action: pan-y; }
     /* iPhone 17 Pro Dynamic Island / Status Bar safe header */
     .header-safe {
       padding-top: calc(max(var(--sat), 0px) + 0.65rem);
@@ -1141,7 +1146,7 @@
       </div>
 
       <div class="surface-card rounded-3xl p-4 text-center space-y-1">
-        <p class="text-sm font-bold text-white">Kas Atlası Pro • v27</p>
+        <p class="text-sm font-bold text-white">Kas Atlası Pro • v28</p>
         <p class="text-xs text-slate-400">Ultra hafif • Çevrimdışı hazır • iPhone & Samsung cihazlara tam uyumlu</p>
         <p class="text-[10px] text-slate-500">Exercise data by <a href="https://repdb.co" target="_blank" rel="nofollow noopener" class="underline hover:text-slate-300">RepDB (repdb.co)</a></p>
       </div>
@@ -1592,7 +1597,7 @@
           ? `nav-btn flex flex-col items-center gap-0.5 rounded-xl py-1.5 ${page === "assistant" ? "text-violet-400" : "text-rose-400"}`
           : "nav-btn flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-slate-400";
       });
-      if (typeof syncModalScrollLock === "function") syncModalScrollLock();
+      document.documentElement.classList.remove("modal-open"); document.body.classList.remove("modal-open"); document.body.style.top = "";
       window.scrollTo({ top: 0, behavior: "instant" });
       if (page === "anatomy") { syncAnatomyVisibility(); updateHighlights(); renderMuscleList(); }
       if (page === "programs") { renderWorkoutPrograms(); renderExercises(); }
@@ -2474,21 +2479,32 @@
     }
     document.getElementById("btnRefreshRec")?.addEventListener("click", triggerSmartRefresh);
 
-    // Pull-to-Refresh touch controller
+    // Pull-to-Refresh touch controller (Android/Xiaomi & iOS safe)
     (() => {
       const ptrEl = document.getElementById("ptrIndicator");
       const ptrText = document.getElementById("ptrText");
       if (!ptrEl) return;
-      let startY = 0, pulling = false, dist = 0, refreshing = false;
-      const THRESHOLD = 64;
+      let startX = 0, startY = 0, pulling = false, dist = 0, refreshing = false;
+      const THRESHOLD = 72;
 
+      function currentScrollTop() {
+        return Math.max(window.scrollY || 0, document.documentElement.scrollTop || 0, document.body.scrollTop || 0);
+      }
       function modalIsOpen() {
-        return !document.getElementById("activityDetailModal")?.classList.contains("hidden")
+        return document.body.classList.contains("modal-open")
+          || !document.getElementById("activityDetailModal")?.classList.contains("hidden")
           || !document.getElementById("programExerciseModal")?.classList.contains("hidden");
+      }
+      function isInsideInteractiveScroll(target) {
+        return !!(target && target.closest && target.closest(".no-scrollbar, #viewerStage, #aiMessages, input, textarea, select, .modal-scroll-panel"));
       }
 
       window.addEventListener("touchstart", (e) => {
-        if (refreshing || e.touches.length !== 1 || window.scrollY > 2 || modalIsOpen()) return;
+        if (refreshing || e.touches.length !== 1 || currentScrollTop() > 2 || modalIsOpen() || isInsideInteractiveScroll(e.target)) {
+          pulling = false;
+          return;
+        }
+        startX = e.touches[0].clientX;
         startY = e.touches[0].clientY;
         pulling = true;
         dist = 0;
@@ -2497,15 +2513,17 @@
 
       window.addEventListener("touchmove", (e) => {
         if (!pulling || refreshing) return;
+        const dx = e.touches[0].clientX - startX;
         const dy = e.touches[0].clientY - startY;
-        if (dy <= 0 || window.scrollY > 2) {
+        if (dy < 12 || Math.abs(dy) < Math.abs(dx) * 1.4 || currentScrollTop() > 2) {
           dist = 0;
           ptrEl.style.height = "0px";
           ptrEl.style.opacity = "0";
           ptrEl.classList.remove("ptr-ready");
+          if (dy < -6) pulling = false; // user is scrolling down — release immediately!
           return;
         }
-        dist = Math.min(96, dy * 0.55);
+        dist = Math.min(92, (dy - 12) * 0.5);
         ptrEl.style.height = `${dist}px`;
         ptrEl.style.opacity = String(Math.min(1, dist / 48));
         if (dist >= THRESHOLD) {
